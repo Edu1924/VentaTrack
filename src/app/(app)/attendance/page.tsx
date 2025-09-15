@@ -28,7 +28,7 @@ export default function AttendancePage() {
     if (showCamera) {
       const getCameraPermission = async () => {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
           setHasCameraPermission(true);
   
           if (videoRef.current) {
@@ -137,7 +137,7 @@ export default function AttendancePage() {
             {showCamera && (
                 <div className="space-y-4">
                     <div className='relative'>
-                        <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted playsInline />
+                        <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted scale-x-[-1]" autoPlay muted playsInline />
                         <canvas ref={canvasRef} className="hidden" />
                         {hasCameraPermission === false && (
                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">

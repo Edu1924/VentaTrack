@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { es } from 'date-fns/locale';
 import { user } from '@/lib/data';
 import { redirect } from 'next/navigation';
-import { parse } from 'papaparse';
+import { unparse } from 'papaparse';
 
 export default function HrAttendancePage() {
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
@@ -61,8 +61,8 @@ export default function HrAttendancePage() {
         return;
     }
 
-    const csv = parse(recordsForMonth, { header: true });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const csv = unparse(recordsForMonth, { header: true });
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
