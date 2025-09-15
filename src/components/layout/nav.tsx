@@ -6,6 +6,7 @@ import {
   Briefcase,
   CheckCircle2,
   LayoutGrid,
+  Tags,
 } from 'lucide-react';
 
 import {
@@ -18,6 +19,7 @@ const navItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
   { href: '/attendance', icon: CheckCircle2, label: 'Attendance' },
   { href: '/leads', icon: Briefcase, label: 'Leads' },
+  { href: '/offers', icon: Tags, label: 'Offers' },
 ];
 
 export function Nav() {
@@ -29,7 +31,7 @@ export function Nav() {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === item.href}
+            isActive={pathname.startsWith(item.href)}
             tooltip={item.label}
           >
             <Link href={item.href}>
