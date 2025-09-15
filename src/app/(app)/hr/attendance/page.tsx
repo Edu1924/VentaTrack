@@ -13,12 +13,13 @@ import { es } from 'date-fns/locale';
 import { user } from '@/lib/data';
 import { redirect } from 'next/navigation';
 import { unparse } from 'papaparse';
+import type { UserRole } from '@/lib/types';
 
 export default function HrAttendancePage() {
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
-  const allowedRoles: (typeof user.role)[] = ['HR', 'Supervisor', 'Coordinator'];
+  const allowedRoles: UserRole[] = ['HR', 'Supervisor', 'Coordinator'];
   if (!allowedRoles.includes(user.role)) {
     redirect('/dashboard');
   }

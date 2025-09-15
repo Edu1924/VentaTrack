@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { user, posDevices } from '@/lib/data';
 import { CheckCheck, Loader2 } from 'lucide-react';
+import type { UserRole } from '@/lib/types';
 
 export default function AssignPosPage() {
     const { toast } = useToast();
@@ -17,7 +18,7 @@ export default function AssignPosPage() {
     const [selectedExecutive, setSelectedExecutive] = React.useState<string>('');
     const [isAssigning, setIsAssigning] = React.useState(false);
 
-    const allowedRoles: (typeof user.role)[] = ['Supervisor', 'Coordinator'];
+    const allowedRoles: UserRole[] = ['Supervisor', 'Coordinator'];
     if (!allowedRoles.includes(user.role)) {
         redirect('/inventory');
     }

@@ -1,13 +1,25 @@
-import type { User, PosDevice, Lead } from './types';
+import type { User, PosDevice, Lead, Mesa } from './types';
 
-// To test different roles, change the role property to 'Executive', 'Supervisor', 'Coordinator', or 'HR'
+// To test different roles, change the role property to 'Executive', 'Supervisor', 'Coordinator', 'HR', or 'Administrator'
 export const user: User = {
   name: 'Juan Pérez',
   email: 'juan.perez@example.com',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
-  role: 'Supervisor',
+  role: 'Coordinator',
+  mesa: 'Lima',
   team: ['Ana García', 'Carlos Ray'], // Supervisors and Coordinators have teams
 };
+
+export const allUsers: User[] = [
+    user,
+    { name: 'Ana García', email: 'ana.garcia@example.com', avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima' },
+    { name: 'Carlos Ray', email: 'carlos.ray@example.com', avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima' },
+    { name: 'Maria Rodriguez', email: 'maria.rodriguez@example.com', avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Arequipa', team: ['Pedro Pascal'] },
+    { name: 'Pedro Pascal', email: 'pedro.pascal@example.com', avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa' },
+    { name: 'Laura Martinez', email: 'laura.martinez@example.com', avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR' },
+    { name: 'Andrés Iniesta', email: 'andres.iniesta@example.com', avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Administrator', mesa: 'Lima' },
+];
+
 
 export const posDevices: PosDevice[] = [
   {

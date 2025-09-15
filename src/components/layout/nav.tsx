@@ -21,6 +21,7 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import { user } from '@/lib/data';
+import type { UserRole } from '@/lib/types';
 
 const mainNavItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
@@ -44,7 +45,7 @@ export function Nav() {
 
   const visibleMainItems = mainNavItems.filter(item => {
     if (!item.roles) return true; // Visible for all if no roles specified
-    return item.roles.includes(userRole);
+    return (item.roles as UserRole[]).includes(userRole);
   });
 
   return (
