@@ -33,7 +33,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
 
   const getOperationalStatus = (device: PosDevice) => {
     if (device.gpv_m0 >= 400 && device.trx_m0 >= 3) {
-      return { label: 'Activo', variant: 'default', className: 'bg-accent text-accent-foreground' };
+      return { label: 'Activo', variant: 'default', className: 'bg-green-100 text-green-800 border-green-200' };
     }
     if (device.gpv_m0 > 0 || device.trx_m0 > 0) {
       return { label: 'Baja Actividad', variant: 'secondary' };
@@ -95,9 +95,9 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         <CardTitle className="font-headline">Inventario de POS</CardTitle>
         <CardDescription>
           Lista de dispositivos POS. Total: {deviceCounts.total} | 
-          Activos: <span className="text-accent-foreground">{deviceCounts.active}</span> | 
+          Activos: <span className="text-green-600 font-medium">{deviceCounts.active}</span> | 
           Baja Actividad: <span className="text-muted-foreground">{deviceCounts.lowActivity}</span> | 
-          Inactivos: <span className="text-destructive-foreground">{deviceCounts.inactive}</span>
+          Inactivos: <span className="text-destructive">{deviceCounts.inactive}</span>
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -133,7 +133,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         </div>
         <div className="max-h-[60vh] overflow-auto">
           <Table>
-            <TableHeader className='sticky top-0 bg-card'>
+            <TableHeader className='sticky top-0 bg-card/95 backdrop-blur-sm'>
               <TableRow>
                 <TableHead>Número de Serie</TableHead>
                 <TableHead>Asignado a</TableHead>
