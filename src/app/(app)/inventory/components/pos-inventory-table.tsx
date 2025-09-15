@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { user } from '@/lib/data';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
@@ -39,31 +40,47 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     return { label: 'Inactivo', variant: 'destructive' };
   };
 
-  const filteredDevices = devices.filter((device) => {
-    const status = getStatus(device).label.toLowerCase();
+  const visibleDevices = React.useMemo(() => {
+    if (user.role === 'Supervisor' || user.role === 'Coordinator') {
+      const teamAndSelf = [...(user.team || []), user.name];
+      return devices.filter(device => device.assignedTo && teamAndSelf.includes(device.assignedTo));
+    }
+    if (user.role === 'Executive') {
+      return devices.filter(device => device.assignedTo === user.name);
+    }
+    // HR and others see all devices
+    return devices;
+  }, [devices]);
+
+  const filteredDevices = visibleDevices.filter((device) => {
+    const statusInfo = getStatus(device);
+    const statusLabel = statusInfo.label.toLowerCase().replace(' ', '-');
+    
     const matchesSearch =
       device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase()) ||
       device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()));
+
     const matchesStatus =
-      statusFilter === 'all' || status.replace(/ /g, '-').toLowerCase().includes(statusFilter);
+      statusFilter === 'all' || statusLabel === statusFilter;
+      
     return matchesSearch && matchesStatus;
   });
   
-  const deviceCounts = devices.reduce((acc, device) => {
+  const deviceCounts = visibleDevices.reduce((acc, device) => {
     const status = getStatus(device).label;
     if(status === 'Activo') acc.active++;
     else if(status === 'Baja Actividad') acc.lowActivity++;
     else acc.inactive++;
     return acc;
-  }, { active: 0, lowActivity: 0, inactive: 0, total: devices.length });
+  }, { active: 0, lowActivity: 0, inactive: 0, total: visibleDevices.length });
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="font-headline">Inventario de POS</CardTitle>
         <CardDescription>
-          Lista de todos los dispositivos POS. Total: {deviceCounts.total} | 
+          Lista de dispositivos POS a tu cargo. Total: {deviceCounts.total} | 
           Activos: <span className="text-accent-foreground">{deviceCounts.active}</span> | 
           Baja Actividad: <span className="text-muted-foreground">{deviceCounts.lowActivity}</span> | 
           Inactivos: <span className="text-destructive-foreground">{deviceCounts.inactive}</span>
