@@ -14,6 +14,7 @@ import {
   User,
   LogOut,
   UserCog,
+  ShoppingCart,
 } from 'lucide-react';
 
 import {
@@ -30,6 +31,7 @@ const mainNavItems = [
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR', 'Supervisor', 'Coordinator', 'Administrator'] },
   { href: '/hr/users', icon: UserCog, label: 'Personal', roles: ['HR', 'Administrator'] },
   { href: '/leads', icon: Contact, label: 'Prospectos' },
+  { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta', roles: ['Executive', 'Supervisor', 'Coordinator'] },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
   { href: '/offers', icon: Tags, label: 'Ofertas' },
   { href: '/incentives', icon: Gift, label: 'Incentivos' },

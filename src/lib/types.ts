@@ -39,10 +39,7 @@ export type Lead = {
 };
 
 export type Sale = {
-  id: string;
   repLegalName: string;
-  date: string;
-  time: string;
   email: string;
   dni: string;
   phone: string;
@@ -66,12 +63,9 @@ export type Sale = {
   paymentType: 'yape' | 'plin' | 'transferencia' | 'efectivo';
   depositSchedule: 'regular' | 'fines-de-semana';
   posSerial: string;
-  advisorName: string;
-  advisorDni: string;
-  supervisor: Mesa;
   additionalComments?: string;
-  photoNegocioUrl?: string;
-  photoPosUrl?: string;
-  adendaTasaUrl?: string;
-  adendaCostoCeroUrl?: string;
+  photoNegocioUrl?: any;
+  photoPosUrl?: any;
+  adendaTasaUrl?: any;
+  adendaCostoCeroUrl?: any;
 };
