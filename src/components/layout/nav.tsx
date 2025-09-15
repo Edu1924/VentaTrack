@@ -13,7 +13,6 @@ import {
   Users,
   User,
   LogOut,
-  CheckCheck,
 } from 'lucide-react';
 
 import {
@@ -29,7 +28,6 @@ const mainNavItems = [
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR', 'Supervisor', 'Coordinator'] },
   { href: '/leads', icon: Contact, label: 'Prospectos' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
-  { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS', roles: ['Supervisor', 'Coordinator'] },
   { href: '/offers', icon: Tags, label: 'Ofertas' },
   { href: '/incentives', icon: Gift, label: 'Incentivos' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },

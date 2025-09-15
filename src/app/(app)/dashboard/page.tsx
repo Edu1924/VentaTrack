@@ -5,8 +5,8 @@ import { CommissionDetails } from './components/commission-details';
 import { PosTrackingTable } from './components/pos-tracking-table';
 import { SalesReport } from './components/sales-report';
 import { MotivationalPopup } from './components/motivational-popup';
-import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
-import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
+import { generateMotivationalPhrase, type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-flow';
+import { generateInactivePosAlert, type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
 
 
 export default async function DashboardPage() {
@@ -16,12 +16,22 @@ export default async function DashboardPage() {
   
   const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
 
-  const [motivationalData, inactivePosAlertData] = await Promise.all([
-    generateMotivationalPhrase(),
-    inactiveDevicesCount > 0 
-      ? generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount })
-      : Promise.resolve(null),
-  ]);
+  let motivationalData: MotivationalPhraseOutput;
+  let inactivePosAlertData: InactivePosAlertOutput | null;
+
+  try {
+    [motivationalData, inactivePosAlertData] = await Promise.all([
+      generateMotivationalPhrase(),
+      inactiveDevicesCount > 0 
+        ? generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount })
+        : Promise.resolve(null),
+    ]);
+  } catch (error) {
+    console.error("Error fetching AI data:", error);
+    // Provide fallback data in case of AI service failure
+    motivationalData = { phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" };
+    inactivePosAlertData = null;
+  }
   
 
   return (
