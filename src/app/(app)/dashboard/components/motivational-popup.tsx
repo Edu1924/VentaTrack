@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Gift, AlertTriangle } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 interface MotivationalPopupProps {
     phrase: string;
@@ -40,7 +38,7 @@ export function MotivationalPopup({ phrase, inactivePosAlert, isOpen, onOpenChan
             )}
             
             <div className="rounded-lg border border-accent/50 bg-accent/10 p-4">
-                <h3 className="flex items-center gap-2 font-semibold text-accent-foreground">
+                <h3 className="flex items-center gap-2 font-semibold text-accent">
                     <Gift className="h-5 w-5" />
                     ¡Incentivos de Setiembre!
                 </h3>
