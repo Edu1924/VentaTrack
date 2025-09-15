@@ -19,6 +19,7 @@ export type PosDevice = {
   trx_m2: number;
   gpv_m3: number;
   trx_m3: number;
+  assignedTo?: string;
 };
 
 export type Lead = {

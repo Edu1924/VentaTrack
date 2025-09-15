@@ -43,7 +43,8 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     const status = getStatus(device).label.toLowerCase();
     const matchesSearch =
       device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      device.num_serie.toLowerCase().includes(searchTerm.toLowerCase());
+      device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus =
       statusFilter === 'all' || status.replace(' ', '-').includes(statusFilter);
     return matchesSearch && matchesStatus;
@@ -71,7 +72,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
       <CardContent>
         <div className="mb-4 flex items-center gap-4">
           <Input
-            placeholder="Search by name or serial..."
+            placeholder="Search by name, serial, or assignee..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-sm"
@@ -92,8 +93,9 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           <Table>
             <TableHeader className='sticky top-0 bg-card'>
               <TableRow>
-                <TableHead>Commercial Name</TableHead>
                 <TableHead>Serial Number</TableHead>
+                <TableHead>Assigned To</TableHead>
+                <TableHead>Commercial Name</TableHead>
                 <TableHead>Product</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">GPV (Current Month)</TableHead>
@@ -105,8 +107,15 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
                   const status = getStatus(device);
                   return (
                     <TableRow key={device.num_serie}>
-                        <TableCell className="font-medium">{device.nbr_comercial}</TableCell>
-                        <TableCell className="text-muted-foreground">{device.num_serie}</TableCell>
+                        <TableCell className="font-medium text-muted-foreground">{device.num_serie}</TableCell>
+                        <TableCell>
+                          {device.assignedTo ? (
+                            <Badge variant="outline">{device.assignedTo}</Badge>
+                          ) : (
+                            <span className="text-muted-foreground/50">Unassigned</span>
+                          )}
+                        </TableCell>
+                        <TableCell>{device.nbr_comercial}</TableCell>
                         <TableCell>{device.producto}</TableCell>
                         <TableCell>
                             <Badge variant={status.variant as any} className={status.className}>

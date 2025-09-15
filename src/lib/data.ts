@@ -22,6 +22,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
+    assignedTo: 'John Doe',
   },
   {
     id_merchant: '214353',
@@ -37,6 +38,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 1.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
+    assignedTo: 'John Doe',
   },
     {
     id_merchant: '214354',
@@ -52,6 +54,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
+    assignedTo: 'Jane Smith',
   },
   {
     id_merchant: '214355',
@@ -67,6 +70,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,
     trx_m3: 0.0,
+    assignedTo: 'John Doe',
   },
     {
     id_merchant: '214356',
