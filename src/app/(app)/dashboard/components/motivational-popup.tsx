@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Gift } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 interface MotivationalPopupProps {
     phrase: string;
@@ -32,7 +34,7 @@ export function MotivationalPopup({ phrase }: MotivationalPopupProps) {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-headline text-center">
+          <DialogTitle className="flex items-center justify-center gap-2 font-headline text-center">
             <Sparkles className="text-primary" />
             ¡A empezar el día con todo!
           </DialogTitle>
@@ -40,6 +42,22 @@ export function MotivationalPopup({ phrase }: MotivationalPopupProps) {
             "{phrase}"
           </DialogDescription>
         </DialogHeader>
+        
+        <Card className="border-accent">
+            <CardHeader className="p-4">
+                <h3 className="flex items-center gap-2 font-semibold text-accent">
+                    <Gift className="h-5 w-5" />
+                    ¡Incentivos de Setiembre!
+                </h3>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+                <p className="text-sm text-muted-foreground mb-3">¡No te pierdas la oportunidad de ganar un Smart TV, un celular y más! Supera tus metas y sé uno de los ganadores.</p>
+                <Button asChild variant="outline" size="sm" className="w-full">
+                    <Link href="/incentives">Ver detalles de la campaña</Link>
+                </Button>
+            </CardContent>
+        </Card>
+
         <Button onClick={() => setIsOpen(false)} className="w-full">¡Vamos!</Button>
       </DialogContent>
     </Dialog>
