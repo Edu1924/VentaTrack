@@ -40,7 +40,7 @@ export function PosTrackingTable({ devices }: PosTrackingTableProps) {
               <TableHead>Serial Number</TableHead>
               <TableHead className="text-right">GPV (M0)</TableHead>
               <TableHead className="text-right">TRX (M0)</TableHead>
-              <TableHead>Status (M0)</TableHead>
+              <TableHead>Status Venta (M0)</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
