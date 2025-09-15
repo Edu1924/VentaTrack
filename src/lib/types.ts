@@ -3,6 +3,7 @@ export type User = {
   email: string;
   avatarUrl: string;
   role: 'Executive' | 'Supervisor' | 'Coordinator' | 'HR';
+  team?: string[];
 };
 
 export type PosDevice = {

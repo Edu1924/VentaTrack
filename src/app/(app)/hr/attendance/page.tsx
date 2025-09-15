@@ -4,7 +4,7 @@ import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import { teamAttendance } from '@/lib/data';
+import { teamAttendance as allTeamAttendance } from '@/lib/data';
 import { add, format, getDay, isSameMonth, startOfMonth, startOfWeek } from 'date-fns';
 import { ChevronLeft, ChevronRight, UserCheck } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -17,9 +17,24 @@ export default function HrAttendancePage() {
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
-  if (user.role !== 'HR') {
+  const allowedRoles: (typeof user.role)[] = ['HR', 'Supervisor', 'Coordinator'];
+  if (!allowedRoles.includes(user.role)) {
     redirect('/dashboard');
   }
+
+  const teamAttendance = React.useMemo(() => {
+    if (user.role === 'HR') {
+      return allTeamAttendance;
+    }
+    const filteredAttendance: typeof allTeamAttendance = {};
+    for (const date in allTeamAttendance) {
+      const records = allTeamAttendance[date].filter(record => user.team?.includes(record.name));
+      if (records.length > 0) {
+        filteredAttendance[date] = records;
+      }
+    }
+    return filteredAttendance;
+  }, [user.role, user.team]);
 
   const handleNextMonth = () => {
     setCurrentMonth(add(currentMonth, { months: 1 }));
@@ -64,7 +79,7 @@ export default function HrAttendancePage() {
                                 <AvatarFallback>{record.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <span>{record.name}</span>
-                            <span className="ml-auto font-mono text-muted-foreground">{format(record.date, 'HH:mm')}</span>
+                            <span className="ml-auto font-mono text-muted-foreground">{format(new Date(record.date), 'HH:mm')}</span>
                         </li>
                     ))}
                 </ul>

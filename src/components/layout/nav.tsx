@@ -25,7 +25,7 @@ import { user } from '@/lib/data';
 const mainNavItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
   { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia', roles: ['Executive', 'Supervisor', 'Coordinator'] },
-  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR'] },
+  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR', 'Supervisor', 'Coordinator'] },
   { href: '/leads', icon: Contact, label: 'Prospectos' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
   { href: '/offers', icon: Tags, label: 'Ofertas' },

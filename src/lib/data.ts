@@ -5,7 +5,8 @@ export const user: User = {
   name: 'Juan Pérez',
   email: 'juan.perez@example.com',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
-  role: 'HR',
+  role: 'Supervisor',
+  team: ['Ana García', 'Carlos Ray'], // Supervisors and Coordinators have teams
 };
 
 export const posDevices: PosDevice[] = [
