@@ -21,6 +21,7 @@ export type PosDevice = {
   gpv_m3: number;
   trx_m3: number;
   assignedTo?: string;
+  assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted';
 };
 
 export type Lead = {

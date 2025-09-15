@@ -29,8 +29,9 @@ interface PosInventoryTableProps {
 export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
+  const [assignmentStatusFilter, setAssignmentStatusFilter] = React.useState('all');
 
-  const getStatus = (device: PosDevice) => {
+  const getOperationalStatus = (device: PosDevice) => {
     if (device.gpv_m0 >= 400 && device.trx_m0 >= 3) {
       return { label: 'Activo', variant: 'default', className: 'bg-accent text-accent-foreground' };
     }
@@ -40,10 +41,22 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     return { label: 'Inactivo', variant: 'destructive' };
   };
 
+  const getAssignmentStatusBadge = (status?: PosDevice['assignmentStatus']) => {
+    switch (status) {
+      case 'Accepted':
+        return <Badge variant="default" className="bg-green-600 hover:bg-green-700">Aceptado</Badge>;
+      case 'Pending Acceptance':
+        return <Badge variant="default" className="bg-yellow-500 hover:bg-yellow-600 text-black">Pendiente</Badge>;
+      case 'Unassigned':
+      default:
+        return <Badge variant="outline">No Asignado</Badge>;
+    }
+  };
+
   const visibleDevices = React.useMemo(() => {
     if (user.role === 'Supervisor' || user.role === 'Coordinator') {
       const teamAndSelf = [...(user.team || []), user.name];
-      return devices.filter(device => device.assignedTo && teamAndSelf.includes(device.assignedTo));
+      return devices.filter(device => (device.assignedTo && teamAndSelf.includes(device.assignedTo)) || !device.assignedTo);
     }
     if (user.role === 'Executive') {
       return devices.filter(device => device.assignedTo === user.name);
@@ -53,22 +66,23 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   }, [devices]);
 
   const filteredDevices = visibleDevices.filter((device) => {
-    const statusInfo = getStatus(device);
-    const statusLabel = statusInfo.label.toLowerCase().replace(' ', '-');
-    
+    const operationalStatusInfo = getOperationalStatus(device);
+    const operationalStatusLabel = operationalStatusInfo.label.toLowerCase().replace(' ', '-');
+    const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(' ', '-');
+
     const matchesSearch =
       device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase()) ||
       device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesStatus =
-      statusFilter === 'all' || statusLabel === statusFilter;
+    const matchesOperationalStatus = statusFilter === 'all' || operationalStatusLabel === statusFilter;
+    const matchesAssignmentStatus = assignmentStatusFilter === 'all' || assignmentStatusLabel === assignmentStatusFilter;
       
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesOperationalStatus && matchesAssignmentStatus;
   });
   
   const deviceCounts = visibleDevices.reduce((acc, device) => {
-    const status = getStatus(device).label;
+    const status = getOperationalStatus(device).label;
     if(status === 'Activo') acc.active++;
     else if(status === 'Baja Actividad') acc.lowActivity++;
     else acc.inactive++;
@@ -80,14 +94,14 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
       <CardHeader>
         <CardTitle className="font-headline">Inventario de POS</CardTitle>
         <CardDescription>
-          Lista de dispositivos POS a tu cargo. Total: {deviceCounts.total} | 
+          Lista de dispositivos POS. Total: {deviceCounts.total} | 
           Activos: <span className="text-accent-foreground">{deviceCounts.active}</span> | 
           Baja Actividad: <span className="text-muted-foreground">{deviceCounts.lowActivity}</span> | 
           Inactivos: <span className="text-destructive-foreground">{deviceCounts.inactive}</span>
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-4 flex items-center gap-4">
+        <div className="mb-4 flex flex-wrap items-center gap-4">
           <Input
             placeholder="Buscar por nombre, serie o asignado..."
             value={searchTerm}
@@ -105,6 +119,17 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
               <SelectItem value="inactivo">Inactivo</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}>
+            <SelectTrigger className="w-[220px]">
+              <SelectValue placeholder="Filtrar por estado de asignación" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Toda la Asignación</SelectItem>
+              <SelectItem value="accepted">Aceptado</SelectItem>
+              <SelectItem value="pending-acceptance">Pendiente de Aceptación</SelectItem>
+              <SelectItem value="unassigned">No Asignado</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="max-h-[60vh] overflow-auto">
           <Table>
@@ -112,16 +137,17 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
               <TableRow>
                 <TableHead>Número de Serie</TableHead>
                 <TableHead>Asignado a</TableHead>
+                <TableHead>Estado Asignación</TableHead>
                 <TableHead>Nombre Comercial</TableHead>
                 <TableHead>Producto</TableHead>
-                <TableHead>Estado</TableHead>
+                <TableHead>Estado Operativo</TableHead>
                 <TableHead className="text-right">GPV (Mes Actual)</TableHead>
                 <TableHead className="text-right">TRX (Mes Actual)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredDevices.map((device) => {
-                  const status = getStatus(device);
+                  const status = getOperationalStatus(device);
                   return (
                     <TableRow key={device.num_serie}>
                         <TableCell className="font-medium text-muted-foreground">{device.num_serie}</TableCell>
@@ -129,8 +155,11 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
                           {device.assignedTo ? (
                             <Badge variant="outline">{device.assignedTo}</Badge>
                           ) : (
-                            <span className="text-muted-foreground/50">No asignado</span>
+                            <span className="text-muted-foreground/50">-</span>
                           )}
+                        </TableCell>
+                        <TableCell>
+                            {getAssignmentStatusBadge(device.assignmentStatus)}
                         </TableCell>
                         <TableCell>{device.nbr_comercial}</TableCell>
                         <TableCell>{device.producto}</TableCell>

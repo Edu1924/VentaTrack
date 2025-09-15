@@ -23,7 +23,8 @@ export default function AssignPosPage() {
     }
 
     const unassignedDevices = React.useMemo(() => {
-        return posDevices.filter(d => !d.assignedTo);
+        // A device is unassigned if it has no assignedTo or its status is Unassigned
+        return posDevices.filter(d => d.assignmentStatus === 'Unassigned');
     }, []);
 
     const teamMembers = React.useMemo(() => {
@@ -45,13 +46,16 @@ export default function AssignPosPage() {
         // Simulate API call
         setTimeout(() => {
             // In a real app, you would update the backend here.
-            // For now, we just show a toast.
+            // For now, we just show a toast and modify local mock data.
             const device = posDevices.find(d => d.num_serie === selectedDevice);
-            device!.assignedTo = selectedExecutive; // Mock update
+            if(device) {
+                device.assignedTo = selectedExecutive;
+                device.assignmentStatus = 'Pending Acceptance';
+            }
 
             toast({
-                title: '¡Asignación Exitosa!',
-                description: `El dispositivo ${selectedDevice} ha sido asignado a ${selectedExecutive}.`,
+                title: '¡Asignación Enviada!',
+                description: `El dispositivo ${selectedDevice} está pendiente de aceptación por ${selectedExecutive}.`,
             });
             setIsAssigning(false);
             // Reset form
