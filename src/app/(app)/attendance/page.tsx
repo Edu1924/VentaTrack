@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 export default function AttendancePage() {
   const { toast } = useToast();
   const [location, setLocation] = useState<{ lat: number; lon: number } | null>(null);
-  const [address, setAddress] = useState<string>('Fetching address...');
+  const [address, setAddress] = useState<string>('Obteniendo dirección...');
   const [photo, setPhoto] = useState<string | null>(null);
   const [timestamp, setTimestamp] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -35,12 +35,12 @@ export default function AttendancePage() {
             videoRef.current.srcObject = stream;
           }
         } catch (error) {
-          console.error('Error accessing camera:', error);
+          console.error('Error al acceder a la cámara:', error);
           setHasCameraPermission(false);
           toast({
             variant: 'destructive',
-            title: 'Camera Access Denied',
-            description: 'Please enable camera permissions in your browser settings to use this app.',
+            title: 'Acceso a cámara denegado',
+            description: 'Por favor, habilita los permisos de cámara en tu navegador para usar esta aplicación.',
           });
           setShowCamera(false);
         }
@@ -71,8 +71,8 @@ export default function AttendancePage() {
         () => {
           toast({
             variant: 'destructive',
-            title: 'Location Error',
-            description: 'Could not get your location. Please enable location services.',
+            title: 'Error de Ubicación',
+            description: 'No se pudo obtener tu ubicación. Por favor, activa los servicios de localización.',
           });
           setIsProcessing(false);
         }
@@ -80,8 +80,8 @@ export default function AttendancePage() {
     } else {
       toast({
         variant: 'destructive',
-        title: 'Unsupported Browser',
-        description: 'Geolocation is not supported by your browser.',
+        title: 'Navegador no compatible',
+        description: 'La geolocalización no es compatible con tu navegador.',
       });
       setIsProcessing(false);
     }
@@ -99,12 +99,12 @@ export default function AttendancePage() {
             context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
             const photoDataUrl = canvas.toDataURL('image/jpeg');
             setPhoto(photoDataUrl);
-            setTimestamp(new Date().toLocaleString());
+            setTimestamp(new Date().toLocaleString('es-PE'));
             setIsCheckedIn(true);
             setShowCamera(false);
             toast({
-              title: 'Checked In Successfully!',
-              description: 'Your attendance has been recorded.',
+              title: '¡Asistencia Registrada!',
+              description: 'Tu asistencia ha sido registrada correctamente.',
             });
         }
     }
@@ -113,13 +113,13 @@ export default function AttendancePage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="Attendance" />
+      <Header title="Asistencia" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card className="mx-auto max-w-md">
           <CardHeader>
-            <CardTitle className="font-headline text-center">Daily Check-in</CardTitle>
+            <CardTitle className="font-headline text-center">Registro Diario</CardTitle>
             <CardDescription className="text-center">
-              Clock in to record your attendance with a photo and your current location.
+              Marca tu asistencia para registrarla con una foto y tu ubicación actual.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -130,7 +130,7 @@ export default function AttendancePage() {
                 ) : (
                     <Video />
                 )}
-                Clock In
+                Marcar Asistencia
                 </Button>
             )}
 
@@ -142,13 +142,13 @@ export default function AttendancePage() {
                         {hasCameraPermission === false && (
                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">
                                 <AlertCircle className="h-12 w-12 text-destructive" />
-                                <p className="text-white mt-2">Camera permission denied.</p>
+                                <p className="text-white mt-2">Permiso de cámara denegado.</p>
                            </div>
                         )}
                     </div>
                     <Button onClick={handleCapture} disabled={isProcessing || hasCameraPermission === false} className="w-full">
                         {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
-                        Take Picture
+                        Tomar Foto
                     </Button>
                 </div>
             )}
@@ -157,24 +157,24 @@ export default function AttendancePage() {
                 <>
                 <div className='flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-accent p-4 text-center text-accent-foreground'>
                     <CheckCircle className="h-12 w-12" />
-                    <p className='font-bold'>You have already checked in today.</p>
+                    <p className='font-bold'>Ya has marcado tu asistencia hoy.</p>
                 </div>
               <div className="space-y-4 rounded-lg border p-4">
-                <h3 className="font-semibold text-center">Today's Record</h3>
+                <h3 className="font-semibold text-center">Registro de Hoy</h3>
                 {photo && (
                     <div className="relative aspect-video w-full overflow-hidden rounded-md">
-                        <Image src={photo} alt="Attendance photo" layout="fill" objectFit="cover" data-ai-hint="person office" />
+                        <Image src={photo} alt="Foto de asistencia" layout="fill" objectFit="cover" data-ai-hint="person office" />
                     </div>
                 )}
                 <div className="space-y-2 text-sm">
                     <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Timestamp:</span>
+                        <span className="font-medium">Fecha y Hora:</span>
                         <span>{timestamp}</span>
                     </div>
                     <div className="flex items-start gap-2">
                         <MapPin className="h-4 w-4 flex-shrink-0 text-muted-foreground mt-0.5" />
-                        <span className="font-medium">Location:</span>
+                        <span className="font-medium">Ubicación:</span>
                         <span>{address}</span>
                     </div>
                 </div>

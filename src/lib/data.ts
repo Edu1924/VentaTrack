@@ -2,8 +2,8 @@ import type { User, PosDevice, Lead } from './types';
 
 // To test different roles, change the role property to 'Executive', 'Supervisor', 'Coordinator', or 'HR'
 export const user: User = {
-  name: 'John Doe',
-  email: 'john.doe@example.com',
+  name: 'Juan Pérez',
+  email: 'juan.perez@example.com',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
   role: 'HR',
 };
@@ -23,7 +23,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'John Doe',
+    assignedTo: 'Juan Pérez',
   },
   {
     id_merchant: '214353',
@@ -39,7 +39,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 1.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'John Doe',
+    assignedTo: 'Juan Pérez',
   },
     {
     id_merchant: '214354',
@@ -55,7 +55,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Jane Smith',
+    assignedTo: 'Ana García',
   },
   {
     id_merchant: '214355',
@@ -71,7 +71,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'John Doe',
+    assignedTo: 'Juan Pérez',
   },
     {
     id_merchant: '214356',
@@ -96,7 +96,7 @@ export const leads: Lead[] = [
         businessName: 'Supermercado El Sol',
         address: 'Av. Principal 123',
         contactPerson: 'Carlos Ruiz',
-        status: 'Visited',
+        status: 'Visitado',
         date: new Date().toISOString(),
     },
     {
@@ -104,7 +104,7 @@ export const leads: Lead[] = [
         businessName: 'Librería El Saber',
         address: 'Calle Falsa 456',
         contactPerson: 'Ana Gomez',
-        status: 'Contacted',
+        status: 'Contactado',
         date: new Date().toISOString(),
     },
     {
@@ -112,30 +112,44 @@ export const leads: Lead[] = [
         businessName: 'Restaurante La Casona',
         address: 'Jr. de la Unión 789',
         contactPerson: 'Maria Rodriguez',
-        status: 'New',
+        status: 'Nuevo',
         date: new Date().toISOString(),
     }
 ]
 
 // Mock attendance data for HR view
 export const teamAttendance: { [key: string]: { date: Date, name: string }[] } = {
-    '2024-09-02': [{ date: new Date('2024-09-02T09:05:00'), name: 'Jane Smith' }],
-    '2024-09-03': [{ date: new Date('2024-09-03T09:01:00'), name: 'Jane Smith' }],
+    '2024-09-02': [{ date: new Date('2024-09-02T09:05:00'), name: 'Ana García' }],
+    '2024-09-03': [{ date: new Date('2024-09-03T09:01:00'), name: 'Ana García' }, { date: new Date('2024-09-03T09:12:00'), name: 'Carlos Ray' }],
     '2024-09-04': [
-        { date: new Date('2024-09-04T08:58:00'), name: 'Jane Smith' },
+        { date: new Date('2024-09-04T08:58:00'), name: 'Ana García' },
         { date: new Date('2024-09-04T09:15:00'), name: 'Carlos Ray' }
     ],
     '2024-09-05': [
-        { date: new Date('2024-09-05T09:03:00'), name: 'Jane Smith' },
+        { date: new Date('2024-09-05T09:03:00'), name: 'Ana García' },
         { date: new Date('2024-09-05T08:55:00'), name: 'Carlos Ray' },
         { date: new Date('2024-09-05T09:00:00'), name: 'Sofia Vergara' }
     ],
      '2024-09-06': [
         { date: new Date('2024-09-06T09:10:00'), name: 'Carlos Ray' },
+        { date: new Date('2024-09-06T09:05:00'), name: 'Sofia Vergara' },
     ],
      '2024-09-09': [
-        { date: new Date('2024-09-09T08:45:00'), name: 'Jane Smith' },
+        { date: new Date('2024-09-09T08:45:00'), name: 'Ana García' },
         { date: new Date('2024-09-09T09:00:00'), name: 'Carlos Ray' },
         { date: new Date('2024-09-09T09:02:00'), name: 'Sofia Vergara' },
+    ],
+     '2024-09-10': [
+        { date: new Date('2024-09-10T09:05:00'), name: 'Ana García' },
+        { date: new Date('2024-09-10T08:59:00'), name: 'Carlos Ray' },
+    ],
+    '2024-09-11': [
+        { date: new Date('2024-09-11T09:03:00'), name: 'Ana García' },
+        { date: new Date('2024-09-11T09:00:00'), name: 'Sofia Vergara' },
+    ],
+    '2024-09-12': [
+        { date: new Date('2024-09-12T08:50:00'), name: 'Carlos Ray' },
+        { date: new Date('2024-09-12T08:55:00'), name: 'Ana García' },
+        { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara' },
     ]
 };

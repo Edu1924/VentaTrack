@@ -24,18 +24,18 @@ import { user } from '@/lib/data';
 
 const mainNavItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
-  { href: '/attendance', icon: CheckCircle2, label: 'Attendance', roles: ['Executive', 'Supervisor', 'Coordinator'] },
-  { href: '/hr/attendance', icon: Users, label: 'Team Attendance', roles: ['HR'] },
-  { href: '/leads', icon: Contact, label: 'Leads' },
-  { href: '/inventory', icon: Briefcase, label: 'Inventory' },
-  { href: '/offers', icon: Tags, label: 'Offers' },
-  { href: '/incentives', icon: Gift, label: 'Incentives' },
+  { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia', roles: ['Executive', 'Supervisor', 'Coordinator'] },
+  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR'] },
+  { href: '/leads', icon: Contact, label: 'Prospectos' },
+  { href: '/inventory', icon: Briefcase, label: 'Inventario' },
+  { href: '/offers', icon: Tags, label: 'Ofertas' },
+  { href: '/incentives', icon: Gift, label: 'Incentivos' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
 ];
 
 const userNavItems = [
-    { href: '/profile', icon: User, label: 'My Profile' },
-    { href: '/logout', icon: LogOut, label: 'Logout' },
+    { href: '/profile', icon: User, label: 'Mi Perfil' },
+    { href: '/logout', icon: LogOut, label: 'Cerrar Sesión' },
 ]
 
 export function Nav() {

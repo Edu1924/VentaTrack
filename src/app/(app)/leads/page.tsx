@@ -41,12 +41,12 @@ export default function LeadsPage() {
             videoRef.current.srcObject = stream;
           }
         } catch (error) {
-          console.error('Error accessing camera:', error);
+          console.error('Error al acceder a la cámara:', error);
           setHasCameraPermission(false);
           toast({
             variant: 'destructive',
-            title: 'Camera Access Denied',
-            description: 'Please enable camera permissions in your browser settings to use this app.',
+            title: 'Acceso a cámara denegado',
+            description: 'Por favor, habilita los permisos de cámara en tu navegador para usar esta función.',
           });
           setIsCameraOpen(false);
         }
@@ -71,8 +71,8 @@ export default function LeadsPage() {
     if (!newLead.businessName || !newLead.address || !newLead.photo) {
         toast({
             variant: 'destructive',
-            title: 'Missing Information',
-            description: 'Please fill out all fields and take a photo.',
+            title: 'Información Incompleta',
+            description: 'Por favor, completa todos los campos y toma una foto.',
           });
       return;
     }
@@ -81,14 +81,14 @@ export default function LeadsPage() {
       businessName: newLead.businessName,
       address: newLead.address,
       contactPerson: newLead.contactPerson,
-      status: 'Visited',
+      status: 'Visitado',
       date: new Date().toISOString(),
     };
     setLeads(prev => [newLeadData, ...prev]);
     setNewLead({ businessName: '', address: '', contactPerson: '', photo: '' });
     toast({
-        title: 'Lead Added',
-        description: `${newLead.businessName} has been successfully added.`,
+        title: 'Prospecto Agregado',
+        description: `${newLead.businessName} ha sido agregado exitosamente.`,
     });
   };
 
@@ -96,8 +96,8 @@ export default function LeadsPage() {
     if (!newLead.businessName || !newLead.address) {
         toast({
             variant: 'destructive',
-            title: 'Missing Information',
-            description: 'Please fill out Business Name and Address before taking a photo.',
+            title: 'Información Incompleta',
+            description: 'Por favor, completa el Nombre del Negocio y la Dirección antes de tomar una foto.',
         });
         return;
     }
@@ -124,52 +124,52 @@ export default function LeadsPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="Lead Tracking" />
+      <Header title="Seguimiento de Prospectos" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="lg:col-span-1">
             <CardHeader>
-              <CardTitle className="font-headline">Add New Prospect</CardTitle>
-              <CardDescription>Log a new business you visited today.</CardDescription>
+              <CardTitle className="font-headline">Agregar Nuevo Prospecto</CardTitle>
+              <CardDescription>Registra un nuevo negocio que visitaste hoy.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddLead} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="businessName">Business Name</Label>
-                  <Input id="businessName" name="businessName" value={newLead.businessName} onChange={handleInputChange} placeholder="e.g. Supermercado El Sol" required />
+                  <Label htmlFor="businessName">Nombre del Negocio</Label>
+                  <Input id="businessName" name="businessName" value={newLead.businessName} onChange={handleInputChange} placeholder="Ej. Supermercado El Sol" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="address">Address</Label>
-                  <Input id="address" name="address" value={newLead.address} onChange={handleInputChange} placeholder="e.g. Av. Principal 123" required />
+                  <Label htmlFor="address">Dirección</Label>
+                  <Input id="address" name="address" value={newLead.address} onChange={handleInputChange} placeholder="Ej. Av. Principal 123" required />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="contactPerson">Contact Person (Optional)</Label>
-                  <Input id="contactPerson" name="contactPerson" value={newLead.contactPerson} onChange={handleInputChange} placeholder="e.g. Carlos Ruiz" />
+                  <Label htmlFor="contactPerson">Persona de Contacto (Opcional)</Label>
+                  <Input id="contactPerson" name="contactPerson" value={newLead.contactPerson} onChange={handleInputChange} placeholder="Ej. Carlos Ruiz" />
                 </div>
 
                 <div className="space-y-2">
-                    <Label>Photo of Facade</Label>
+                    <Label>Foto de Fachada</Label>
                     {newLead.photo ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-md border">
-                            <Image src={newLead.photo} alt="Facade photo" layout="fill" objectFit="cover" data-ai-hint="storefront shop" />
+                            <Image src={newLead.photo} alt="Foto de fachada" layout="fill" objectFit="cover" data-ai-hint="storefront shop" />
                              <Button variant="destructive" size="sm" className="absolute top-2 right-2" onClick={() => {
                                 setNewLead(p => ({...p, photo: ''}));
                                 openCamera();
                              }}>
-                                Retake
+                                Tomar de nuevo
                             </Button>
                         </div>
                     ) : (
                         <Button type="button" variant="outline" className="w-full" onClick={openCamera}>
                             <Video />
-                            Open Camera
+                            Abrir Cámara
                         </Button>
                     )}
                 </div>
 
                 <Button type="submit" className="w-full">
                   <PlusCircle />
-                  Add Prospect
+                  Agregar Prospecto
                 </Button>
               </form>
             </CardContent>
@@ -177,10 +177,10 @@ export default function LeadsPage() {
 
           <Card className="md:col-span-2 lg:col-span-2">
             <CardHeader>
-              <CardTitle className="font-headline">Daily Progress</CardTitle>
+              <CardTitle className="font-headline">Progreso Diario</CardTitle>
               <div className='flex items-center gap-2 text-sm text-muted-foreground pt-1'>
                 <Target className="h-4 w-4 text-primary" />
-                <span>Goal: {DAILY_GOAL} prospects visited</span>
+                <span>Meta: {DAILY_GOAL} prospectos visitados</span>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -195,9 +195,9 @@ export default function LeadsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Business Name</TableHead>
-                      <TableHead>Address</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Nombre del Negocio</TableHead>
+                      <TableHead>Dirección</TableHead>
+                      <TableHead>Estado</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -219,9 +219,9 @@ export default function LeadsPage() {
        <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Take a Picture</DialogTitle>
+            <DialogTitle>Tomar una Foto</DialogTitle>
             <DialogDescription>
-              Center the facade of the business in the frame.
+              Centra la fachada del negocio en el recuadro.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -231,16 +231,16 @@ export default function LeadsPage() {
                 {hasCameraPermission === false && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">
                         <AlertCircle className="h-12 w-12 text-destructive" />
-                        <p className="text-white mt-2">Camera permission denied.</p>
+                        <p className="text-white mt-2">Permiso de cámara denegado.</p>
                     </div>
                 )}
             </div>
             </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCameraOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setIsCameraOpen(false)}>Cancelar</Button>
             <Button onClick={handleCapture} disabled={isProcessing || hasCameraPermission === false}>
                 {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
-                Capture
+                Capturar
             </Button>
           </DialogFooter>
         </DialogContent>

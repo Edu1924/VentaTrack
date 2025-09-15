@@ -27,6 +27,6 @@ export type Lead = {
   businessName: string;
   address: string;
   contactPerson: string;
-  status: 'Visited' | 'Contacted' | 'New';
+  status: 'Visitado' | 'Contactado' | 'Nuevo';
   date: string;
 };

@@ -31,12 +31,12 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
 
   const getStatus = (device: PosDevice) => {
     if (device.gpv_m0 >= 400 && device.trx_m0 >= 3) {
-      return { label: 'Active', variant: 'default', className: 'bg-accent text-accent-foreground' };
+      return { label: 'Activo', variant: 'default', className: 'bg-accent text-accent-foreground' };
     }
     if (device.gpv_m0 > 0 || device.trx_m0 > 0) {
-      return { label: 'Low Activity', variant: 'secondary' };
+      return { label: 'Baja Actividad', variant: 'secondary' };
     }
-    return { label: 'Inactive', variant: 'destructive' };
+    return { label: 'Inactivo', variant: 'destructive' };
   };
 
   const filteredDevices = devices.filter((device) => {
@@ -46,14 +46,14 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
       device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus =
-      statusFilter === 'all' || status.replace(' ', '-').includes(statusFilter);
+      statusFilter === 'all' || status.replace(/ /g, '-').toLowerCase().includes(statusFilter);
     return matchesSearch && matchesStatus;
   });
   
   const deviceCounts = devices.reduce((acc, device) => {
     const status = getStatus(device).label;
-    if(status === 'Active') acc.active++;
-    else if(status === 'Low Activity') acc.lowActivity++;
+    if(status === 'Activo') acc.active++;
+    else if(status === 'Baja Actividad') acc.lowActivity++;
     else acc.inactive++;
     return acc;
   }, { active: 0, lowActivity: 0, inactive: 0, total: devices.length });
@@ -61,31 +61,31 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">POS Inventory</CardTitle>
+        <CardTitle className="font-headline">Inventario de POS</CardTitle>
         <CardDescription>
-          A list of all POS devices in the inventory. Total: {deviceCounts.total} | 
-          Active: <span className="text-accent-foreground">{deviceCounts.active}</span> | 
-          Low Activity: <span className="text-muted-foreground">{deviceCounts.lowActivity}</span> | 
-          Inactive: <span className="text-destructive-foreground">{deviceCounts.inactive}</span>
+          Lista de todos los dispositivos POS. Total: {deviceCounts.total} | 
+          Activos: <span className="text-accent-foreground">{deviceCounts.active}</span> | 
+          Baja Actividad: <span className="text-muted-foreground">{deviceCounts.lowActivity}</span> | 
+          Inactivos: <span className="text-destructive-foreground">{deviceCounts.inactive}</span>
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="mb-4 flex items-center gap-4">
           <Input
-            placeholder="Search by name, serial, or assignee..."
+            placeholder="Buscar por nombre, serie o asignado..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-sm"
           />
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filter by status" />
+              <SelectValue placeholder="Filtrar por estado" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="low-activity">Low Activity</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
+              <SelectItem value="all">Todos los Estados</SelectItem>
+              <SelectItem value="activo">Activo</SelectItem>
+              <SelectItem value="baja-actividad">Baja Actividad</SelectItem>
+              <SelectItem value="inactivo">Inactivo</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -93,13 +93,13 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           <Table>
             <TableHeader className='sticky top-0 bg-card'>
               <TableRow>
-                <TableHead>Serial Number</TableHead>
-                <TableHead>Assigned To</TableHead>
-                <TableHead>Commercial Name</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">GPV (Current Month)</TableHead>
-                <TableHead className="text-right">TRX (Current Month)</TableHead>
+                <TableHead>Número de Serie</TableHead>
+                <TableHead>Asignado a</TableHead>
+                <TableHead>Nombre Comercial</TableHead>
+                <TableHead>Producto</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">GPV (Mes Actual)</TableHead>
+                <TableHead className="text-right">TRX (Mes Actual)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -112,7 +112,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
                           {device.assignedTo ? (
                             <Badge variant="outline">{device.assignedTo}</Badge>
                           ) : (
-                            <span className="text-muted-foreground/50">Unassigned</span>
+                            <span className="text-muted-foreground/50">No asignado</span>
                           )}
                         </TableCell>
                         <TableCell>{device.nbr_comercial}</TableCell>

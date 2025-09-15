@@ -18,7 +18,7 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending ? <Loader2 className="animate-spin" /> : <Rocket/>}
-      Generate Report
+      Generar Reporte
     </Button>
   );
 }
@@ -35,8 +35,8 @@ export function SalesReport() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">AI Sales Report</CardTitle>
-        <CardDescription>Generate an AI-powered summary of your team's performance.</CardDescription>
+        <CardTitle className="font-headline">Reporte de Ventas con IA</CardTitle>
+        <CardDescription>Genera un resumen de rendimiento con inteligencia artificial.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <form action={handleFormAction}>
@@ -46,9 +46,9 @@ export function SalesReport() {
         {showReport && (
           <Alert>
             <FileText className="h-4 w-4" />
-            <AlertTitle>Sales Summary</AlertTitle>
+            <AlertTitle>Resumen de Ventas</AlertTitle>
             <AlertDescription className="whitespace-pre-wrap">
-              {state.summary || "Generating your report..."}
+              {state.summary || "Generando tu reporte..."}
             </AlertDescription>
           </Alert>
         )}

@@ -80,12 +80,12 @@ export default function HrAttendancePage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="Team Attendance" />
+      <Header title="Asistencia del Equipo" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Attendance Calendar</CardTitle>
-            <CardDescription>View team check-ins. Click on a day to see details.</CardDescription>
+            <CardTitle className="font-headline">Calendario de Asistencia</CardTitle>
+            <CardDescription>Visualiza los registros de asistencia del equipo. Haz clic en un día para ver los detalles.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between mb-4">
@@ -106,6 +106,7 @@ export default function HrAttendancePage() {
               selected={selectedDay || undefined}
               onSelect={(day) => setSelectedDay(day || null)}
               className="p-0"
+              locale={es}
               components={{
                 Day: ({ date }) => <CustomDay date={date} />,
               }}
@@ -117,11 +118,11 @@ export default function HrAttendancePage() {
              <div className="mt-6 flex items-center justify-end gap-4 text-sm">
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full bg-primary" />
-                    <span>Today</span>
+                    <span>Hoy</span>
                 </div>
                 <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full bg-secondary" />
-                    <span>No check-ins</span>
+                    <span>Sin registros</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <div className="w-4 h-4 rounded-full relative">
@@ -131,7 +132,7 @@ export default function HrAttendancePage() {
                             <div className="w-1 h-1 bg-accent rounded-full"></div>
                         </div>
                     </div>
-                    <span>With check-ins</span>
+                    <span>Con registros</span>
                 </div>
             </div>
           </CardContent>

@@ -1,4 +1,3 @@
-
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -8,13 +7,13 @@ import { user } from '@/lib/data';
 export default function ProfilePage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="My Profile" />
+      <Header title="Mi Perfil" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card className="mx-auto max-w-lg">
           <CardHeader>
-            <CardTitle className="font-headline text-center">User Information</CardTitle>
+            <CardTitle className="font-headline text-center">Información de Usuario</CardTitle>
             <CardDescription className="text-center">
-              This is your user profile information.
+              Esta es la información de tu perfil de usuario.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center space-y-4">
@@ -27,7 +26,7 @@ export default function ProfilePage() {
               <p className="text-muted-foreground">{user.email}</p>
             </div>
             <div className="flex items-center gap-2 rounded-lg border p-4">
-                <span className="font-semibold">Role:</span>
+                <span className="font-semibold">Rol:</span>
                 <Badge variant="secondary">{user.role}</Badge>
             </div>
           </CardContent>

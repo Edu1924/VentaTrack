@@ -10,19 +10,19 @@ interface KpiCardsProps {
 export function KpiCards({ totalGpv, totalTrx, activeDevices }: KpiCardsProps) {
   const kpis = [
     {
-      title: 'Total Sales Volume (GPV)',
-      value: `S/ ${totalGpv.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      title: 'Volumen Total de Ventas (GPV)',
+      value: `S/ ${totalGpv.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: DollarSign,
       color: 'text-primary',
     },
     {
-      title: 'Total Transactions',
-      value: totalTrx.toLocaleString('en-US'),
+      title: 'Transacciones Totales',
+      value: totalTrx.toLocaleString('es-PE'),
       icon: BarChart3,
       color: 'text-primary',
     },
     {
-      title: 'Active Devices',
+      title: 'Dispositivos Activos',
       value: activeDevices,
       icon: Users,
       color: 'text-primary',
