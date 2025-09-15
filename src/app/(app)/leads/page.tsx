@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,19 +8,58 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Target } from 'lucide-react';
+import { PlusCircle, Target, Camera, Video, AlertCircle, Loader2 } from 'lucide-react';
 import type { Lead } from '@/lib/types';
 import { leads as initialLeads } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import Image from 'next/image';
 
 const DAILY_GOAL = 10;
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
-  const [newLead, setNewLead] = useState({ businessName: '', address: '', contactPerson: '' });
+  const [newLead, setNewLead] = useState({ businessName: '', address: '', contactPerson: '', photo: '' });
   const { toast } = useToast();
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean|null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const progress = (leads.length / DAILY_GOAL) * 100;
+
+  useEffect(() => {
+    if (isCameraOpen) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          setHasCameraPermission(true);
+  
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this app.',
+          });
+          setIsCameraOpen(false);
+        }
+      };
+      getCameraPermission();
+    } else {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        }
+    }
+  }, [isCameraOpen, toast]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -29,27 +68,59 @@ export default function LeadsPage() {
 
   const handleAddLead = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newLead.businessName || !newLead.address) {
+    if (!newLead.businessName || !newLead.address || !newLead.photo) {
         toast({
             variant: 'destructive',
             title: 'Missing Information',
-            description: 'Please fill out at least Business Name and Address.',
+            description: 'Please fill out all fields and take a photo.',
           });
       return;
     }
     const newLeadData: Lead = {
       id: (leads.length + 1).toString(),
-      ...newLead,
+      businessName: newLead.businessName,
+      address: newLead.address,
+      contactPerson: newLead.contactPerson,
       status: 'Visited',
       date: new Date().toISOString(),
     };
     setLeads(prev => [newLeadData, ...prev]);
-    setNewLead({ businessName: '', address: '', contactPerson: '' });
+    setNewLead({ businessName: '', address: '', contactPerson: '', photo: '' });
     toast({
         title: 'Lead Added',
         description: `${newLead.businessName} has been successfully added.`,
     });
   };
+
+  const openCamera = () => {
+    if (!newLead.businessName || !newLead.address) {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Information',
+            description: 'Please fill out Business Name and Address before taking a photo.',
+        });
+        return;
+    }
+    setIsCameraOpen(true);
+  }
+
+  const handleCapture = () => {
+    setIsProcessing(true);
+    if (videoRef.current && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const photoDataUrl = canvas.toDataURL('image/jpeg');
+            setNewLead(prev => ({ ...prev, photo: photoDataUrl }));
+            setIsCameraOpen(false);
+        }
+    }
+    setIsProcessing(false);
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -75,6 +146,24 @@ export default function LeadsPage() {
                   <Label htmlFor="contactPerson">Contact Person (Optional)</Label>
                   <Input id="contactPerson" name="contactPerson" value={newLead.contactPerson} onChange={handleInputChange} placeholder="e.g. Carlos Ruiz" />
                 </div>
+
+                <div className="space-y-2">
+                    <Label>Photo of Facade</Label>
+                    {newLead.photo ? (
+                        <div className="relative aspect-video w-full overflow-hidden rounded-md border">
+                            <Image src={newLead.photo} alt="Facade photo" layout="fill" objectFit="cover" />
+                             <Button variant="destructive" size="sm" className="absolute top-2 right-2" onClick={() => setNewLead(p => ({...p, photo: ''}))}>
+                                Retake
+                            </Button>
+                        </div>
+                    ) : (
+                        <Button type="button" variant="outline" className="w-full" onClick={openCamera}>
+                            <Video />
+                            Open Camera
+                        </Button>
+                    )}
+                </div>
+
                 <Button type="submit" className="w-full">
                   <PlusCircle />
                   Add Prospect
@@ -123,6 +212,36 @@ export default function LeadsPage() {
           </Card>
         </div>
       </main>
+
+       <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Take a Picture</DialogTitle>
+            <DialogDescription>
+              Center the facade of the business in the frame.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className='relative'>
+                <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted playsInline />
+                <canvas ref={canvasRef} className="hidden" />
+                {hasCameraPermission === false && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">
+                        <AlertCircle className="h-12 w-12 text-destructive" />
+                        <p className="text-white mt-2">Camera permission denied.</p>
+                    </div>
+                )}
+            </div>
+            </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCameraOpen(false)}>Cancel</Button>
+            <Button onClick={handleCapture} disabled={isProcessing || hasCameraPermission === false}>
+                {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
+                Capture
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

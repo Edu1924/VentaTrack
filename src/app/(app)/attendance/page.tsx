@@ -1,14 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Camera, MapPin, Clock, Loader2, CheckCircle } from 'lucide-react';
+import { Camera, MapPin, Clock, Loader2, CheckCircle, Video, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 
 export default function AttendancePage() {
@@ -19,14 +18,45 @@ export default function AttendancePage() {
   const [timestamp, setTimestamp] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (showCamera) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          setHasCameraPermission(true);
   
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this app.',
+          });
+          setShowCamera(false);
+        }
+      };
+      getCameraPermission();
+    } else {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        }
+    }
+  }, [showCamera, toast]);
+
   const handleClockIn = () => {
     setIsProcessing(true);
-    
-    // Trigger file input
-    const fileInput = document.getElementById('photo-input') as HTMLInputElement;
-    fileInput.click();
-
     // Get location
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -35,6 +65,8 @@ export default function AttendancePage() {
           setLocation({ lat: latitude, lon: longitude });
           // Mock geocoding
           setAddress(`Av. Javier Prado Este 460, San Isidro, Lima, Perú`);
+          setShowCamera(true);
+          setIsProcessing(false);
         },
         () => {
           toast({
@@ -55,25 +87,29 @@ export default function AttendancePage() {
     }
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhoto(reader.result as string);
-        setTimestamp(new Date().toLocaleString());
-        setIsCheckedIn(true);
-        toast({
-          title: 'Checked In Successfully!',
-          description: 'Your attendance has been recorded.',
-        });
-        setIsProcessing(false);
-      };
-      reader.readAsDataURL(file);
-    } else {
-        setIsProcessing(false);
+  const handleCapture = () => {
+    setIsProcessing(true);
+    if (videoRef.current && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const photoDataUrl = canvas.toDataURL('image/jpeg');
+            setPhoto(photoDataUrl);
+            setTimestamp(new Date().toLocaleString());
+            setIsCheckedIn(true);
+            setShowCamera(false);
+            toast({
+              title: 'Checked In Successfully!',
+              description: 'Your attendance has been recorded.',
+            });
+        }
     }
-  };
+    setIsProcessing(false);
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -87,32 +123,42 @@ export default function AttendancePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {!isCheckedIn ? (
+            {!isCheckedIn && !showCamera && (
                 <Button onClick={handleClockIn} disabled={isProcessing} className="w-full">
                 {isProcessing ? (
                     <Loader2 className="animate-spin" />
                 ) : (
-                    <Camera />
+                    <Video />
                 )}
                 Clock In
                 </Button>
-            ) : (
+            )}
+
+            {showCamera && (
+                <div className="space-y-4">
+                    <div className='relative'>
+                        <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted playsInline />
+                        <canvas ref={canvasRef} className="hidden" />
+                        {hasCameraPermission === false && (
+                           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">
+                                <AlertCircle className="h-12 w-12 text-destructive" />
+                                <p className="text-white mt-2">Camera permission denied.</p>
+                           </div>
+                        )}
+                    </div>
+                    <Button onClick={handleCapture} disabled={isProcessing || hasCameraPermission === false} className="w-full">
+                        {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
+                        Take Picture
+                    </Button>
+                </div>
+            )}
+            
+            {isCheckedIn && (
+                <>
                 <div className='flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-accent p-4 text-center text-accent-foreground'>
                     <CheckCircle className="h-12 w-12" />
                     <p className='font-bold'>You have already checked in today.</p>
                 </div>
-            )}
-            
-            <Input
-              id="photo-input"
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-
-            {isCheckedIn && (
               <div className="space-y-4 rounded-lg border p-4">
                 <h3 className="font-semibold text-center">Today's Record</h3>
                 {photo && (
@@ -133,6 +179,7 @@ export default function AttendancePage() {
                     </div>
                 </div>
               </div>
+              </>
             )}
           </CardContent>
         </Card>
