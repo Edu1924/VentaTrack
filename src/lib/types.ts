@@ -2,7 +2,7 @@ export type User = {
   name: string;
   email: string;
   avatarUrl: string;
-  role: 'Executive' | 'Supervisor';
+  role: 'Executive' | 'Supervisor' | 'Coordinator' | 'HR';
 };
 
 export type PosDevice = {

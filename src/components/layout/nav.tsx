@@ -10,6 +10,7 @@ import {
   BookOpen,
   Gift,
   Contact,
+  Users,
 } from 'lucide-react';
 
 import {
@@ -17,10 +18,12 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
+import { user } from '@/lib/data';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
-  { href: '/attendance', icon: CheckCircle2, label: 'Attendance' },
+  { href: '/attendance', icon: CheckCircle2, label: 'Attendance', roles: ['Executive', 'Supervisor', 'Coordinator'] },
+  { href: '/hr/attendance', icon: Users, label: 'Team Attendance', roles: ['HR'] },
   { href: '/leads', icon: Contact, label: 'Leads' },
   { href: '/inventory', icon: Briefcase, label: 'Inventory' },
   { href: '/offers', icon: Tags, label: 'Offers' },
@@ -30,10 +33,16 @@ const navItems = [
 
 export function Nav() {
   const pathname = usePathname();
+  const userRole = user.role;
+
+  const visibleItems = navItems.filter(item => {
+    if (!item.roles) return true; // Visible for all if no roles specified
+    return item.roles.includes(userRole);
+  });
 
   return (
     <SidebarMenu>
-      {navItems.map((item) => (
+      {visibleItems.map((item) => (
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild

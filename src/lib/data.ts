@@ -1,10 +1,11 @@
 import type { User, PosDevice, Lead } from './types';
 
+// To test different roles, change the role property to 'Executive', 'Supervisor', 'Coordinator', or 'HR'
 export const user: User = {
   name: 'John Doe',
   email: 'john.doe@example.com',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
-  role: 'Executive',
+  role: 'HR',
 };
 
 export const posDevices: PosDevice[] = [
@@ -115,3 +116,26 @@ export const leads: Lead[] = [
         date: new Date().toISOString(),
     }
 ]
+
+// Mock attendance data for HR view
+export const teamAttendance: { [key: string]: { date: Date, name: string }[] } = {
+    '2024-09-02': [{ date: new Date('2024-09-02T09:05:00'), name: 'Jane Smith' }],
+    '2024-09-03': [{ date: new Date('2024-09-03T09:01:00'), name: 'Jane Smith' }],
+    '2024-09-04': [
+        { date: new Date('2024-09-04T08:58:00'), name: 'Jane Smith' },
+        { date: new Date('2024-09-04T09:15:00'), name: 'Carlos Ray' }
+    ],
+    '2024-09-05': [
+        { date: new Date('2024-09-05T09:03:00'), name: 'Jane Smith' },
+        { date: new Date('2024-09-05T08:55:00'), name: 'Carlos Ray' },
+        { date: new Date('2024-09-05T09:00:00'), name: 'Sofia Vergara' }
+    ],
+     '2024-09-06': [
+        { date: new Date('2024-09-06T09:10:00'), name: 'Carlos Ray' },
+    ],
+     '2024-09-09': [
+        { date: new Date('2024-09-09T08:45:00'), name: 'Jane Smith' },
+        { date: new Date('2024-09-09T09:00:00'), name: 'Carlos Ray' },
+        { date: new Date('2024-09-09T09:02:00'), name: 'Sofia Vergara' },
+    ]
+};

@@ -1,0 +1,142 @@
+'use client';
+import * as React from 'react';
+import { Header } from '@/components/layout/header';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { teamAttendance } from '@/lib/data';
+import { add, format, getDay, isSameMonth, startOfMonth, startOfWeek } from 'date-fns';
+import { ChevronLeft, ChevronRight, UserCheck } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { es } from 'date-fns/locale';
+import { user } from '@/lib/data';
+import { redirect } from 'next/navigation';
+
+export default function HrAttendancePage() {
+  const [currentMonth, setCurrentMonth] = React.useState(new Date());
+  const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
+
+  if (user.role !== 'HR') {
+    redirect('/dashboard');
+  }
+
+  const handleNextMonth = () => {
+    setCurrentMonth(add(currentMonth, { months: 1 }));
+  };
+
+  const handlePreviousMonth = () => {
+    setCurrentMonth(add(currentMonth, { months: -1 }));
+  };
+  
+  const CustomDay = ({ date }: { date: Date }) => {
+    const dateString = format(date, 'yyyy-MM-dd');
+    const records = teamAttendance[dateString] || [];
+    const isToday = format(new Date(), 'yyyy-MM-dd') === dateString;
+    const isCurrentMonth = isSameMonth(date, currentMonth);
+
+    const dayNumber = format(date, 'd');
+
+    if (!isCurrentMonth) {
+        return <div className="text-muted-foreground/30">{dayNumber}</div>;
+    }
+
+    if (records.length > 0) {
+      return (
+        <Popover>
+          <PopoverTrigger asChild>
+            <div className="relative w-full h-full cursor-pointer">
+              <div className={`flex items-center justify-center w-full h-full rounded-full ${isToday ? 'bg-primary text-primary-foreground' : ''}`}>{dayNumber}</div>
+              <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center justify-center gap-1">
+                {records.slice(0, 3).map((r, i) => (
+                  <div key={i} className="w-1.5 h-1.5 bg-accent rounded-full"></div>
+                ))}
+              </div>
+            </div>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0">
+             <div className="p-4">
+                <h4 className="font-semibold text-center mb-2">{format(date, 'EEEE, d \'de\' MMMM', { locale: es })}</h4>
+                <ul className="space-y-2">
+                    {records.map((record, index) => (
+                        <li key={index} className="flex items-center gap-2 text-sm">
+                            <Avatar className="h-6 w-6">
+                                <AvatarFallback>{record.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <span>{record.name}</span>
+                            <span className="ml-auto font-mono text-muted-foreground">{format(record.date, 'HH:mm')}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+          </PopoverContent>
+        </Popover>
+      );
+    }
+
+    return <div className={`flex items-center justify-center w-full h-full rounded-full ${isToday ? 'bg-secondary' : ''}`}>{dayNumber}</div>;
+  };
+
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Header title="Team Attendance" />
+      <main className="flex-1 space-y-6 p-4 md:p-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline">Attendance Calendar</CardTitle>
+            <CardDescription>View team check-ins. Click on a day to see details.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between mb-4">
+              <Button variant="outline" size="icon" onClick={handlePreviousMonth}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <h2 className="font-headline text-xl capitalize">
+                {format(currentMonth, 'MMMM yyyy', { locale: es })}
+              </h2>
+              <Button variant="outline" size="icon" onClick={handleNextMonth}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+            <Calendar
+              month={currentMonth}
+              onMonthChange={setCurrentMonth}
+              mode="single"
+              selected={selectedDay || undefined}
+              onSelect={(day) => setSelectedDay(day || null)}
+              className="p-0"
+              components={{
+                Day: ({ date }) => <CustomDay date={date} />,
+              }}
+              classNames={{
+                day: 'h-16 w-full text-center text-sm p-1 relative',
+                head_cell: 'w-full text-muted-foreground rounded-md font-normal text-sm',
+              }}
+            />
+             <div className="mt-6 flex items-center justify-end gap-4 text-sm">
+                <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full bg-primary" />
+                    <span>Today</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full bg-secondary" />
+                    <span>No check-ins</span>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded-full relative">
+                        <div className="w-full h-full rounded-full bg-card border-2 border-muted-foreground"></div>
+                        <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex items-center justify-center gap-0.5">
+                            <div className="w-1 h-1 bg-accent rounded-full"></div>
+                            <div className="w-1 h-1 bg-accent rounded-full"></div>
+                        </div>
+                    </div>
+                    <span>With check-ins</span>
+                </div>
+            </div>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
