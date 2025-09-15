@@ -116,7 +116,7 @@ export default function CulqiInfoPage() {
                                         <AccordionItem value="faq-3">
                                             <AccordionTrigger className="text-left text-base font-semibold">¿En cuánto tiempo recibiré el dinero de mis ventas?</AccordionTrigger>
                                             <AccordionContent className="pt-2 text-muted-foreground">
-                                            Los depósitos se realizan según el plan que elijas. Generalmente, puedes recibir tu dinero en 24 horas (días útiles) si tienes una cuenta en BCP, Interbank o Scotiabank. Para otros bancos, puede tomar un poco más de tiempo.
+                                            Recibirás el dinero de tus ventas todos los días hábiles con cualquier banco conocido. Si tienes una cuenta BCP, puedes solicitar recibir tus pagos también los sábados, domingos y feriados por un costo adicional de S/ 4 por abono, o 0.08% si el monto supera los S/ 5,000.
                                             </AccordionContent>
                                         </AccordionItem>
                                         <AccordionItem value="faq-4">
