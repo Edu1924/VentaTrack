@@ -19,8 +19,8 @@ export function MotivationalPopup({ phrase, inactivePosAlert, isOpen, onOpenChan
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-center gap-2 font-headline text-center">
-            <Sparkles className="text-primary" />
+          <DialogTitle className="flex items-center justify-center gap-2 font-headline text-center text-2xl">
+            <Sparkles className="h-6 w-6 text-primary" />
             ¡A empezar el día con todo!
           </DialogTitle>
           <DialogDescription className="pt-4 text-center text-lg !text-foreground">
@@ -28,35 +28,27 @@ export function MotivationalPopup({ phrase, inactivePosAlert, isOpen, onOpenChan
           </DialogDescription>
         </DialogHeader>
         
-        <div className="space-y-4">
+        <div className="my-4 space-y-4">
             {inactivePosAlert && (
-                <Card className="border-destructive bg-destructive/10">
-                    <CardHeader className="p-4">
-                        <h3 className="flex items-center gap-2 font-semibold text-destructive">
-                            <AlertTriangle className="h-5 w-5" />
-                            ¡Atención!
-                        </h3>
-                    </CardHeader>
-                    <CardContent className="p-4 pt-0">
-                        <p className="text-sm text-destructive">{inactivePosAlert}</p>
-                    </CardContent>
-                </Card>
+                <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+                    <h3 className="flex items-center gap-2 font-semibold text-destructive">
+                        <AlertTriangle className="h-5 w-5" />
+                        ¡Atención!
+                    </h3>
+                    <p className="mt-2 text-sm text-destructive">{inactivePosAlert}</p>
+                </div>
             )}
             
-            <Card className="border-accent">
-                <CardHeader className="p-4">
-                    <h3 className="flex items-center gap-2 font-semibold text-accent-foreground">
-                        <Gift className="h-5 w-5" />
-                        ¡Incentivos de Setiembre!
-                    </h3>
-                </CardHeader>
-                <CardContent className="p-4 pt-0">
-                    <p className="text-sm text-muted-foreground mb-3">¡No te pierdas la oportunidad de ganar un Smart TV, un celular y más! Supera tus metas y sé uno de los ganadores.</p>
-                    <Button asChild variant="outline" size="sm" className="w-full">
-                        <Link href="/incentives">Ver detalles de la campaña</Link>
-                    </Button>
-                </CardContent>
-            </Card>
+            <div className="rounded-lg border border-accent/50 bg-accent/10 p-4">
+                <h3 className="flex items-center gap-2 font-semibold text-accent-foreground">
+                    <Gift className="h-5 w-5" />
+                    ¡Incentivos de Setiembre!
+                </h3>
+                <p className="mt-2 text-sm text-muted-foreground">¡No te pierdas la oportunidad de ganar un Smart TV, un celular y más! Supera tus metas y sé uno de los ganadores.</p>
+                <Button asChild variant="link" size="sm" className="mt-2 px-0">
+                    <Link href="/incentives">Ver detalles de la campaña</Link>
+                </Button>
+            </div>
         </div>
 
         <Button onClick={() => onOpenChange(false)} className="w-full">¡Vamos!</Button>
