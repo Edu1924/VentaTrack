@@ -14,17 +14,7 @@ interface MotivationalPopupProps {
     onOpenChange: (isOpen: boolean) => void;
 }
 
-const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
-
 export function MotivationalPopup({ phrase, inactivePosAlert, isOpen, onOpenChange }: MotivationalPopupProps) {
-
-  useEffect(() => {
-    if (isOpen) {
-        const today = new Date().toDateString();
-        localStorage.setItem(POPUP_STORAGE_KEY, today);
-    }
-  }, [isOpen]);
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
@@ -48,7 +38,7 @@ export function MotivationalPopup({ phrase, inactivePosAlert, isOpen, onOpenChan
                         </h3>
                     </CardHeader>
                     <CardContent className="p-4 pt-0">
-                        <p className="text-sm text-destructive-foreground">{inactivePosAlert}</p>
+                        <p className="text-sm text-destructive">{inactivePosAlert}</p>
                     </CardContent>
                 </Card>
             )}
