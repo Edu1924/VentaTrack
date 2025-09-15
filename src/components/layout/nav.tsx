@@ -13,7 +13,6 @@ import {
   Users,
   User,
   LogOut,
-  Download,
 } from 'lucide-react';
 
 import {
