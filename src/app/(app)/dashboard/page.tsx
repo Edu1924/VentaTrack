@@ -6,13 +6,23 @@ import { PosTrackingTable } from './components/pos-tracking-table';
 import { SalesReport } from './components/sales-report';
 import { MotivationalPopup } from './components/motivational-popup';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
+import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
+
 
 export default async function DashboardPage() {
   const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
   const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
   const activeDevices = posDevices.filter(d => d.trx_m0 > 0 || d.trx_m1 > 0 || d.trx_m2 > 0 || d.trx_m3 > 0).length;
+  
+  const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
 
-  const motivationalData = await generateMotivationalPhrase();
+  const [motivationalData, inactivePosAlertData] = await Promise.all([
+    generateMotivationalPhrase(),
+    inactiveDevicesCount > 0 
+      ? generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount })
+      : Promise.resolve(null),
+  ]);
+  
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -27,7 +37,10 @@ export default async function DashboardPage() {
         </div>
         <PosTrackingTable devices={posDevices} />
       </main>
-      <MotivationalPopup phrase={motivationalData.phrase} />
+      <MotivationalPopup 
+        phrase={motivationalData.phrase} 
+        inactivePosAlert={inactivePosAlertData?.alert}
+      />
     </div>
   );
 }
