@@ -4,16 +4,24 @@ import { posDevices, user } from '@/lib/data';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { CheckCheck, Bell, HandCoins } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CheckCheck, Bell, HandCoins, Camera, Video, AlertCircle, Loader2 } from 'lucide-react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import type { PosDevice } from '@/lib/types';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 
 
 export default function InventoryPage() {
   const { toast } = useToast();
   const [devices, setDevices] = useState<PosDevice[]>(posDevices);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [selectedDevice, setSelectedDevice] = useState<PosDevice | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean|null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const canAssign = useMemo(() => ['Supervisor', 'Coordinator'].includes(user.role), []);
   
@@ -24,22 +32,80 @@ export default function InventoryPage() {
     return [];
   }, [devices]);
 
-  const handleAccept = (serialNumber: string) => {
-    // Here you would typically open a camera modal to take a picture
-    // and then send the data to the backend.
-    // For now, we'll just simulate the acceptance.
-    
-    setDevices(currentDevices => 
-        currentDevices.map(d => 
-            d.num_serie === serialNumber ? { ...d, assignmentStatus: 'Accepted' } : d
-        )
-    );
+  useEffect(() => {
+    if (isCameraOpen) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+          setHasCameraPermission(true);
+  
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error al acceder a la cámara:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Acceso a cámara denegado',
+            description: 'Por favor, habilita los permisos de cámara para continuar.',
+          });
+          setIsCameraOpen(false);
+        }
+      };
+      getCameraPermission();
+    } else {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        }
+    }
+  }, [isCameraOpen, toast]);
 
-    toast({
-        title: "¡Dispositivo Aceptado!",
-        description: `Has confirmado la recepción del dispositivo ${serialNumber}.`,
-    });
+  const handleOpenAcceptance = (device: PosDevice) => {
+    setSelectedDevice(device);
+    setIsCameraOpen(true);
   };
+
+  const handleConfirmAcceptance = () => {
+    if (!selectedDevice) return;
+    setIsProcessing(true);
+
+    if (videoRef.current && canvasRef.current) {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const photoDataUrl = canvas.toDataURL('image/jpeg');
+            // Here you would typically upload the photoDataUrl to a server
+            // and then update the device status.
+            console.log('Photo taken for acceptance:', photoDataUrl.substring(0, 50) + '...');
+        }
+    }
+
+    // Simulate API call
+    setTimeout(() => {
+        setDevices(currentDevices => 
+            currentDevices.map(d => 
+                d.num_serie === selectedDevice.num_serie ? { ...d, assignmentStatus: 'Accepted' } : d
+            )
+        );
+
+        toast({
+            title: "¡Dispositivo Aceptado!",
+            description: `Has confirmado la recepción del dispositivo ${selectedDevice.num_serie}.`,
+        });
+
+        setIsProcessing(false);
+        setIsCameraOpen(false);
+        setSelectedDevice(null);
+    }, 500);
+  };
+
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -53,7 +119,7 @@ export default function InventoryPage() {
                         Aceptación de POS Pendiente
                     </CardTitle>
                     <CardDescription>
-                        Tienes dispositivos asignados que requieren tu confirmación de recepción.
+                        Tienes dispositivos asignados que requieren tu confirmación de recepción con una foto.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -63,7 +129,7 @@ export default function InventoryPage() {
                                 <p className="font-semibold">{device.producto}</p>
                                 <p className="text-sm text-muted-foreground">{device.num_serie}</p>
                             </div>
-                            <Button size="sm" onClick={() => handleAccept(device.num_serie)}>
+                            <Button size="sm" onClick={() => handleOpenAcceptance(device)}>
                                 <HandCoins />
                                 Aceptar Recepción
                             </Button>
@@ -85,6 +151,37 @@ export default function InventoryPage() {
         )}
         <PosInventoryTable devices={devices} />
       </main>
+
+      <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar Recepción de POS</DialogTitle>
+            <DialogDescription>
+              Tómate una foto con el dispositivo para confirmar que lo has recibido.
+              El POS <span className="font-bold">{selectedDevice?.num_serie}</span> será marcado como aceptado.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className='relative'>
+                <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted scale-x-[-1]" autoPlay muted playsInline />
+                <canvas ref={canvasRef} className="hidden" />
+                {hasCameraPermission === false && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">
+                        <AlertCircle className="h-12 w-12 text-destructive" />
+                        <p className="text-white mt-2">Permiso de cámara denegado.</p>
+                    </div>
+                )}
+            </div>
+            </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCameraOpen(false)}>Cancelar</Button>
+            <Button onClick={handleConfirmAcceptance} disabled={isProcessing || hasCameraPermission === false}>
+                {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
+                Confirmar y Tomar Foto
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
