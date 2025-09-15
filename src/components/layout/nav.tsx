@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Tags,
   BookOpen,
+  Gift
 } from 'lucide-react';
 
 import {
@@ -21,6 +22,7 @@ const navItems = [
   { href: '/attendance', icon: CheckCircle2, label: 'Attendance' },
   { href: '/leads', icon: Briefcase, label: 'Leads' },
   { href: '/offers', icon: Tags, label: 'Offers' },
+  { href: '/incentives', icon: Gift, label: 'Incentives' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
 ];
 
