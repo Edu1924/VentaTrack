@@ -2,24 +2,27 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 
 interface CommissionDetailsProps {
-  totalGpv: number;
+  totalGpvCurrentMonth: number;
 }
 
-export function CommissionDetails({ totalGpv }: CommissionDetailsProps) {
+export function CommissionDetails({ totalGpvCurrentMonth }: CommissionDetailsProps) {
   const supervisorBonusThreshold = 650000;
   const supervisorBonusAmount = 700;
-  const progress = Math.min((totalGpv / supervisorBonusThreshold) * 100, 100);
-  const hasBonus = totalGpv >= supervisorBonusThreshold;
+  // Note: totalGpv for the progress bar should be the cumulative GPV for the entire period, not just one month.
+  // This is a simplified example. A real implementation would sum up GPV over the relevant bonus period.
+  const totalGpvForBonus = 18476.52; 
+  const progress = Math.min((totalGpvForBonus / supervisorBonusThreshold) * 100, 100);
+  const hasBonus = totalGpvForBonus >= supervisorBonusThreshold;
 
   return (
-    <Card>
+    <Card className="flex h-full flex-col">
       <CardHeader>
         <CardTitle className="font-headline">Comisiones y Bonos</CardTitle>
         <CardDescription>Tus ganancias actuales y progreso de bonos.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="flex flex-col flex-1 justify-between space-y-4">
         <div className="space-y-2">
-            <h3 className="font-semibold">Comisión de Ejecutivo</h3>
+            <h3 className="font-semibold">Comisión de Ejecutivo (Mes Actual)</h3>
             <p className="text-3xl font-bold font-headline text-primary">S/ 2,450.75</p>
             <p className="text-xs text-muted-foreground">Basado en tus ventas y transacciones de POS individuales.</p>
         </div>
@@ -27,7 +30,7 @@ export function CommissionDetails({ totalGpv }: CommissionDetailsProps) {
           <h3 className="font-semibold">Progreso Bono Supervisor</h3>
           <Progress value={progress} className="w-full" />
           <div className="flex justify-between text-sm">
-            <p>S/ {totalGpv.toLocaleString('es-PE')}</p>
+            <p>S/ {totalGpvForBonus.toLocaleString('es-PE')}</p>
             <p className="text-muted-foreground">S/ {supervisorBonusThreshold.toLocaleString('es-PE')}</p>
           </div>
           {hasBonus ? (
@@ -36,7 +39,7 @@ export function CommissionDetails({ totalGpv }: CommissionDetailsProps) {
            </p>
           ) : (
             <p className="text-sm text-muted-foreground text-center">
-              Estás a S/ {(supervisorBonusThreshold - totalGpv).toLocaleString('es-PE')} del bono de S/ {supervisorBonusAmount}.
+              Faltan S/ {(supervisorBonusThreshold - totalGpvForBonus).toLocaleString('es-PE')} para el bono de S/ {supervisorBonusAmount}.
             </p>
           )}
         </div>

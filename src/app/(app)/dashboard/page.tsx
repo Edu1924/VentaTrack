@@ -7,6 +7,7 @@ import { SalesReport } from './components/sales-report';
 import { MotivationalPopup } from './components/motivational-popup';
 import { generateMotivationalPhrase, type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert, type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
+import { SalesChart } from './components/sales-chart';
 
 
 export default async function DashboardPage() {
@@ -30,9 +31,10 @@ export default async function DashboardPage() {
     console.error("Error fetching AI data:", error);
     // Provide fallback data in case of AI service failure
     motivationalData = { phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" };
-    inactivePosAlertData = null;
+    inactivePosAlertData = inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null;
   }
   
+  const totalGpvCurrentMonth = posDevices.reduce((sum, d) => sum + d.gpv_m0, 0);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -40,10 +42,13 @@ export default async function DashboardPage() {
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <KpiCards totalGpv={totalGpv} totalTrx={totalTrx} activeDevices={activeDevices} />
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <div className="md:col-span-2 lg:col-span-2">
-            <CommissionDetails totalGpv={totalGpv} />
-          </div>
-          <SalesReport />
+            <div className="lg:col-span-2">
+                <SalesChart devices={posDevices} />
+            </div>
+            <div className="flex flex-col gap-6">
+                <CommissionDetails totalGpvCurrentMonth={totalGpvCurrentMonth} />
+                <SalesReport />
+            </div>
         </div>
         <PosTrackingTable devices={posDevices} />
       </main>
