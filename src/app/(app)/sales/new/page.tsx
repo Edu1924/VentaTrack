@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useForm, FormProvider, useWatch } from 'react-hook-form';
+import { useForm, FormProvider, useWatch, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Header } from '@/components/layout/header';
@@ -29,7 +29,7 @@ const saleSchema = z.object({
     reference: z.string().min(1, "La referencia es obligatoria."),
     department: z.string().min(1, "El departamento es obligatorio."),
     province: z.string().min(1, "La provincia es obligatoria."),
-    district: z_string().min(1, "El distrito es obligatorio."),
+    district: z.string().min(1, "El distrito es obligatorio."),
     rubro: z.string().min(1, "El rubro es obligatorio."),
     bank: z.string().min(1, "El banco es obligatorio."),
     accountType: z.enum(['ahorro', 'corriente']),
