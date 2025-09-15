@@ -13,6 +13,7 @@ import {
   Users,
   User,
   LogOut,
+  UserCog,
 } from 'lucide-react';
 
 import {
@@ -26,7 +27,8 @@ import type { UserRole } from '@/lib/types';
 const mainNavItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
   { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia', roles: ['Executive', 'Supervisor', 'Coordinator'] },
-  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR', 'Supervisor', 'Coordinator'] },
+  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR', 'Supervisor', 'Coordinator', 'Administrator'] },
+  { href: '/hr/users', icon: UserCog, label: 'Personal', roles: ['HR', 'Administrator'] },
   { href: '/leads', icon: Contact, label: 'Prospectos' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
   { href: '/offers', icon: Tags, label: 'Ofertas' },

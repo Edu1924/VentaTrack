@@ -2,6 +2,7 @@ export type UserRole = 'Executive' | 'Supervisor' | 'Coordinator' | 'HR' | 'Admi
 export type Mesa = 'Lima' | 'Arequipa' | 'Chiclayo' | 'Tarapoto';
 
 export type User = {
+  id?: string;
   name: string;
   email: string;
   avatarUrl: string;

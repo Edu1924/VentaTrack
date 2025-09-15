@@ -12,12 +12,13 @@ export const user: User = {
 
 export const allUsers: User[] = [
     user,
-    { name: 'Ana García', email: 'ana.garcia@example.com', avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima' },
-    { name: 'Carlos Ray', email: 'carlos.ray@example.com', avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima' },
-    { name: 'Maria Rodriguez', email: 'maria.rodriguez@example.com', avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Arequipa', team: ['Pedro Pascal'] },
-    { name: 'Pedro Pascal', email: 'pedro.pascal@example.com', avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa' },
-    { name: 'Laura Martinez', email: 'laura.martinez@example.com', avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR' },
-    { name: 'Andrés Iniesta', email: 'andres.iniesta@example.com', avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Administrator', mesa: 'Lima' },
+    { id: 'usr_2', name: 'Ana García', email: 'ana.garcia@example.com', avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima' },
+    { id: 'usr_3', name: 'Carlos Ray', email: 'carlos.ray@example.com', avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima' },
+    { id: 'usr_4', name: 'Maria Rodriguez', email: 'maria.rodriguez@example.com', avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Arequipa', team: ['Pedro Pascal'] },
+    { id: 'usr_5', name: 'Pedro Pascal', email: 'pedro.pascal@example.com', avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa' },
+    { id: 'usr_6', name: 'Laura Martinez', email: 'laura.martinez@example.com', avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR' },
+    { id: 'usr_7', name: 'Andrés Iniesta', email: 'andres.iniesta@example.com', avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Administrator', mesa: 'Lima' },
+    { id: 'usr_8', name: 'Sofia Vergara', email: 'sofia.vergara@example.com', avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo' },
 ];
 
 
