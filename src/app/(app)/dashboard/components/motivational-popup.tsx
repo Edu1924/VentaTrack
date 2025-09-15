@@ -10,29 +10,23 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 interface MotivationalPopupProps {
     phrase: string;
     inactivePosAlert?: string;
+    isOpen: boolean;
+    onOpenChange: (isOpen: boolean) => void;
 }
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
-export function MotivationalPopup({ phrase, inactivePosAlert }: MotivationalPopupProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function MotivationalPopup({ phrase, inactivePosAlert, isOpen, onOpenChange }: MotivationalPopupProps) {
 
   useEffect(() => {
-    const lastShown = localStorage.getItem(POPUP_STORAGE_KEY);
-    const today = new Date().toDateString();
-
-    if (lastShown !== today) {
-        setIsOpen(true);
+    if (isOpen) {
+        const today = new Date().toDateString();
         localStorage.setItem(POPUP_STORAGE_KEY, today);
     }
-  }, []);
-
-  if (!isOpen) {
-    return null;
-  }
+  }, [isOpen]);
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-center gap-2 font-headline text-center">
@@ -61,7 +55,7 @@ export function MotivationalPopup({ phrase, inactivePosAlert }: MotivationalPopu
             
             <Card className="border-accent">
                 <CardHeader className="p-4">
-                    <h3 className="flex items-center gap-2 font-semibold text-accent">
+                    <h3 className="flex items-center gap-2 font-semibold text-accent-foreground">
                         <Gift className="h-5 w-5" />
                         ¡Incentivos de Setiembre!
                     </h3>
@@ -75,7 +69,7 @@ export function MotivationalPopup({ phrase, inactivePosAlert }: MotivationalPopu
             </Card>
         </div>
 
-        <Button onClick={() => setIsOpen(false)} className="w-full">¡Vamos!</Button>
+        <Button onClick={() => onOpenChange(false)} className="w-full">¡Vamos!</Button>
       </DialogContent>
     </Dialog>
   );

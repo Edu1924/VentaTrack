@@ -1,44 +1,92 @@
+'use client';
+
 import { posDevices } from '@/lib/data';
-import { Header } from '@/components/layout/header';
 import { KpiCards } from './components/kpi-cards';
 import { CommissionDetails } from './components/commission-details';
 import { PosTrackingTable } from './components/pos-tracking-table';
 import { SalesReport } from './components/sales-report';
 import { MotivationalPopup } from './components/motivational-popup';
-import { generateMotivationalPhrase, type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-flow';
-import { generateInactivePosAlert, type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
+import { type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-flow';
+import { type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
 import { SalesChart } from './components/sales-chart';
+import { useState, useEffect, useCallback } from 'react';
+import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
+import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
+import { useDashboard } from '../layout';
+import { Bell } from 'lucide-react';
 
 
-export default async function DashboardPage() {
+const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
+
+export default function DashboardPage() {
+  const { setHeaderProps } = useDashboard();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  
+  const [motivationalData, setMotivationalData] = useState<MotivationalPhraseOutput | null>(null);
+  const [inactivePosAlertData, setInactivePosAlertData] = useState<InactivePosAlertOutput | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const openPopup = useCallback(() => {
+    setIsPopupOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const lastShown = localStorage.getItem(POPUP_STORAGE_KEY);
+    const today = new Date().toDateString();
+    if (lastShown !== today) {
+      openPopup();
+    }
+  }, [openPopup]);
+  
+  useEffect(() => {
+     setHeaderProps({
+      title: "Dashboard",
+      actions: (
+        <button
+          onClick={openPopup}
+          className="p-2 rounded-full hover:bg-muted"
+          aria-label="Mostrar notificación diaria"
+        >
+          <Bell className="h-5 w-5 text-muted-foreground" />
+        </button>
+      ),
+    });
+    // Cleanup on unmount
+    return () => setHeaderProps({ title: 'Dashboard', actions: null });
+  }, [setHeaderProps, openPopup]);
+
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
+        const [motivational, inactiveAlert] = await Promise.all([
+          generateMotivationalPhrase(),
+          inactiveDevicesCount > 0
+            ? generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount })
+            : Promise.resolve(null),
+        ]);
+        setMotivationalData(motivational);
+        setInactivePosAlertData(inactiveAlert);
+      } catch (error) {
+        console.error("Error fetching AI data:", error);
+        setMotivationalData({ phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" });
+        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
+        setInactivePosAlertData(inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
   const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
   const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
   const activeDevices = posDevices.filter(d => d.trx_m0 > 0 || d.trx_m1 > 0 || d.trx_m2 > 0 || d.trx_m3 > 0).length;
-  
-  const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
-
-  let motivationalData: MotivationalPhraseOutput;
-  let inactivePosAlertData: InactivePosAlertOutput | null;
-
-  try {
-    [motivationalData, inactivePosAlertData] = await Promise.all([
-      generateMotivationalPhrase(),
-      inactiveDevicesCount > 0 
-        ? generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount })
-        : Promise.resolve(null),
-    ]);
-  } catch (error) {
-    console.error("Error fetching AI data:", error);
-    // Provide fallback data in case of AI service failure
-    motivationalData = { phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" };
-    inactivePosAlertData = inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null;
-  }
-  
   const totalGpvCurrentMonth = posDevices.reduce((sum, d) => sum + d.gpv_m0, 0);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="Dashboard" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <KpiCards totalGpv={totalGpv} totalTrx={totalTrx} activeDevices={activeDevices} />
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -52,10 +100,14 @@ export default async function DashboardPage() {
         </div>
         <PosTrackingTable devices={posDevices} />
       </main>
-      <MotivationalPopup 
-        phrase={motivationalData.phrase} 
-        inactivePosAlert={inactivePosAlertData?.alert}
-      />
+      {!loading && motivationalData && (
+        <MotivationalPopup 
+            phrase={motivationalData.phrase} 
+            inactivePosAlert={inactivePosAlertData?.alert}
+            isOpen={isPopupOpen}
+            onOpenChange={setIsPopupOpen}
+        />
+      )}
     </div>
   );
 }
