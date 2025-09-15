@@ -4,6 +4,8 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarProvider,
+  SidebarFooter,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { user } from '@/lib/data';

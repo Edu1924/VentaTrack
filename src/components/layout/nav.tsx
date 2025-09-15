@@ -11,6 +11,8 @@ import {
   Gift,
   Contact,
   Users,
+  User,
+  LogOut,
 } from 'lucide-react';
 
 import {
@@ -20,7 +22,7 @@ import {
 } from '@/components/ui/sidebar';
 import { user } from '@/lib/data';
 
-const navItems = [
+const mainNavItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
   { href: '/attendance', icon: CheckCircle2, label: 'Attendance', roles: ['Executive', 'Supervisor', 'Coordinator'] },
   { href: '/hr/attendance', icon: Users, label: 'Team Attendance', roles: ['HR'] },
@@ -31,18 +33,24 @@ const navItems = [
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
 ];
 
+const userNavItems = [
+    { href: '/profile', icon: User, label: 'My Profile' },
+    { href: '/logout', icon: LogOut, label: 'Logout' },
+]
+
 export function Nav() {
   const pathname = usePathname();
   const userRole = user.role;
 
-  const visibleItems = navItems.filter(item => {
+  const visibleMainItems = mainNavItems.filter(item => {
     if (!item.roles) return true; // Visible for all if no roles specified
     return item.roles.includes(userRole);
   });
 
   return (
-    <SidebarMenu>
-      {visibleItems.map((item) => (
+    <>
+    <SidebarMenu className='flex-1'>
+      {visibleMainItems.map((item) => (
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
@@ -57,5 +65,22 @@ export function Nav() {
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
+    <SidebarMenu>
+        {userNavItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith(item.href)}
+                tooltip={item.label}
+                >
+                <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        ))}
+    </SidebarMenu>
+    </>
   );
 }
