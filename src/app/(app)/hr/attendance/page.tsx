@@ -6,12 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { teamAttendance as allTeamAttendance } from '@/lib/data';
 import { add, format, getDay, isSameMonth, startOfMonth, startOfWeek } from 'date-fns';
-import { ChevronLeft, ChevronRight, UserCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, UserCheck, Download } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { es } from 'date-fns/locale';
 import { user } from '@/lib/data';
 import { redirect } from 'next/navigation';
+import { parse } from 'papaparse';
 
 export default function HrAttendancePage() {
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
@@ -42,6 +43,34 @@ export default function HrAttendancePage() {
 
   const handlePreviousMonth = () => {
     setCurrentMonth(add(currentMonth, { months: -1 }));
+  };
+
+  const handleDownloadCsv = () => {
+    const recordsForMonth = Object.entries(teamAttendance)
+        .filter(([date]) => isSameMonth(new Date(date), currentMonth))
+        .flatMap(([date, records]) => 
+            records.map(record => ({
+                fecha: format(new Date(record.date), 'dd/MM/yyyy'),
+                hora: format(new Date(record.date), 'HH:mm:ss'),
+                nombre: record.name,
+            }))
+        );
+
+    if (recordsForMonth.length === 0) {
+        alert('No hay datos de asistencia para descargar en el mes seleccionado.');
+        return;
+    }
+
+    const csv = parse(recordsForMonth, { header: true });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    const fileName = `Reporte_Asistencia_${format(currentMonth, 'MMMM_yyyy', { locale: es })}.csv`;
+    link.setAttribute('download', fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
   
   const CustomDay = ({ date }: { date: Date }) => {
@@ -99,8 +128,18 @@ export default function HrAttendancePage() {
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Calendario de Asistencia</CardTitle>
-            <CardDescription>Visualiza los registros de asistencia del equipo. Haz clic en un día para ver los detalles.</CardDescription>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div className='mb-4 sm:mb-0'>
+                    <CardTitle className="font-headline">Calendario de Asistencia</CardTitle>
+                    <CardDescription>Visualiza los registros de asistencia del equipo. Haz clic en un día para ver los detalles.</CardDescription>
+                </div>
+                {user.role === 'HR' && (
+                    <Button onClick={handleDownloadCsv}>
+                        <Download />
+                        Descargar Reporte (CSV)
+                    </Button>
+                )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-between mb-4">
