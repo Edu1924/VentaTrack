@@ -73,7 +73,7 @@ export default function EditUserPage() {
     });
   }
 
-  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
+  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator']
   const activeMesas = allMesas.filter(m => m.status === 'active');
 
   return (
