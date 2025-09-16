@@ -1,6 +1,6 @@
 'use client';
 
-import { posDevices as allPosDevices, user } from '@/lib/data';
+import { allPosDevices, allUsers, user } from '@/lib/data';
 import { KpiCards } from './components/kpi-cards';
 import { CommissionDetails } from './components/commission-details';
 import { PosTrackingTable } from './components/pos-tracking-table';
@@ -14,6 +14,8 @@ import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow'
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 import { useDashboard } from '../layout';
 import { Bell } from 'lucide-react';
+import type { PosDevice } from '@/lib/types';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
@@ -31,16 +33,24 @@ export default function DashboardPage() {
   }, []);
 
   const posDevices = useMemo(() => {
-    const { role, name, team = [] } = user;
-    if (role === 'Executive') {
-      return allPosDevices.filter(d => d.assignedTo === name);
-    }
-    if (role === 'Supervisor') {
-        const teamAndSelf = [...team, name];
+    switch (user.role) {
+      case 'Administrator':
+        return allPosDevices;
+      case 'Coordinator':
+        const supervisedTeams = allUsers.filter(u => user.team?.includes(u.name) && u.role === 'Supervisor').flatMap(supervisor => supervisor.team || []);
+        const coordinatorAndSupervisors = [...(user.team || []), user.name];
+        const fullTeam = [...coordinatorAndSupervisors, ...supervisedTeams];
+        return allPosDevices.filter(d => d.assignedTo && fullTeam.includes(d.assignedTo));
+      case 'Supervisor':
+        const teamAndSelf = [...(user.team || []), user.name];
         return allPosDevices.filter(d => d.assignedTo && teamAndSelf.includes(d.assignedTo));
+      case 'Executive':
+        return allPosDevices.filter(d => d.assignedTo === user.name);
+      case 'HR':
+        return [];
+      default:
+        return [];
     }
-    // Coordinator, HR, and Administrator see all devices
-    return allPosDevices;
   }, []);
 
   useEffect(() => {
@@ -70,6 +80,10 @@ export default function DashboardPage() {
 
 
   useEffect(() => {
+    if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
+      setLoading(false);
+      return;
+    }
     async function fetchData() {
       try {
         const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
@@ -91,29 +105,44 @@ export default function DashboardPage() {
       }
     }
     fetchData();
-  }, [posDevices]);
-
-  const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
-  const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
-  const activeDevices = posDevices.filter(d => d.trx_m0 > 0 || d.trx_m1 > 0 || d.trx_m2 > 0 || d.trx_m3 > 0).length;
-  const totalGpvCurrentMonth = posDevices.reduce((sum, d) => sum + d.gpv_m0, 0);
+  }, [posDevices, user.role]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <main className="flex-1 space-y-6 p-4 md:p-6">
-        <KpiCards totalGpv={totalGpv} totalTrx={totalTrx} activeDevices={activeDevices} />
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-                <SalesChart devices={posDevices} />
-            </div>
-            <div className="flex flex-col gap-6">
-                <CommissionDetails totalGpvCurrentMonth={totalGpvCurrentMonth} />
-                <SalesReport />
-            </div>
-        </div>
-        <PosTrackingTable devices={posDevices} />
+        {user.role !== 'HR' ? (
+          (() => {
+            const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
+            const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
+            const activeDevices = posDevices.filter(d => d.trx_m0 > 0 || d.trx_m1 > 0 || d.trx_m2 > 0 || d.trx_m3 > 0).length;
+            const totalGpvCurrentMonth = posDevices.reduce((sum, d) => sum + d.gpv_m0, 0);
+
+            return (
+              <>
+                <KpiCards totalGpv={totalGpv} totalTrx={totalTrx} activeDevices={activeDevices} />
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="lg:col-span-2">
+                        <SalesChart devices={posDevices} />
+                    </div>
+                    <div className="flex flex-col gap-6">
+                        <CommissionDetails totalGpvCurrentMonth={totalGpvCurrentMonth} />
+                        <SalesReport />
+                    </div>
+                </div>
+                <PosTrackingTable devices={posDevices} />
+              </>
+            );
+          })()
+        ) : (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Bienvenido a RR.HH.</CardTitle>
+                    <CardDescription>Utiliza el menú de la izquierda para acceder a las funciones de gestión de personal.</CardDescription>
+                </CardHeader>
+            </Card>
+        )}
       </main>
-      {!loading && motivationalData && (
+      {!loading && motivationalData && user.role !== 'HR' && (
         <MotivationalPopup 
             phrase={motivationalData.phrase} 
             inactivePosAlert={inactivePosAlertData?.alert}

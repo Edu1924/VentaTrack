@@ -15,6 +15,7 @@ import {
   LogOut,
   UserCog,
   ShoppingCart,
+  CheckCheck,
 } from 'lucide-react';
 
 import {
@@ -25,41 +26,55 @@ import {
 import { user } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
 
-const mainNavItems = [
+const navConfig: { [key in UserRole]: string[] } = {
+    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
+    Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
+    Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
+    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
+    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout', '/dashboard'],
+};
+
+
+const allNavItems = [
   { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
-  { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia', roles: ['Executive', 'Supervisor', 'Coordinator'] },
-  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', roles: ['HR', 'Supervisor', 'Coordinator', 'Administrator'] },
-  { href: '/hr/users', icon: UserCog, label: 'Personal', roles: ['HR', 'Administrator'] },
+  { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia' },
+  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo' },
+  { href: '/hr/users', icon: UserCog, label: 'Personal' },
   { href: '/leads', icon: Contact, label: 'Prospectos' },
-  { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta', roles: ['Executive', 'Supervisor', 'Coordinator'] },
+  { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
+  { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS' },
   { href: '/offers', icon: Tags, label: 'Ofertas' },
   { href: '/incentives', icon: Gift, label: 'Incentivos' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
+  { href: '/profile', icon: User, label: 'Mi Perfil' },
+  { href: '/logout', icon: LogOut, label: 'Cerrar Sesión' },
 ];
 
-const userNavItems = [
-    { href: '/profile', icon: User, label: 'Mi Perfil' },
-    { href: '/logout', icon: LogOut, label: 'Cerrar Sesión' },
-]
+const mainRoutes = [
+    '/dashboard', '/attendance', '/hr/attendance', '/hr/users', '/leads',
+    '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info'
+];
 
 export function Nav() {
   const pathname = usePathname();
   const userRole = user.role;
+  const userNav = navConfig[userRole] || [];
 
-  const visibleMainItems = mainNavItems.filter(item => {
-    if (!item.roles) return true; // Visible for all if no roles specified
-    return (item.roles as UserRole[]).includes(userRole);
-  });
+  const isVisible = (href: string) => userNav.includes(href);
+
+  const mainNavItems = allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
+  const userNavItems = allNavItems.filter(item => !mainRoutes.includes(item.href) && isVisible(item.href));
+
 
   return (
     <>
     <SidebarMenu className='flex-1'>
-      {visibleMainItems.map((item) => (
+      {mainNavItems.map((item) => (
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname.startsWith(item.href)}
+            isActive={pathname.startsWith(item.href) && (item.href !== '/inventory' || pathname === '/inventory')}
             tooltip={item.label}
           >
             <Link href={item.href}>

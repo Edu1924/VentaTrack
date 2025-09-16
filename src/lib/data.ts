@@ -1,23 +1,31 @@
 import type { User, PosDevice, Lead, Mesa } from './types';
 
 // To test different roles, change the role property to 'Executive', 'Supervisor', 'Coordinator', 'HR', or 'Administrator'
+// The user Juan Pérez is now the Administrator for testing purposes.
 export const user: User = {
-  name: 'Juan Pérez',
+  name: 'Juan Pérez (Admin)',
   email: 'juan.perez@example.com',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
-  role: 'Coordinator',
+  role: 'Administrator', // Set to Administrator for full access
   mesa: 'Lima',
-  team: ['Ana García', 'Carlos Ray', 'Maria Rodriguez'], // Supervisors and Coordinators have teams
 };
 
 export const allUsers: User[] = [
     user,
+    // COMMERCIAL TEAM - LIMA
+    { id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'claudia.jimenez@example.com', avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', team: ['Maria Rodriguez (Sup.)'] },
+    { id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'maria.rodriguez@example.com', avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', team: ['Ana García', 'Carlos Ray'] },
     { id: 'usr_2', name: 'Ana García', email: 'ana.garcia@example.com', avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima' },
     { id: 'usr_3', name: 'Carlos Ray', email: 'carlos.ray@example.com', avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima' },
-    { id: 'usr_4', name: 'Maria Rodriguez', email: 'maria.rodriguez@example.com', avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Arequipa', team: ['Pedro Pascal'] },
+    
+    // COMMERCIAL TEAM - AREQUIPA
+    { id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'andres.iniesta@example.com', avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Supervisor', mesa: 'Arequipa', team: ['Pedro Pascal'] },
     { id: 'usr_5', name: 'Pedro Pascal', email: 'pedro.pascal@example.com', avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa' },
-    { id: 'usr_6', name: 'Laura Martinez', email: 'laura.martinez@example.com', avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR' },
-    { id: 'usr_7', name: 'Andrés Iniesta', email: 'andres.iniesta@example.com', avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Administrator', mesa: 'Lima' },
+
+    // HR
+    { id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'laura.martinez@example.com', avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR' },
+    
+    // Unassigned Executive
     { id: 'usr_8', name: 'Sofia Vergara', email: 'sofia.vergara@example.com', avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo' },
 ];
 
@@ -37,7 +45,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Juan Pérez',
+    assignedTo: 'Carlos Ray', // Executive under Maria Rodriguez
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
@@ -55,7 +63,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 1.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Juan Pérez',
+    assignedTo: 'Ana García', // Executive under Maria Rodriguez
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Lima',
   },
@@ -73,7 +81,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Ana García',
+    assignedTo: 'Maria Rodriguez (Sup.)', // Supervisor
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
@@ -91,7 +99,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Pedro Pascal',
+    assignedTo: 'Pedro Pascal', // Executive under Andrés Iniesta
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Arequipa',
   },
@@ -109,6 +117,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
+    assignedTo: 'Andrés Iniesta (Sup.)', // Supervisor
     assignmentStatus: 'Unassigned',
     mesa: 'Arequipa',
   },
@@ -126,7 +135,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 30,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Sofia Vergara',
+    assignedTo: 'Sofia Vergara', // Unassigned Executive
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
   }
