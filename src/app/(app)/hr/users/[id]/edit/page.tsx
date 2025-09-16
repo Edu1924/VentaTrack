@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -45,32 +46,33 @@ export default function EditUserPage() {
   
   const userToEdit = React.useMemo(() => allUsers.find(u => u.id === userId), [userId]);
 
-  if (!userToEdit) {
-    notFound();
-  }
-  
-  // Lógica de permisos clara
-  const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
-  if (!canEdit) {
-    router.push('/hr/users');
-  }
-
-  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
-  const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
-
-  // Inicialización del formulario con valores por defecto seguros
   const form = useForm<z.infer<typeof userEditSchema>>({
     resolver: zodResolver(userEditSchema),
     defaultValues: {
-        name: userToEdit.name,
-        email: userToEdit.email,
-        role: userToEdit.role,
-        mesa: userToEdit.mesa,
-        supervisorId: userToEdit.supervisorId || 'none',
+        name: userToEdit?.name || '',
+        email: userToEdit?.email || '',
+        role: userToEdit?.role || 'Executive',
+        mesa: userToEdit?.mesa || '',
+        supervisorId: userToEdit?.supervisorId || 'none',
     },
   });
 
   const watchedRole = form.watch('role');
+  
+  React.useEffect(() => {
+    if (!userToEdit) {
+      notFound();
+    }
+    // Lógica de permisos clara
+    const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
+    if (!canEdit) {
+        toast({ variant: 'destructive', title: 'Acceso Denegado', description: 'No tienes permiso para editar este usuario.' });
+        router.push('/hr/users');
+    }
+  }, [userToEdit, router, toast]);
+
+  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
+  const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
 
   // Efecto para limpiar supervisorId si el rol no es 'Executive'
   React.useEffect(() => {
@@ -94,6 +96,10 @@ export default function EditUserPage() {
       title: 'Usuario Actualizado',
       description: `El perfil de ${data.name} ha sido guardado.`,
     });
+  }
+  
+  if (!userToEdit) {
+    return null; // or a loading spinner
   }
 
   return (

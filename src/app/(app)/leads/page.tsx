@@ -206,7 +206,7 @@ export default function LeadsPage() {
                     )}
                 </div>
 
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full" disabled={!newLead.businessName || !newLead.address || !newLead.photo}>
                   <PlusCircle />
                   Agregar Prospecto
                 </Button>

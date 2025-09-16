@@ -1,3 +1,4 @@
+
 'use client';
 import { Header } from '@/components/layout/header';
 import { posDevices as initialPosDevices, user } from '@/lib/data';
