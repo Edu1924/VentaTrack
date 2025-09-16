@@ -83,29 +83,17 @@ function BankSpecificFields() {
     const selectedBank = useWatch({ control, name: 'bank' });
 
     return (
-         <FormField
-            control={control}
-            name="depositSchedule"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Tipo de Depósito</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value} disabled={selectedBank !== 'BCP'}>
-                    <FormControl>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Selecciona el tipo de depósito" />
-                    </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                        <SelectItem value="regular">Regular (L-V)</SelectItem>
-                        <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
-                            Fines de semana y feriados (Solo BCP)
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
+        <Select onValueChange={(value) => form.setValue('depositSchedule', value as 'regular' | 'fines-de-semana')} defaultValue={'regular'} disabled={selectedBank !== 'BCP'}>
+            <SelectTrigger>
+                <SelectValue placeholder="Selecciona el tipo de depósito" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="regular">Regular (L-V)</SelectItem>
+                <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
+                    Fines de semana y feriados (Solo BCP)
+                </SelectItem>
+            </SelectContent>
+        </Select>
     )
 }
 
@@ -256,7 +244,11 @@ export default function NewSalePage() {
                      <FormField control={form.control} name="offeredRate" render={({ field }) => ( <FormItem> <FormLabel>Tasa Ofrecida (%)</FormLabel> <FormControl><Input type="number" step="0.01" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="price" render={({ field }) => ( <FormItem> <FormLabel>Precio (S/)</FormLabel> <FormControl><Input type="number" step="0.01" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="paymentType" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Pago</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger><SelectValue placeholder="Selecciona tipo de pago" /></SelectTrigger> </FormControl> <SelectContent> <SelectItem value="yape">Yape</SelectItem> <SelectItem value="plin">Plin</SelectItem> <SelectItem value="transferencia">Transferencia</SelectItem> <SelectItem value="efectivo">Efectivo</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
-                     <BankSpecificFields />
+                     <FormField control={form.control} name="depositSchedule" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Depósito</FormLabel>
+                        <FormControl>
+                            <BankSpecificFields />
+                        </FormControl>
+                     <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="posSerial" render={({ field }) => ( <FormItem> <FormLabel>Serie del POS</FormLabel> <FormControl><Input placeholder="Últimos 4 dígitos" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 </div>
               </div>
