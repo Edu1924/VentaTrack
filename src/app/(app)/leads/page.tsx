@@ -8,22 +8,25 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Target, Camera, Video, AlertCircle, Loader2 } from 'lucide-react';
+import { PlusCircle, Target, Camera, Video, AlertCircle, Loader2, Search } from 'lucide-react';
 import type { Lead } from '@/lib/types';
 import { leads as initialLeads } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { lookupRuc } from '@/ai/flows/ruc-lookup-flow';
 
 const DAILY_GOAL = 10;
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
-  const [newLead, setNewLead] = useState({ businessName: '', address: '', contactPerson: '', photo: '' });
+  const [newLead, setNewLead] = useState({ ruc: '', businessName: '', address: '', contactPerson: '', photo: '' });
   const { toast } = useToast();
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean|null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isRucLoading, setIsRucLoading] = useState(false);
+
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -66,6 +69,32 @@ export default function LeadsPage() {
     setNewLead(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleRucLookup = async () => {
+    if (newLead.ruc.length !== 11) {
+        toast({
+            variant: 'destructive',
+            title: 'RUC Inválido',
+            description: 'El RUC debe tener 11 dígitos.',
+        });
+        return;
+    }
+    setIsRucLoading(true);
+    try {
+        const result = await lookupRuc({ ruc: newLead.ruc });
+        setNewLead(prev => ({
+            ...prev,
+            businessName: result.nombreComercial || result.razonSocial,
+            address: result.address,
+        }));
+        toast({ title: '¡Éxito!', description: 'Datos del negocio autocompletados.' });
+    } catch (error) {
+        console.error(error);
+        toast({ variant: 'destructive', title: 'Error en Búsqueda', description: 'No se pudieron obtener los datos para el RUC ingresado.' });
+    } finally {
+        setIsRucLoading(false);
+    }
+  };
+
   const handleAddLead = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newLead.businessName || !newLead.address || !newLead.photo) {
@@ -85,7 +114,7 @@ export default function LeadsPage() {
       date: new Date().toISOString(),
     };
     setLeads(prev => [newLeadData, ...prev]);
-    setNewLead({ businessName: '', address: '', contactPerson: '', photo: '' });
+    setNewLead({ ruc: '', businessName: '', address: '', contactPerson: '', photo: '' });
     toast({
         title: 'Prospecto Agregado',
         description: `${newLead.businessName} ha sido agregado exitosamente.`,
@@ -134,6 +163,15 @@ export default function LeadsPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAddLead} className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="ruc">RUC</Label>
+                    <div className="flex gap-2">
+                        <Input id="ruc" name="ruc" value={newLead.ruc} onChange={handleInputChange} placeholder="10123456789" />
+                        <Button type="button" onClick={handleRucLookup} disabled={isRucLoading} variant="outline" size="icon">
+                            {isRucLoading ? <Loader2 className="animate-spin" /> : <Search />}
+                        </Button>
+                    </div>
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="businessName">Nombre del Negocio</Label>
                   <Input id="businessName" name="businessName" value={newLead.businessName} onChange={handleInputChange} placeholder="Ej. Supermercado El Sol" required />
@@ -247,4 +285,5 @@ export default function LeadsPage() {
       </Dialog>
     </div>
   );
-}
+
+    
