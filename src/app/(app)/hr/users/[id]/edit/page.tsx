@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -33,7 +32,7 @@ export default function EditUserPage() {
   const params = useParams();
   const userId = params.id as string;
   
-  const [userToEdit, setUserToEdit] = React.useState<User | undefined>(() => allUsers.find(u => u.id === userId));
+  const [userToEdit] = React.useState<User | undefined>(() => allUsers.find(u => u.id === userId));
   const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
 
   const form = useForm<z.infer<typeof userEditSchema>>({
