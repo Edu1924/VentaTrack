@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -16,13 +17,16 @@ import { useToast } from '@/hooks/use-toast';
 import { Save } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 
+const roles = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'] as const;
+
 const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
-  role: z.custom<UserRole>(),
+  role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   supervisorId: z.string().optional(),
 });
+
 
 export default function EditUserPage() {
   const { toast } = useToast();
@@ -69,7 +73,6 @@ export default function EditUserPage() {
     });
   }
 
-  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
   const activeMesas = allMesas.filter(m => m.status === 'active');
 
   return (
