@@ -1,19 +1,34 @@
 
 'use client';
+import { useState } from 'react';
 import { redirect } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { user, allUsers } from '@/lib/data';
-import type { UserRole } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { user as currentUser, allUsers as initialUsers } from '@/lib/data';
+import type { User, UserRole } from '@/lib/types';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { MoreHorizontal, PlusCircle, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function HrUsersPage() {
+  const { toast } = useToast();
+  const [users, setUsers] = useState<User[]>(initialUsers);
+  
   const allowedRoles: UserRole[] = ['HR', 'Administrator'];
-  if (!allowedRoles.includes(user.role)) {
+  if (!allowedRoles.includes(currentUser.role)) {
     redirect('/dashboard');
   }
 
@@ -28,14 +43,37 @@ export default function HrUsersPage() {
     }
   };
 
+  const handleStatusToggle = (userId: string | undefined) => {
+    if (!userId) return;
+    setUsers(users.map(u => {
+        if (u.id === userId) {
+            const newStatus = u.status === 'active' ? 'inactive' : 'active';
+            toast({
+                title: `Usuario ${newStatus === 'active' ? 'Habilitado' : 'Deshabilitado'}`,
+                description: `${u.name} ha sido ${newStatus === 'active' ? 'habilitado' : 'deshabilitado'}.`,
+            });
+            return { ...u, status: newStatus };
+        }
+        return u;
+    }));
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Gestión de Personal" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Lista de Personal</CardTitle>
-            <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
+             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div className='mb-4 sm:mb-0'>
+                    <CardTitle className="font-headline">Lista de Personal</CardTitle>
+                    <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
+                </div>
+                <Button>
+                    <UserPlus />
+                    Agregar Nuevo Usuario
+                </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="max-h-[70vh] overflow-auto">
@@ -44,15 +82,15 @@ export default function HrUsersPage() {
                   <TableRow>
                     <TableHead>Nombre</TableHead>
                     <TableHead>Rol</TableHead>
+                    <TableHead>Estado</TableHead>
                     <TableHead>Mesa</TableHead>
-                    <TableHead>DNI</TableHead>
-                    <TableHead>Teléfono</TableHead>
                     <TableHead>Fecha de Ingreso</TableHead>
+                    <TableHead className="text-right">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {allUsers.map((u) => (
-                    <TableRow key={u.email}>
+                  {users.map((u) => (
+                    <TableRow key={u.email} className={u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''}>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
@@ -61,18 +99,42 @@ export default function HrUsersPage() {
                           </Avatar>
                           <div>
                             <p className="font-medium">{u.name}</p>
-                            <p className="text-xs text-muted-foreground">{u.email}</p>
+                            <p className="text-xs">{u.email}</p>
                           </div>
                         </div>
                       </TableCell>
                        <TableCell>
                         <Badge variant={getRoleBadgeVariant(u.role)}>{u.role}</Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{u.mesa || 'N/A'}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.dni || 'N/A'}</TableCell>
-                      <TableCell className="text-muted-foreground">{u.phone || 'N/A'}</TableCell>
-                      <TableCell className="text-muted-foreground">
+                       <TableCell>
+                        <Badge variant={u.status === 'active' ? 'default' : 'destructive'} className={u.status === 'active' ? 'bg-green-500' : ''}>
+                          {u.status === 'active' ? 'Activo' : 'Inactivo'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{u.mesa || 'N/A'}</TableCell>
+                      <TableCell>
                         {u.startDate ? format(new Date(u.startDate), 'dd MMM, yyyy', { locale: es }) : 'N/A'}
+                      </TableCell>
+                      <TableCell className="text-right">
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Abrir menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                              <DropdownMenuItem onClick={() => alert(`Editando a ${u.name}`)}>
+                                <Pencil /> Editar Usuario
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                               <DropdownMenuItem onClick={() => handleStatusToggle(u.id)}>
+                                {u.status === 'active' ? <UserX /> : <UserCheck />}
+                                {u.status === 'active' ? 'Deshabilitar' : 'Habilitar'}
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}

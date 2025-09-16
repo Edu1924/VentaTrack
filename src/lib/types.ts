@@ -7,6 +7,7 @@ export type User = {
   email: string;
   avatarUrl: string;
   role: UserRole;
+  status: 'active' | 'inactive';
   mesa?: Mesa; // Workspace or team location
   team?: string[]; // For supervisors/coordinators
   dni?: string;
