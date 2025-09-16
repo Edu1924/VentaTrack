@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const InactivePosAlertInputSchema = z.object({
@@ -29,6 +30,7 @@ const prompt = ai.definePrompt({
   name: 'inactivePosAlertPrompt',
   input: {schema: InactivePosAlertInputSchema},
   output: {schema: InactivePosAlertOutputSchema},
+  model: googleAI.model('gemini-pro'),
   prompt: `You are a sales coach. A salesperson has {{{inactiveDevices}}} inactive POS devices. Generate a single, concise, and powerful motivational alert in Spanish. The message must urge the salesperson to contact these clients to generate transactions. Emphasize that taking action now is crucial to avoid penalties or the need to recover the equipment. Frame it as an opportunity for them.`,
 });
 

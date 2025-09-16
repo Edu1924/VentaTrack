@@ -7,6 +7,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { googleAI } from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const MotivationalPhraseOutputSchema = z.object({
@@ -22,6 +23,7 @@ export async function generateMotivationalPhrase(): Promise<MotivationalPhraseOu
 const prompt = ai.definePrompt({
   name: 'motivationalPhrasePrompt',
   output: {schema: MotivationalPhraseOutputSchema},
+  model: googleAI.model('gemini-pro'),
   prompt: `You are a motivational coach for a sales team. Generate a single, concise, and powerful motivational phrase in Spanish to inspire a salesperson at the beginning of their day.`,
 });
 
