@@ -1,32 +1,70 @@
 import type { User, PosDevice, Lead, Mesa } from './types';
 
-// To test different roles, change the role property to 'Executive', 'Supervisor', 'Coordinator', 'HR', or 'Administrator'
-// The user Juan Pérez is now the Administrator for testing purposes.
 export const user: User = {
+  id: 'usr_admin',
   name: 'Juan Pérez (Admin)',
   email: 'juan.perez@example.com',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
-  role: 'Administrator', // Set to Administrator for full access
+  role: 'Administrator',
   mesa: 'Lima',
+  dni: '12345678',
+  phone: '987654321',
+  address: 'Av. Principal 123, Lima',
+  startDate: '2022-01-15',
 };
 
 export const allUsers: User[] = [
     user,
     // COMMERCIAL TEAM - LIMA
-    { id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'claudia.jimenez@example.com', avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', team: ['Maria Rodriguez (Sup.)'] },
-    { id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'maria.rodriguez@example.com', avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', team: ['Ana García', 'Carlos Ray'] },
-    { id: 'usr_2', name: 'Ana García', email: 'ana.garcia@example.com', avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima' },
-    { id: 'usr_3', name: 'Carlos Ray', email: 'carlos.ray@example.com', avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima' },
+    { 
+      id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'claudia.jimenez@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', 
+      team: ['Maria Rodriguez (Sup.)'],
+      dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Lima', startDate: '2022-03-01'
+    },
+    { 
+      id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'maria.rodriguez@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', 
+      team: ['Ana García', 'Carlos Ray'],
+      dni: '11223344', phone: '998877665', address: 'Calle Las Begonias 789, Lima', startDate: '2022-05-10'
+    },
+    { 
+      id: 'usr_2', name: 'Ana García', email: 'ana.garcia@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima',
+      dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Lima', startDate: '2023-01-20'
+    },
+    { 
+      id: 'usr_3', name: 'Carlos Ray', email: 'carlos.ray@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima',
+      dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Lima', startDate: '2023-02-15'
+    },
     
     // COMMERCIAL TEAM - AREQUIPA
-    { id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'andres.iniesta@example.com', avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Supervisor', mesa: 'Arequipa', team: ['Pedro Pascal'] },
-    { id: 'usr_5', name: 'Pedro Pascal', email: 'pedro.pascal@example.com', avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa' },
+    { 
+      id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'andres.iniesta@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Supervisor', mesa: 'Arequipa', 
+      team: ['Pedro Pascal'],
+      dni: '44556677', phone: '944556677', address: 'Calle Mercaderes 303, Arequipa', startDate: '2022-08-01'
+    },
+    { 
+      id: 'usr_5', name: 'Pedro Pascal', email: 'pedro.pascal@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa',
+      dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10'
+    },
 
     // HR
-    { id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'laura.martinez@example.com', avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR' },
+    { 
+      id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'laura.martinez@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR',
+      dni: '66778899', phone: '922334455', address: 'Av. La Marina 505, Lima', startDate: '2021-11-01'
+    },
     
     // Unassigned Executive
-    { id: 'usr_8', name: 'Sofia Vergara', email: 'sofia.vergara@example.com', avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo' },
+    { 
+      id: 'usr_8', name: 'Sofia Vergara', email: 'sofia.vergara@example.com', 
+      avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo',
+      dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01'
+    },
 ];
 
 

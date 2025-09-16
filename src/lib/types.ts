@@ -9,6 +9,10 @@ export type User = {
   role: UserRole;
   mesa?: Mesa; // Workspace or team location
   team?: string[]; // For supervisors/coordinators
+  dni?: string;
+  phone?: string;
+  address?: string;
+  startDate?: string;
 };
 
 export type PosDevice = {

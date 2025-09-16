@@ -19,13 +19,13 @@ export default function HrAttendancePage() {
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
-  const allowedRoles: UserRole[] = ['HR', 'Supervisor', 'Coordinator'];
+  const allowedRoles: UserRole[] = ['HR', 'Supervisor', 'Coordinator', 'Administrator'];
   if (!allowedRoles.includes(user.role)) {
     redirect('/dashboard');
   }
 
   const teamAttendance = React.useMemo(() => {
-    if (user.role === 'HR') {
+    if (user.role === 'HR' || user.role === 'Administrator') {
       return allTeamAttendance;
     }
     const filteredAttendance: typeof allTeamAttendance = {};
@@ -36,7 +36,7 @@ export default function HrAttendancePage() {
       }
     }
     return filteredAttendance;
-  }, [user.role, user.team]);
+  }, []);
 
   const handleNextMonth = () => {
     setCurrentMonth(add(currentMonth, { months: 1 }));
@@ -134,7 +134,7 @@ export default function HrAttendancePage() {
                     <CardTitle className="font-headline">Calendario de Asistencia</CardTitle>
                     <CardDescription>Visualiza los registros de asistencia del equipo. Haz clic en un día para ver los detalles.</CardDescription>
                 </div>
-                {user.role === 'HR' && (
+                {(user.role === 'HR' || user.role === 'Administrator') && (
                     <Button onClick={handleDownloadCsv}>
                         <Download />
                         Descargar Reporte (CSV)

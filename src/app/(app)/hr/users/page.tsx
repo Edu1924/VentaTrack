@@ -8,6 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { user, allUsers } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 export default function HrUsersPage() {
   const allowedRoles: UserRole[] = ['HR', 'Administrator'];
@@ -41,9 +43,11 @@ export default function HrUsersPage() {
                 <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
                   <TableRow>
                     <TableHead>Nombre</TableHead>
-                    <TableHead>Email</TableHead>
                     <TableHead>Rol</TableHead>
                     <TableHead>Mesa</TableHead>
+                    <TableHead>DNI</TableHead>
+                    <TableHead>Teléfono</TableHead>
+                    <TableHead>Fecha de Ingreso</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -55,14 +59,21 @@ export default function HrUsersPage() {
                             <AvatarImage src={u.avatarUrl} alt={u.name} />
                             <AvatarFallback>{u.name.charAt(0)}</AvatarFallback>
                           </Avatar>
-                          <span className="font-medium">{u.name}</span>
+                          <div>
+                            <p className="font-medium">{u.name}</p>
+                            <p className="text-xs text-muted-foreground">{u.email}</p>
+                          </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                      <TableCell>
+                       <TableCell>
                         <Badge variant={getRoleBadgeVariant(u.role)}>{u.role}</Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground">{u.mesa || 'N/A'}</TableCell>
+                      <TableCell className="text-muted-foreground">{u.dni || 'N/A'}</TableCell>
+                      <TableCell className="text-muted-foreground">{u.phone || 'N/A'}</TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {u.startDate ? format(new Date(u.startDate), 'dd MMM, yyyy', { locale: es }) : 'N/A'}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
