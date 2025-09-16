@@ -18,14 +18,24 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 
 const roles = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'] as const;
 
+// Esquema de validación mejorado con refinamiento condicional
 const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
-  supervisorId: z.string().optional()
+  supervisorId: z.string().optional(),
+}).refine(data => {
+    // Si el rol es 'Executive', supervisorId debe estar definido.
+    if (data.role === 'Executive') {
+        return !!data.supervisorId && data.supervisorId !== 'none';
+    }
+    // Para otros roles, no se requiere supervisorId.
+    return true;
+}, {
+    message: 'Se debe asignar un supervisor a los ejecutivos.',
+    path: ['supervisorId'],
 });
-
 
 export default function EditUserPage() {
   const { toast } = useToast();
@@ -33,29 +43,40 @@ export default function EditUserPage() {
   const userId = params.id as string;
   
   const userToEdit = React.useMemo(() => allUsers.find(u => u.id === userId), [userId]);
-  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
-
-  const form = useForm<z.infer<typeof userEditSchema>>({
-    resolver: zodResolver(userEditSchema),
-    defaultValues: userToEdit ? {
-        name: userToEdit.name,
-        email: userToEdit.email,
-        role: userToEdit.role,
-        mesa: userToEdit.mesa,
-        supervisorId: userToEdit.supervisorId || 'none',
-    } : {},
-  });
-
-  const roleWatcher = form.watch('role');
 
   if (!userToEdit) {
     notFound();
   }
   
+  // Lógica de permisos clara
   const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
   if (!canEdit) {
     redirect('/hr/users');
   }
+
+  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
+  const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
+
+  // Inicialización del formulario con valores por defecto seguros
+  const form = useForm<z.infer<typeof userEditSchema>>({
+    resolver: zodResolver(userEditSchema),
+    defaultValues: {
+        name: userToEdit.name,
+        email: userToEdit.email,
+        role: userToEdit.role,
+        mesa: userToEdit.mesa,
+        supervisorId: userToEdit.supervisorId || 'none',
+    },
+  });
+
+  const watchedRole = form.watch('role');
+
+  // Efecto para limpiar supervisorId si el rol no es 'Executive'
+  React.useEffect(() => {
+    if (watchedRole !== 'Executive' && form.getValues('supervisorId') !== 'none') {
+      form.setValue('supervisorId', 'none');
+    }
+  }, [watchedRole, form]);
 
   function onSubmit(data: z.infer<typeof userEditSchema>) {
     console.log('Updating user:', userId, data);
@@ -63,8 +84,9 @@ export default function EditUserPage() {
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
         const supervisorId = data.supervisorId === 'none' ? undefined : data.supervisorId;
-        const finalValues = data.role === 'Executive' ? {...data, supervisorId} : { ...data, supervisorId: undefined };
-        allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues };
+        const finalData = { ...data, supervisorId: data.role === 'Executive' ? supervisorId : undefined };
+        
+        allUsers[userIndex] = { ...allUsers[userIndex], ...finalData };
     }
 
     toast({
@@ -72,8 +94,6 @@ export default function EditUserPage() {
       description: `El perfil de ${data.name} ha sido guardado.`,
     });
   }
-
-  const activeMesas = allMesas.filter(m => m.status === 'active');
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -93,9 +113,7 @@ export default function EditUserPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Nombre Completo</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
+                      <FormControl><Input {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -110,17 +128,13 @@ export default function EditUserPage() {
                           <FormLabel>Rol</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value} disabled={currentUser.role !== 'Administrator'}>
                             <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Selecciona un rol" />
-                              </SelectTrigger>
+                              <SelectTrigger><SelectValue placeholder="Selecciona un rol" /></SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {roles.map(role => (
-                                <SelectItem key={role} value={role}>{role}</SelectItem>
-                              ))}
+                              {roles.map(role => (<SelectItem key={role} value={role}>{role}</SelectItem>))}
                             </SelectContent>
                           </Select>
-                           {currentUser.role !== 'Administrator' && <p className="text-xs text-muted-foreground">Solo los administradores pueden cambiar roles.</p>}
+                          {currentUser.role !== 'Administrator' && <FormDescription>Solo los administradores pueden cambiar roles.</FormDescription>}
                           <FormMessage />
                         </FormItem>
                       )}
@@ -133,14 +147,10 @@ export default function EditUserPage() {
                           <FormLabel>Mesa</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Selecciona una mesa" />
-                              </Trigger>
+                              <SelectTrigger><SelectValue placeholder="Selecciona una mesa" /></SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                               {activeMesas.map(mesa => (
-                                <SelectItem key={mesa.id} value={mesa.name}>{mesa.name}</SelectItem>
-                              ))}
+                               {activeMesas.map(mesa => (<SelectItem key={mesa.id} value={mesa.name}>{mesa.name}</SelectItem>))}
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -149,24 +159,20 @@ export default function EditUserPage() {
                     />
                 </div>
 
-                {roleWatcher === 'Executive' && (
+                {watchedRole === 'Executive' && (
                   <FormField
                     control={form.control}
                     name="supervisorId"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Supervisor Asignado</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value || 'none'}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Asignar un supervisor..." />
-                            </SelectTrigger>
+                            <SelectTrigger><SelectValue placeholder="Asignar un supervisor..." /></SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="none">Sin Supervisor</SelectItem>
-                            {supervisors.map(s => (
-                              <SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>
-                            ))}
+                            {supervisors.map(s => (<SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>))}
                           </SelectContent>
                         </Select>
                         <FormDescription>Asigna este ejecutivo a un equipo.</FormDescription>
@@ -176,23 +182,18 @@ export default function EditUserPage() {
                   />
                 )}
                 
-                 <div className="space-y-2">
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                                <Input {...field} disabled={currentUser.role !== 'Administrator'} />
-                            </FormControl>
-                            {currentUser.role !== 'Administrator' && <FormDescription>El email solo puede ser modificado por un Administrador.</FormDescription>}
-                            <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                </div>
-
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl><Input {...field} disabled={currentUser.role !== 'Administrator'} /></FormControl>
+                        {currentUser.role !== 'Administrator' && <FormDescription>El email solo puede ser modificado por un Administrador.</FormDescription>}
+                        <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                   <Save />
