@@ -22,6 +22,7 @@ import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
 import { MoreHorizontal, PlusCircle, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
 
 export default function HrUsersPage() {
@@ -122,7 +123,7 @@ export default function HrUsersPage() {
                       </TableCell>
                       <TableCell>{u.mesa || 'N/A'}</TableCell>
                       <TableCell>
-                        {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
+                        {u.startDate ? formatInTimeZone(new Date(u.startDate), 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
                       </TableCell>
                       <TableCell className="text-right">
                          <DropdownMenu>
