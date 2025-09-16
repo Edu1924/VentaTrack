@@ -105,8 +105,8 @@ export default function HrUsersPage() {
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
-                            <AvatarImage src={u.avatarUrl} alt={u.name} />
-                            <AvatarFallback>{u.name.charAt(0)}</AvatarFallback>
+                            <AvatarImage src={u.avatarUrl} alt={u.name} data-ai-hint="person portrait" />
+                            <AvatarFallback>{u.name.substring(0, 2)}</AvatarFallback>
                           </Avatar>
                           <div>
                             <p className="font-medium">{u.name}</p>
@@ -118,7 +118,7 @@ export default function HrUsersPage() {
                         <Badge variant={getRoleBadgeVariant(u.role)}>{u.role}</Badge>
                       </TableCell>
                        <TableCell>
-                        <Badge variant={u.status === 'active' ? 'destructive' : 'default'} className={u.status === 'active' ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'}>
+                        <Badge variant={u.status === 'active' ? 'default' : 'secondary'} className={u.status === 'active' ? 'bg-green-500 hover:bg-green-600' : ''}>
                           {u.status === 'active' ? 'Activo' : 'Inactivo'}
                         </Badge>
                       </TableCell>
