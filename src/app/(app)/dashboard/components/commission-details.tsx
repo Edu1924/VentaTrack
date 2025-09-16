@@ -2,15 +2,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 
 interface CommissionDetailsProps {
-  totalGpvCurrentMonth: number;
+  totalGpvForBonus: number;
 }
 
-export function CommissionDetails({ totalGpvCurrentMonth }: CommissionDetailsProps) {
+export function CommissionDetails({ totalGpvForBonus }: CommissionDetailsProps) {
   const supervisorBonusThreshold = 650000;
   const supervisorBonusAmount = 700;
-  // Note: totalGpv for the progress bar should be the cumulative GPV for the entire period, not just one month.
-  // This is a simplified example. A real implementation would sum up GPV over the relevant bonus period.
-  const totalGpvForBonus = 18476.52; 
   const progress = Math.min((totalGpvForBonus / supervisorBonusThreshold) * 100, 100);
   const hasBonus = totalGpvForBonus >= supervisorBonusThreshold;
 

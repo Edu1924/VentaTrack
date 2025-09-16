@@ -35,10 +35,11 @@ export default function InventoryPage() {
   }, [devices]);
 
   useEffect(() => {
+    let stream: MediaStream | null = null;
     if (isCameraOpen) {
       const getCameraPermission = async () => {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
           setHasCameraPermission(true);
   
           if (videoRef.current) {
@@ -56,13 +57,16 @@ export default function InventoryPage() {
         }
       };
       getCameraPermission();
-    } else {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-            videoRef.current.srcObject = null;
-        }
     }
+  
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      if (videoRef.current) {
+          videoRef.current.srcObject = null;
+      }
+    };
   }, [isCameraOpen, toast]);
 
   const handleOpenAcceptance = (device: PosDevice) => {
@@ -164,7 +168,7 @@ export default function InventoryPage() {
         <PosInventoryTable devices={devices} />
       </main>
 
-      <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+      <Dialog open={isCameraOpen} onOpenChange={(isOpen) => { if (!isOpen) setSelectedDevice(null); setIsCameraOpen(isOpen); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Confirmar Recepción de POS</DialogTitle>
@@ -186,7 +190,7 @@ export default function InventoryPage() {
             </div>
             </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCameraOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => { setIsCameraOpen(false); setSelectedDevice(null); }}>Cancelar</Button>
             <Button onClick={handleConfirmAcceptance} disabled={isProcessing || hasCameraPermission === false}>
                 {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
                 Confirmar y Tomar Foto

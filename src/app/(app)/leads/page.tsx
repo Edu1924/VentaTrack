@@ -35,10 +35,11 @@ export default function LeadsPage() {
   const progress = (leads.length / DAILY_GOAL) * 100;
 
   useEffect(() => {
+    let stream: MediaStream | null = null;
     if (isCameraOpen) {
       const getCameraPermission = async () => {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
           setHasCameraPermission(true);
   
           if (videoRef.current) {
@@ -56,13 +57,16 @@ export default function LeadsPage() {
         }
       };
       getCameraPermission();
-    } else {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-            videoRef.current.srcObject = null;
-        }
     }
+  
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+    };
   }, [isCameraOpen, toast]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -199,7 +203,7 @@ export default function LeadsPage() {
                             </Button>
                         </div>
                     ) : (
-                        <Button type="button" variant="outline" className="w-full" onClick={openCamera}>
+                        <Button type="button" variant="outline" className="w-full" onClick={openCamera} disabled={!newLead.businessName || !newLead.address}>
                             <Video />
                             Abrir Cámara
                         </Button>

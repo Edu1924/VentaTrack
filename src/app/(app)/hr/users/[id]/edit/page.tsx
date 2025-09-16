@@ -27,15 +27,15 @@ const userEditSchema = z.object({
   mesa: z.string().min(1, "La mesa es obligatoria."),
   supervisorId: z.string().optional(),
 }).refine(data => {
-    // Si el rol es 'Executive', supervisorId debe estar definido.
+    // Si el rol es 'Executive', supervisorId debe estar definido y no ser 'none'.
     if (data.role === 'Executive') {
         return !!data.supervisorId && data.supervisorId !== 'none';
     }
-    // Para otros roles, no se requiere supervisorId.
+    // Para otros roles, esta validación no aplica.
     return true;
 }, {
     message: 'Se debe asignar un supervisor a los ejecutivos.',
-    path: ['supervisorId'],
+    path: ['supervisorId'], // Aplica el error al campo supervisorId
 });
 
 export default function EditUserPage() {
@@ -64,7 +64,7 @@ export default function EditUserPage() {
       notFound();
     }
     // Lógica de permisos clara
-    const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
+    const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit?.role !== 'Administrator');
     if (!canEdit) {
         toast({ variant: 'destructive', title: 'Acceso Denegado', description: 'No tienes permiso para editar este usuario.' });
         router.push('/hr/users');
@@ -76,7 +76,7 @@ export default function EditUserPage() {
 
   // Efecto para limpiar supervisorId si el rol no es 'Executive'
   React.useEffect(() => {
-    if (watchedRole !== 'Executive' && form.getValues('supervisorId') !== 'none') {
+    if (watchedRole !== 'Executive') {
       form.setValue('supervisorId', 'none');
     }
   }, [watchedRole, form]);
@@ -86,8 +86,11 @@ export default function EditUserPage() {
     
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
-        const supervisorId = data.supervisorId === 'none' ? undefined : data.supervisorId;
-        const finalData = { ...data, supervisorId: data.role === 'Executive' ? supervisorId : undefined };
+        // Asegúrate de que supervisorId sea undefined si el rol no es Executive
+        const finalData = { 
+            ...data, 
+            supervisorId: data.role === 'Executive' ? data.supervisorId : undefined 
+        };
         
         allUsers[userIndex] = { ...allUsers[userIndex], ...finalData };
     }
