@@ -217,8 +217,51 @@ export default function NewSalePage() {
                <div className="space-y-4">
                 <h3 className="font-headline text-lg">Información Bancaria</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    <FormField control={form.control} name="bank" render={({ field }) => ( <FormItem> <FormLabel>Banco</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger><SelectValue placeholder="Selecciona un banco" /></SelectTrigger> </FormControl> <SelectContent> <SelectItem value="BCP">BCP</SelectItem> <SelectItem value="Interbank">Interbank</SelectItem> <SelectItem value="BBVA">BBVA</SelectItem> <SelectItem value="Scotiabank">Scotiabank</SelectItem> <SelectItem value="Otro">Otro</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
-                    <FormField control={form.control} name="accountType" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Cuenta</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger><SelectValue placeholder="Selecciona tipo" /></SelectTrigger> </FormControl> <SelectContent> <SelectItem value="ahorro">Ahorro</SelectItem> <SelectItem value="corriente">Corriente</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                    <FormField
+                      control={form.control}
+                      name="bank"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Banco</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona un banco" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="BCP">BCP</SelectItem>
+                              <SelectItem value="Interbank">Interbank</SelectItem>
+                              <SelectItem value="BBVA">BBVA</SelectItem>
+                              <SelectItem value="Scotiabank">Scotiabank</SelectItem>
+                              <SelectItem value="Otro">Otro</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="accountType"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Tipo de Cuenta</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona tipo" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="ahorro">Ahorro</SelectItem>
+                              <SelectItem value="corriente">Corriente</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField control={form.control} name="accountNumber" render={({ field }) => ( <FormItem> <FormLabel>N° de Cuenta</FormLabel> <FormControl><Input {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                     <FormField control={form.control} name="cci" render={({ field }) => ( <FormItem> <FormLabel>CCI (Opcional)</FormLabel> <FormControl><Input {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 </div>
@@ -227,24 +270,76 @@ export default function NewSalePage() {
               <div className="space-y-4">
                 <h3 className="font-headline text-lg">Detalles de la Venta</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                     <FormField control={form.control} name="equipment" render={({ field }) => ( <FormItem> <FormLabel>Equipo</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger><SelectValue placeholder="Selecciona equipo" /></SelectTrigger> </FormControl> <SelectContent> <SelectItem value="culqi-full">Culqi Full</SelectItem> <SelectItem value="culqi-mini">Culqi Mini</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                     <FormField
+                       control={form.control}
+                       name="equipment"
+                       render={({ field }) => (
+                         <FormItem>
+                           <FormLabel>Equipo</FormLabel>
+                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                             <FormControl>
+                               <SelectTrigger>
+                                 <SelectValue placeholder="Selecciona equipo" />
+                               </SelectTrigger>
+                             </FormControl>
+                             <SelectContent>
+                               <SelectItem value="culqi-full">Culqi Full</SelectItem>
+                               <SelectItem value="culqi-mini">Culqi Mini</SelectItem>
+                             </SelectContent>
+                           </Select>
+                           <FormMessage />
+                         </FormItem>
+                       )}
+                     />
                      <FormField control={form.control} name="equipmentCount" render={({ field }) => ( <FormItem> <FormLabel>Cantidad</FormLabel> <FormControl><Input type="number" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="offeredRate" render={({ field }) => ( <FormItem> <FormLabel>Tasa Ofrecida (%)</FormLabel> <FormControl><Input type="number" step="0.01" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="price" render={({ field }) => ( <FormItem> <FormLabel>Precio (S/)</FormLabel> <FormControl><Input type="number" step="0.01" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
-                     <FormField control={form.control} name="paymentType" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Pago</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger><SelectValue placeholder="Selecciona tipo de pago" /></SelectTrigger> </FormControl> <SelectContent> <SelectItem value="yape">Yape</SelectItem> <SelectItem value="plin">Plin</SelectItem> <SelectItem value="transferencia">Transferencia</SelectItem> <SelectItem value="efectivo">Efectivo</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
-                     <FormField control={form.control} name="depositSchedule" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Depósito</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                                <SelectTrigger><SelectValue placeholder="Selecciona el tipo de depósito" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="regular">Regular (L-V)</SelectItem>
-                                <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
-                                    Fines de semana y feriados (Solo BCP)
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                     <FormMessage /> </FormItem> )} />
+                     <FormField
+                       control={form.control}
+                       name="paymentType"
+                       render={({ field }) => (
+                         <FormItem>
+                           <FormLabel>Tipo de Pago</FormLabel>
+                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                             <FormControl>
+                               <SelectTrigger>
+                                 <SelectValue placeholder="Selecciona tipo de pago" />
+                               </SelectTrigger>
+                             </FormControl>
+                             <SelectContent>
+                               <SelectItem value="yape">Yape</SelectItem>
+                               <SelectItem value="plin">Plin</SelectItem>
+                               <SelectItem value="transferencia">Transferencia</SelectItem>
+                               <SelectItem value="efectivo">Efectivo</SelectItem>
+                             </SelectContent>
+                           </Select>
+                           <FormMessage />
+                         </FormItem>
+                       )}
+                     />
+                     <FormField
+                       control={form.control}
+                       name="depositSchedule"
+                       render={({ field }) => (
+                         <FormItem>
+                           <FormLabel>Tipo de Depósito</FormLabel>
+                           <Select onValueChange={field.onChange} value={field.value}>
+                             <FormControl>
+                               <SelectTrigger>
+                                 <SelectValue placeholder="Selecciona el tipo de depósito" />
+                               </SelectTrigger>
+                             </FormControl>
+                             <SelectContent>
+                               <SelectItem value="regular">Regular (L-V)</SelectItem>
+                               <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
+                                 Fines de semana y feriados (Solo BCP)
+                               </SelectItem>
+                             </SelectContent>
+                           </Select>
+                           <FormMessage />
+                         </FormItem>
+                       )}
+                     />
                      <FormField control={form.control} name="posSerial" render={({ field }) => ( <FormItem> <FormLabel>Serie del POS</FormLabel> <FormControl><Input placeholder="Últimos 4 dígitos" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 </div>
               </div>
