@@ -58,8 +58,9 @@ const allNavItems = [
 
 const mainRoutes = [
     '/dashboard', '/attendance', '/leads',
-    '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info'
+    '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info'
 ];
+// Note: /inventory/assign is not a main route anymore
 
 const hrRoutes = ['/hr/attendance', '/hr/users', '/hr/settings'];
 
@@ -83,7 +84,7 @@ export function Nav() {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname.startsWith(item.href) && (item.href !== '/inventory' || pathname === '/inventory')}
+            isActive={pathname.startsWith(item.href)}
             tooltip={item.label}
           >
             <Link href={item.href}>

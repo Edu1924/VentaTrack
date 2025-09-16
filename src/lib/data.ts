@@ -99,7 +99,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Carlos Ray', // Executive under Maria Rodriguez
+    assignedTo: 'Carlos Ray', 
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
@@ -117,7 +117,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 1.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Ana García', // Executive under Maria Rodriguez
+    assignedTo: 'Ana García',
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Lima',
   },
@@ -135,7 +135,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Maria Rodriguez (Sup.)', // Supervisor
+    assignedTo: 'Maria Rodriguez (Sup.)', 
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
@@ -153,7 +153,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Pedro Pascal', // Executive under Andrés Iniesta
+    assignedTo: 'Pedro Pascal', 
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Arequipa',
   },
@@ -171,7 +171,6 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Andrés Iniesta (Sup.)', // Supervisor
     assignmentStatus: 'Unassigned',
     mesa: 'Arequipa',
   },
@@ -189,9 +188,43 @@ export const posDevices: PosDevice[] = [
     trx_m2: 30,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Sofia Vergara', // Unassigned Executive
+    assignedTo: 'Sofia Vergara', 
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
+  },
+  {
+    id_merchant: '214358',
+    num_serie: 'P3C3240301004684',
+    producto: 'CULQIMINI',
+    oferta: 29,
+    nbr_comercial: '',
+    gpv_m0: 0,
+    trx_m0: 0,
+    gpv_m1: 0,
+    trx_m1: 0,
+    gpv_m2: 0,
+    trx_m2: 0,
+    gpv_m3: 0,
+    trx_m3: 0,
+    assignmentStatus: 'Unassigned',
+    mesa: 'Lima',
+  },
+  {
+    id_merchant: '214359',
+    num_serie: 'P3C3240301004685',
+    producto: 'CULQIFULL',
+    oferta: 49,
+    nbr_comercial: '',
+    gpv_m0: 0,
+    trx_m0: 0,
+    gpv_m1: 0,
+    trx_m1: 0,
+    gpv_m2: 0,
+    trx_m2: 0,
+    gpv_m3: 0,
+    trx_m3: 0,
+    assignmentStatus: 'Unassigned',
+    mesa: 'Lima',
   }
 ];
 

@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { user } from '@/lib/data';
+import { user, allUsers } from '@/lib/data';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
@@ -54,14 +54,31 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   };
 
   const visibleDevices = React.useMemo(() => {
-    if (user.role === 'Supervisor' || user.role === 'Coordinator') {
-      const teamAndSelf = [...(user.team || []), user.name];
-      return devices.filter(device => (device.assignedTo && teamAndSelf.includes(device.assignedTo)) || !device.assignedTo);
+    if (user.role === 'Supervisor') {
+        const myExecutiveNames = allUsers.filter(u => u.supervisorId === user.id).map(u => u.name);
+        // A supervisor sees their own devices, their executives' devices, and unassigned devices from their mesa
+        return devices.filter(device => 
+            (device.assignedTo === user.name) ||
+            (device.assignedTo && myExecutiveNames.includes(device.assignedTo)) ||
+            (device.assignmentStatus === 'Unassigned' && device.mesa === user.mesa)
+        );
+    }
+     if (user.role === 'Coordinator') {
+        const mySupervisorIds = user.team || [];
+        const mySupervisors = allUsers.filter(u => mySupervisorIds.includes(u.id!));
+        const mySupervisorNames = mySupervisors.map(u => u.name);
+        const myExecutiveNames = allUsers.filter(u => u.supervisorId && mySupervisorIds.includes(u.supervisorId)).map(u => u.name);
+        const teamNames = [user.name, ...mySupervisorNames, ...myExecutiveNames];
+        // A coordinator sees devices of their whole hierarchy and unassigned devices from their mesa.
+         return devices.filter(device => 
+            (device.assignedTo && teamNames.includes(device.assignedTo)) ||
+            (device.assignmentStatus === 'Unassigned' && device.mesa === user.mesa)
+        );
     }
     if (user.role === 'Executive') {
       return devices.filter(device => device.assignedTo === user.name);
     }
-    // HR and others see all devices
+    // Admin and HR see all devices
     return devices;
   }, [devices]);
 
@@ -71,7 +88,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(' ', '-');
 
     const matchesSearch =
-      device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (device.nbr_comercial && device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase())) ||
       device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase()));
 
