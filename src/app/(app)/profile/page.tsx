@@ -6,8 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { user } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
 import { Mail, Phone, MapPin, Building, CalendarDays, KeyRound } from 'lucide-react';
-import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { formatInTimeZone } from 'date-fns-tz';
 
 export default function ProfilePage() {
   return (
@@ -58,7 +58,7 @@ export default function ProfilePage() {
                      <div className="flex items-center gap-2">
                         <CalendarDays className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm">
-                            Miembro desde: {user.startDate ? format(new Date(user.startDate), "MMMM 'de' yyyy", { locale: es }) : 'N/A'}
+                            Miembro desde: {user.startDate ? formatInTimeZone(user.startDate, 'UTC', "MMMM 'de' yyyy", { locale: es }) : 'N/A'}
                         </span>
                     </div>
                      <div className="flex items-center gap-2">

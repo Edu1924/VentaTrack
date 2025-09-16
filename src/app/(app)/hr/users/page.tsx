@@ -18,10 +18,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { user as currentUser, allUsers as initialUsers } from '@/lib/data';
 import type { User, UserRole } from '@/lib/types';
-import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { MoreHorizontal, PlusCircle, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { formatInTimeZone } from 'date-fns-tz';
 
 export default function HrUsersPage() {
   const { toast } = useToast();
@@ -121,7 +121,7 @@ export default function HrUsersPage() {
                       </TableCell>
                       <TableCell>{u.mesa || 'N/A'}</TableCell>
                       <TableCell>
-                        {u.startDate ? format(new Date(u.startDate), 'dd MMM, yyyy', { locale: es }) : 'N/A'}
+                        {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd MMM, yyyy', { locale: es }) : 'N/A'}
                       </TableCell>
                       <TableCell className="text-right">
                          <DropdownMenu>
