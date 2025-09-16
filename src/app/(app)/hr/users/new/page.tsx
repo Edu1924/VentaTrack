@@ -1,8 +1,7 @@
-
 'use client';
 
 import * as React from 'react';
-import { useRouter, redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,7 +30,7 @@ export default function NewUserPage() {
   
   // Security check: Only administrators can create users
   if (currentUser.role !== 'Administrator') {
-    redirect('/hr/users');
+    router.push('/hr/users');
   }
 
   const form = useForm<z.infer<typeof userCreateSchema>>({

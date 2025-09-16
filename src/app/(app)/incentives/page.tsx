@@ -1,3 +1,4 @@
+'use client';
 
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,7 +54,7 @@ export default function IncentivesPage() {
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col items-center justify-between space-y-4">
                   <div className="relative aspect-square w-48">
-                    <Image src="https://picsum.photos/seed/tv/300/300" alt="Smart TV" layout="fill" objectFit="cover" className="rounded-md" data-ai-hint="smart tv" />
+                    <Image src="https://picsum.photos/seed/tv/300/300" alt="Smart TV" width={300} height={300} objectFit="cover" className="rounded-md" data-ai-hint="smart tv" />
                   </div>
                   <p className="font-bold text-lg">Smart TV de 32"</p>
                 </CardContent>
@@ -67,7 +68,7 @@ export default function IncentivesPage() {
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col items-center justify-between space-y-4">
                   <div className="relative aspect-square w-48">
-                    <Image src="https://picsum.photos/seed/phone/300/300" alt="Celular" layout="fill" objectFit="cover" className="rounded-md" data-ai-hint="smartphone" />
+                    <Image src="https://picsum.photos/seed/phone/300/300" alt="Celular" width={300} height={300} objectFit="cover" className="rounded-md" data-ai-hint="smartphone" />
                   </div>
                    <p className="font-bold text-lg">Celular de 128GB</p>
                 </CardContent>
@@ -81,7 +82,7 @@ export default function IncentivesPage() {
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col items-center justify-between space-y-4">
                   <div className="relative aspect-square w-48">
-                    <Image src="https://picsum.photos/seed/airfryer/300/300" alt="Freidora eléctrica" layout="fill" objectFit="cover" className="rounded-md" data-ai-hint="air fryer" />
+                    <Image src="https://picsum.photos/seed/airfryer/300/300" alt="Freidora eléctrica" width={300} height={300} objectFit="cover" className="rounded-md" data-ai-hint="air fryer" />
                   </div>
                    <p className="font-bold text-lg">Freidora Eléctrica</p>
                 </CardContent>

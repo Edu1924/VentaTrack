@@ -1,8 +1,7 @@
-
 'use client';
 
 import * as React from 'react';
-import { useRouter, redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,7 +28,7 @@ export default function NewInventoryPage() {
   const router = useRouter();
   
   if (currentUser.role !== 'Administrator') {
-    redirect('/inventory');
+    router.push('/inventory');
   }
 
   const form = useForm<z.infer<typeof posDeviceSchema>>({

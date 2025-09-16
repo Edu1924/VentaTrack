@@ -1,3 +1,5 @@
+'use client';
+
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -47,7 +49,7 @@ export default function CulqiInfoPage() {
                                         </ul>
                                     </div>
                                     <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg">
-                                        <Image src="https://picsum.photos/seed/culqipos/600/600" alt="Culqi POS" layout="fill" objectFit="cover" data-ai-hint="payment terminal" />
+                                        <Image src="https://picsum.photos/seed/culqipos/600/600" alt="Culqi POS" width={600} height={600} objectFit="cover" data-ai-hint="payment terminal" />
                                     </div>
                                 </div>
                             </AccordionContent>
@@ -84,7 +86,7 @@ export default function CulqiInfoPage() {
                                         </ul>
                                     </div>
                                     <div className="relative aspect-square w-full max-w-sm mx-auto overflow-hidden rounded-lg">
-                                        <Image src="https://picsum.photos/seed/culqionline/600/600" alt="Culqi Online" layout="fill" objectFit="cover" data-ai-hint="online shopping" />
+                                        <Image src="https://picsum.photos/seed/culqionline/600/600" alt="Culqi Online" width={600} height={600} objectFit="cover" data-ai-hint="online shopping" />
                                     </div>
                                 </div>
                             </AccordionContent>

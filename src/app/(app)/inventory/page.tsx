@@ -1,10 +1,10 @@
 'use client';
 import { Header } from '@/components/layout/header';
-import { posDevices, user } from '@/lib/data';
+import { posDevices as initialPosDevices, user } from '@/lib/data';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { CheckCheck, Bell, HandCoins, Camera, Video, AlertCircle, Loader2, PlusCircle } from 'lucide-react';
+import { CheckCheck, Bell, HandCoins, Camera, AlertCircle, Loader2, PlusCircle } from 'lucide-react';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 
 export default function InventoryPage() {
   const { toast } = useToast();
-  const [devices, setDevices] = useState<PosDevice[]>(posDevices);
+  const [devices, setDevices] = useState<PosDevice[]>(initialPosDevices);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<PosDevice | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean|null>(null);

@@ -7,15 +7,11 @@ import { CommissionDetails } from './components/commission-details';
 import { PosTrackingTable } from './components/pos-tracking-table';
 import { SalesReport } from './components/sales-report';
 import { MotivationalPopup } from './components/motivational-popup';
-import { type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-flow';
-import { type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
 import { SalesChart } from './components/sales-chart';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDashboard } from '../layout';
 import { Bell } from 'lucide-react';
-import type { PosDevice } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
@@ -23,8 +19,8 @@ export default function DashboardPage() {
   const { setHeaderProps } = useDashboard();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   
-  const [motivationalData, setMotivationalData] = useState<MotivationalPhraseOutput | null>(null);
-  const [inactivePosAlertData, setInactivePosAlertData] = useState<InactivePosAlertOutput | null>(null);
+  const [motivationalPhrase, setMotivationalPhrase] = useState('');
+  const [inactivePosAlert, setInactivePosAlert] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const openPopup = useCallback(() => {
@@ -100,9 +96,13 @@ export default function DashboardPage() {
       }
       setLoading(true);
       // Use fallback data directly as API calls are failing
-      setMotivationalData({ phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" });
+      setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
       const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
-      setInactivePosAlertData(inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null);
+      if (inactiveDevicesCount > 0) {
+        setInactivePosAlert(`¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!`);
+      } else {
+        setInactivePosAlert(null);
+      }
       setLoading(false);
     }
     fetchFallbackData();
@@ -154,10 +154,10 @@ export default function DashboardPage() {
             </Card>
         )}
       </main>
-      {!loading && motivationalData && user.role !== 'HR' && (
+      {!loading && motivationalPhrase && user.role !== 'HR' && (
         <MotivationalPopup 
-            phrase={motivationalData.phrase} 
-            inactivePosAlert={inactivePosAlertData?.alert}
+            phrase={motivationalPhrase} 
+            inactivePosAlert={inactivePosAlert}
             isOpen={isPopupOpen}
             onOpenChange={setIsPopupOpen}
         />

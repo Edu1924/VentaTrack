@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -9,13 +8,12 @@ import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Send, ArrowRight, ArrowLeft, Loader2, Search } from 'lucide-react';
+import { Send, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { Stepper } from './components/stepper';
 import { ClientInfoStep } from './components/client-info-step';
 import { BusinessInfoStep } from './components/business-info-step';
 import { BankingInfoStep } from './components/banking-info-step';
 import { SaleDetailsStep } from './components/sale-details-step';
-import { lookupRuc } from '@/ai/flows/ruc-lookup-flow';
 
 const fileSchema = z.instanceof(File).optional().nullable();
 
@@ -65,6 +63,24 @@ const steps = [
     { id: 'Venta', name: 'Detalles de Venta', fields: ['equipment', 'equipmentCount', 'offeredRate', 'price', 'paymentType', 'depositSchedule', 'posSerial', 'photoNegocioUrl', 'photoPosUrl'] },
 ]
 
+// Mock RUC lookup for static export
+async function mockLookupRuc(ruc: string) {
+  return new Promise<{razonSocial: string; nombreComercial: string; address: string}>((resolve, reject) => {
+    setTimeout(() => {
+      const mockDatabase: { [key: string]: { razonSocial: string; nombreComercial: string; address: string } } = {
+        '20602636376': { razonSocial: 'CULQI S.A.C.', nombreComercial: 'Culqi', address: 'AV. JAVIER PRADO ESTE NRO. 460 INT. 2101 LIMA - LIMA - SAN ISIDRO' },
+        '20100047218': { razonSocial: 'BANCO DE CREDITO DEL PERU', nombreComercial: 'BCP', address: 'CAL. LAS CAMELIAS NRO. 750 INT. PISO 9 LIMA - LIMA - SAN ISIDRO' },
+      };
+      if (mockDatabase[ruc]) {
+        resolve(mockDatabase[ruc]);
+      } else {
+        reject(new Error('RUC no encontrado'));
+      }
+    }, 1000);
+  });
+}
+
+
 export default function NewSalePage() {
   const { toast } = useToast();
   const [currentStep, setCurrentStep] = React.useState(0);
@@ -100,7 +116,7 @@ export default function NewSalePage() {
 
   const handlePrev = () => {
     if (currentStep > 0) {
-        setCurrentStep(step => step - 1);
+        setCurrentStep(step => step + 1);
     }
   }
   
@@ -112,7 +128,7 @@ export default function NewSalePage() {
     }
     setIsRucLoading(true);
     try {
-        const result = await lookupRuc({ ruc });
+        const result = await mockLookupRuc(ruc);
         form.setValue('razonSocial', result.razonSocial, { shouldValidate: true });
         form.setValue('nombreComercial', result.nombreComercial || '', { shouldValidate: true });
         form.setValue('address', result.address, { shouldValidate: true });
@@ -127,6 +143,8 @@ export default function NewSalePage() {
 
   async function onSubmit(values: z.infer<typeof saleSchema>) {
     console.log(values);
+    // Simulate server submission
+    await new Promise(resolve => setTimeout(resolve, 1000));
     toast({
         title: "Venta Registrada Exitosamente",
         description: `La venta para ${values.nombreComercial} ha sido enviada.`,

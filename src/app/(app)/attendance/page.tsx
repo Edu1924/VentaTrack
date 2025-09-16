@@ -163,7 +163,7 @@ export default function AttendancePage() {
                 <h3 className="font-semibold text-center">Registro de Hoy</h3>
                 {photo && (
                     <div className="relative aspect-video w-full overflow-hidden rounded-md">
-                        <Image src={photo} alt="Foto de asistencia" layout="fill" objectFit="cover" data-ai-hint="person office" />
+                        <Image src={photo} alt="Foto de asistencia" width={600} height={400} objectFit="cover" data-ai-hint="person office" />
                     </div>
                 )}
                 <div className="space-y-2 text-sm">

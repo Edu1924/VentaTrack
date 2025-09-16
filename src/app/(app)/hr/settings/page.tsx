@@ -1,23 +1,23 @@
-
 'use client';
 
 import * as React from 'react';
-import { redirect } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { user, allMesas } from '@/lib/data';
 import type { Mesa } from '@/lib/types';
 import { PlusCircle, Edit } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function HrSettingsPage() {
+  const router = useRouter();
   const { toast } = useToast();
   const [mesas, setMesas] = React.useState<Mesa[]>(allMesas);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
@@ -25,7 +25,7 @@ export default function HrSettingsPage() {
   const [mesaName, setMesaName] = React.useState('');
 
   if (user.role !== 'Administrator') {
-    redirect('/dashboard');
+    router.push('/dashboard');
   }
 
   const handleStatusToggle = (mesaId: string) => {

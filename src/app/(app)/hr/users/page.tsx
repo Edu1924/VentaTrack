@@ -1,7 +1,6 @@
-
 'use client';
 import { useState } from 'react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,12 +24,13 @@ import { useToast } from '@/hooks/use-toast';
 import { formatInTimeZone } from 'date-fns-tz';
 
 export default function HrUsersPage() {
+  const router = useRouter();
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>(initialUsers);
   
   const allowedRoles: UserRole[] = ['HR', 'Administrator'];
   if (!allowedRoles.includes(currentUser.role)) {
-    redirect('/dashboard');
+    router.push('/dashboard');
   }
 
   const canEdit = (user: User) => {

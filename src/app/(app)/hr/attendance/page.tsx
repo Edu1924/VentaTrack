@@ -1,4 +1,3 @@
-
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
@@ -12,17 +11,18 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { es } from 'date-fns/locale';
 import { user } from '@/lib/data';
-import { redirect } from 'next/navigation';
 import { unparse } from 'papaparse';
 import type { UserRole } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 
 export default function HrAttendancePage() {
+  const router = useRouter();
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
   const allowedRoles: UserRole[] = ['HR', 'Supervisor', 'Coordinator', 'Administrator'];
   if (!allowedRoles.includes(user.role)) {
-    redirect('/dashboard');
+    router.push('/dashboard');
   }
 
   const teamAttendance = React.useMemo(() => {

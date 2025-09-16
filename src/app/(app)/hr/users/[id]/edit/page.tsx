@@ -1,12 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { notFound, redirect, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { allUsers, user as currentUser, allMesas } from '@/lib/data';
-import type { User, UserRole } from '@/lib/types';
+import type { UserRole } from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,6 +39,7 @@ const userEditSchema = z.object({
 
 export default function EditUserPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const params = useParams();
   const userId = params.id as string;
   
@@ -51,7 +52,7 @@ export default function EditUserPage() {
   // Lógica de permisos clara
   const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
   if (!canEdit) {
-    redirect('/hr/users');
+    router.push('/hr/users');
   }
 
   const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);

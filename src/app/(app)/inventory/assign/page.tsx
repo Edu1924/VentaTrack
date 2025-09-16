@@ -1,8 +1,7 @@
-
 'use client';
 
 import * as React from 'react';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,7 @@ import type { UserRole } from '@/lib/types';
 import { Combobox } from './components/combobox';
 
 export default function AssignPosPage() {
+    const router = useRouter();
     const { toast } = useToast();
     const [selectedDevice, setSelectedDevice] = React.useState<string>('');
     const [selectedExecutive, setSelectedExecutive] = React.useState<string>('');
@@ -22,7 +22,7 @@ export default function AssignPosPage() {
 
     const allowedRoles: UserRole[] = ['Supervisor', 'Coordinator'];
     if (!allowedRoles.includes(user.role)) {
-        redirect('/inventory');
+        router.push('/inventory');
     }
 
     const unassignedDevices = React.useMemo(() => {

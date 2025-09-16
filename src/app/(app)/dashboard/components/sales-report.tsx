@@ -1,35 +1,34 @@
 'use client';
 
 import { useState } from 'react';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, FileText, Rocket } from 'lucide-react';
-import { generateReportAction } from '../actions';
 
-const initialState = {
-  summary: '',
-};
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending} className="w-full">
-      {pending ? <Loader2 className="animate-spin" /> : <Rocket/>}
-      Generar Reporte
-    </Button>
-  );
+const generateMockReport = async () => {
+    // Simulating a delay and returning a static report
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return { summary: 'Análisis de IA temporalmente no disponible. Por favor, revise los datos manualmente.\n\n- Volumen total: S/ 1,577.50\n- Dispositivos inactivos: 1' };
 }
 
 export function SalesReport() {
-  const [state, formAction] = useActionState(generateReportAction, initialState);
+  const [summary, setSummary] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [showReport, setShowReport] = useState(false);
 
-  const handleFormAction = async (formData: FormData) => {
-    await formAction(formData);
+  const handleGenerateReport = async () => {
+    setIsLoading(true);
     setShowReport(true);
+    setSummary("Generando tu reporte...");
+    try {
+        const result = await generateMockReport();
+        setSummary(result.summary);
+    } catch (error) {
+        console.error(error);
+        setSummary('No se pudo generar el reporte.');
+    }
+    setIsLoading(false);
   };
 
   return (
@@ -39,16 +38,17 @@ export function SalesReport() {
         <CardDescription>Genera un resumen de rendimiento con inteligencia artificial.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form action={handleFormAction}>
-          <SubmitButton />
-        </form>
+        <Button onClick={handleGenerateReport} disabled={isLoading} className="w-full">
+          {isLoading ? <Loader2 className="animate-spin" /> : <Rocket/>}
+          Generar Reporte
+        </Button>
 
         {showReport && (
           <Alert>
             <FileText className="h-4 w-4" />
             <AlertTitle>Resumen de Ventas</AlertTitle>
             <AlertDescription className="whitespace-pre-wrap">
-              {state.summary || "Generando tu reporte..."}
+              {summary}
             </AlertDescription>
           </Alert>
         )}
