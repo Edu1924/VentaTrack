@@ -4,7 +4,7 @@ import { posDevices, user } from '@/lib/data';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { CheckCheck, Bell, HandCoins, Camera, Video, AlertCircle, Loader2 } from 'lucide-react';
+import { CheckCheck, Bell, HandCoins, Camera, Video, AlertCircle, Loader2, PlusCircle } from 'lucide-react';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -24,6 +24,7 @@ export default function InventoryPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const canAssign = useMemo(() => ['Supervisor', 'Coordinator'].includes(user.role), []);
+  const canRegisterNew = useMemo(() => user.role === 'Administrator', []);
   
   const pendingDevices = useMemo(() => {
     if (user.role === 'Executive') {
@@ -139,14 +140,24 @@ export default function InventoryPage() {
             </Card>
         )}
 
-        {canAssign && (
-            <div className='flex justify-end'>
-                <Button asChild>
-                    <Link href="/inventory/assign">
-                        <CheckCheck />
-                        Asignar Dispositivo
-                    </Link>
-                </Button>
+        {(canAssign || canRegisterNew) && (
+            <div className='flex justify-end gap-4'>
+                {canRegisterNew && (
+                    <Button asChild variant="outline">
+                        <Link href="/inventory/new">
+                            <PlusCircle />
+                            Registrar Nuevo POS
+                        </Link>
+                    </Button>
+                )}
+                {canAssign && (
+                    <Button asChild>
+                        <Link href="/inventory/assign">
+                            <CheckCheck />
+                            Asignar Dispositivo
+                        </Link>
+                    </Button>
+                )}
             </div>
         )}
         <PosInventoryTable devices={devices} />

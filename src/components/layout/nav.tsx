@@ -17,6 +17,7 @@ import {
   ShoppingCart,
   CheckCheck,
   Cog,
+  PlusCircle,
 } from 'lucide-react';
 
 import {
@@ -31,7 +32,7 @@ import { user } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
 
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
+    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
@@ -49,6 +50,7 @@ const allNavItems = [
   { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
   { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS' },
+  { href: '/inventory/new', icon: PlusCircle, label: 'Registrar POS' },
   { href: '/offers', icon: Tags, label: 'Ofertas' },
   { href: '/incentives', icon: Gift, label: 'Incentivos' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
@@ -60,7 +62,7 @@ const mainRoutes = [
     '/dashboard', '/attendance', '/leads',
     '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info'
 ];
-// Note: /inventory/assign is not a main route anymore
+// Note: /inventory/assign and /inventory/new are not main routes
 
 const hrRoutes = ['/hr/attendance', '/hr/users', '/hr/settings'];
 
