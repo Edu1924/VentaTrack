@@ -121,13 +121,6 @@ export default function NewSalePage() {
     form.reset();
   }
   
-  const selectedBank = form.watch('bank');
-
-  React.useEffect(() => {
-    if (selectedBank !== 'BCP') {
-      form.setValue('depositSchedule', 'regular');
-    }
-  }, [selectedBank, form]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -317,29 +310,38 @@ export default function NewSalePage() {
                          </FormItem>
                        )}
                      />
-                     <FormField
-                       control={form.control}
-                       name="depositSchedule"
-                       render={({ field }) => (
-                         <FormItem>
-                           <FormLabel>Tipo de Depósito</FormLabel>
-                           <Select onValueChange={field.onChange} value={field.value}>
-                             <FormControl>
-                               <SelectTrigger>
-                                 <SelectValue placeholder="Selecciona el tipo de depósito" />
-                               </SelectTrigger>
-                             </FormControl>
-                             <SelectContent>
-                               <SelectItem value="regular">Regular (L-V)</SelectItem>
-                               <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
-                                 Fines de semana y feriados (Solo BCP)
-                               </SelectItem>
-                             </SelectContent>
-                           </Select>
-                           <FormMessage />
-                         </FormItem>
-                       )}
-                     />
+                    <FormField
+                      control={form.control}
+                      name="depositSchedule"
+                      render={({ field }) => {
+                        const selectedBank = form.watch('bank');
+                        return (
+                          <FormItem>
+                            <FormLabel>Tipo de Depósito</FormLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              value={field.value}
+                            >
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Selecciona el tipo de depósito" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="regular">Regular (L-V)</SelectItem>
+                                <SelectItem
+                                  value="fines-de-semana"
+                                  disabled={selectedBank !== 'BCP'}
+                                >
+                                  Fines de semana y feriados (Solo BCP)
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        );
+                      }}
+                    />
                      <FormField control={form.control} name="posSerial" render={({ field }) => ( <FormItem> <FormLabel>Serie del POS</FormLabel> <FormControl><Input placeholder="Últimos 4 dígitos" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 </div>
               </div>
