@@ -194,7 +194,7 @@ export default function LeadsPage() {
                     <Label>Foto de Fachada</Label>
                     {newLead.photo ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-md border">
-                            <Image src={newLead.photo} alt="Foto de fachada" width={600} height={400} objectFit="cover" data-ai-hint="storefront shop" />
+                            <Image src={newLead.photo} alt="Foto de fachada" width={600} height={400} style={{objectFit: 'cover'}} data-ai-hint="storefront shop" />
                              <Button variant="destructive" size="sm" className="absolute top-2 right-2" onClick={() => {
                                 setNewLead(p => ({...p, photo: ''}));
                                 openCamera();
