@@ -82,8 +82,14 @@ function BankSpecificFields() {
     const { control, setValue } = useFormContext();
     const selectedBank = useWatch({ control, name: 'bank' });
 
+    React.useEffect(() => {
+        if (selectedBank !== 'BCP') {
+            setValue('depositSchedule', 'regular');
+        }
+    }, [selectedBank, setValue]);
+
     return (
-        <Select onValueChange={(value) => setValue('depositSchedule', value as 'regular' | 'fines-de-semana')} defaultValue={'regular'} disabled={selectedBank !== 'BCP'}>
+        <Select onValueChange={(value) => setValue('depositSchedule', value as 'regular' | 'fines-de-semana')} value={useWatch({ control, name: 'depositSchedule' })}>
             <SelectTrigger>
                 <SelectValue placeholder="Selecciona el tipo de depósito" />
             </SelectTrigger>
@@ -279,3 +285,5 @@ export default function NewSalePage() {
     </div>
   );
 }
+
+    
