@@ -141,9 +141,10 @@ export default function DashboardPage() {
                     </Card>
                 );
             }
-            const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
-            const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
-            const activeDevices = posDevices.filter(d => d.trx_m0 > 0 || d.trx_m1 > 0 || d.trx_m2 > 0 || d.trx_m3 > 0).length;
+            const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0, 0);
+            const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0, 0);
+            const activeDevices = posDevices.filter(d => d.trx_m0 > 0).length;
+            const totalGpvForBonus = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
 
             return (
               <>
@@ -153,7 +154,7 @@ export default function DashboardPage() {
                         <SalesChart devices={posDevices} />
                     </div>
                     <div className="flex flex-col gap-6">
-                        <CommissionDetails totalGpvForBonus={totalGpv} />
+                        <CommissionDetails totalGpvForBonus={totalGpvForBonus} />
                         <SalesReport />
                     </div>
                 </div>
