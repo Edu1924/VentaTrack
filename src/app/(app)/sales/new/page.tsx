@@ -79,11 +79,11 @@ function FileUploadButton({ label, fieldName }: { label: string; fieldName: keyo
 
 
 function BankSpecificFields() {
-    const { control } = useFormContext();
+    const { control, setValue } = useFormContext();
     const selectedBank = useWatch({ control, name: 'bank' });
 
     return (
-        <Select onValueChange={(value) => form.setValue('depositSchedule', value as 'regular' | 'fines-de-semana')} defaultValue={'regular'} disabled={selectedBank !== 'BCP'}>
+        <Select onValueChange={(value) => setValue('depositSchedule', value as 'regular' | 'fines-de-semana')} defaultValue={'regular'} disabled={selectedBank !== 'BCP'}>
             <SelectTrigger>
                 <SelectValue placeholder="Selecciona el tipo de depósito" />
             </SelectTrigger>
