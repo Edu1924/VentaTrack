@@ -46,7 +46,6 @@ export default function EditUserPage() {
 
   const roleWatcher = form.watch('role');
 
-  // Security checks
   if (!userToEdit) {
     notFound();
   }
@@ -56,13 +55,10 @@ export default function EditUserPage() {
   }
 
   function onSubmit(values: z.infer<typeof userEditSchema>) {
-    // In a real app, you'd send this to your API
     console.log('Updating user:', userId, values);
     
-    // Optimistically update local state for demo purposes
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
-        // Ensure supervisorId is not set for non-executives
         const finalValues = values.role === 'Executive' ? values : { ...values, supervisorId: undefined };
         allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues, role: values.role as UserRole };
     }
