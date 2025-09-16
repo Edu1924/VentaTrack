@@ -16,18 +16,22 @@ import {
   UserCog,
   ShoppingCart,
   CheckCheck,
+  Cog,
 } from 'lucide-react';
 
 import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
 } from '@/components/ui/sidebar';
 import { user } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
 
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
+    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
@@ -40,6 +44,7 @@ const allNavItems = [
   { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia' },
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo' },
   { href: '/hr/users', icon: UserCog, label: 'Personal' },
+  { href: '/hr/settings', icon: Cog, label: 'Configuración'},
   { href: '/leads', icon: Contact, label: 'Prospectos' },
   { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario' },
@@ -52,9 +57,11 @@ const allNavItems = [
 ];
 
 const mainRoutes = [
-    '/dashboard', '/attendance', '/hr/attendance', '/hr/users', '/leads',
+    '/dashboard', '/attendance', '/leads',
     '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info'
 ];
+
+const hrRoutes = ['/hr/attendance', '/hr/users', '/hr/settings'];
 
 export function Nav() {
   const pathname = usePathname();
@@ -62,15 +69,12 @@ export function Nav() {
   const userNav = navConfig[userRole] || [];
 
   const isVisible = (href: string) => userNav.includes(href);
-
-  // For HR role, dashboard is not a main item, so we need a different logic
-  const mainNavItems = user.role === 'HR'
-    ? allNavItems.filter(item => ['/hr/attendance', '/hr/users'].includes(item.href) && isVisible(item.href))
-    : allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
   
-  const userRoutes = user.role === 'HR' ? ['/profile', '/logout'] : ['/profile', '/logout'];
-  const userNavItems = allNavItems.filter(item => userRoutes.includes(item.href) && isVisible(item.href));
-
+  const mainNavItems = allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
+  const hrNavItems = allNavItems.filter(item => hrRoutes.includes(item.href) && isVisible(item.href));
+  const userNavItems = allNavItems.filter(item => ['/profile', '/logout'].includes(item.href) && isVisible(item.href));
+  
+  const isHrSectionActive = hrRoutes.some(route => pathname.startsWith(route));
 
   return (
     <>
@@ -89,6 +93,29 @@ export function Nav() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
+
+      {hrNavItems.length > 0 && (
+        <SidebarGroup>
+          <SidebarGroupLabel>RR.HH.</SidebarGroupLabel>
+          <SidebarGroupContent>
+            {hrNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith(item.href)}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
+
     </SidebarMenu>
     <SidebarMenu>
         {userNavItems.map((item) => (

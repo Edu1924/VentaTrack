@@ -1,5 +1,10 @@
 export type UserRole = 'Executive' | 'Supervisor' | 'Coordinator' | 'HR' | 'Administrator';
-export type Mesa = 'Lima' | 'Arequipa' | 'Chiclayo' | 'Tarapoto';
+
+export type Mesa = {
+  id: string;
+  name: string;
+  status: 'active' | 'inactive';
+};
 
 export type User = {
   id?: string;
@@ -8,8 +13,8 @@ export type User = {
   avatarUrl: string;
   role: UserRole;
   status: 'active' | 'inactive';
-  mesa?: Mesa; // Workspace or team location
-  team?: string[]; // For supervisors/coordinators
+  mesa?: Mesa['name'];
+  team?: string[]; 
   dni?: string;
   phone?: string;
   address?: string;
@@ -32,7 +37,7 @@ export type PosDevice = {
   trx_m3: number;
   assignedTo?: string;
   assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted';
-  mesa?: Mesa;
+  mesa?: Mesa['name'];
 };
 
 export type Lead = {

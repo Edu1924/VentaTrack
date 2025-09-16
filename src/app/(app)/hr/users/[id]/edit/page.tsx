@@ -6,8 +6,8 @@ import { notFound, redirect, useParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { allUsers, user as currentUser } from '@/lib/data';
-import type { User, UserRole, Mesa } from '@/lib/types';
+import { allUsers, user as currentUser, allMesas } from '@/lib/data';
+import type { User, UserRole} from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
   role: z.custom<UserRole>(),
-  mesa: z.custom<Mesa>(),
+  mesa: z.string().min(1, "La mesa es obligatoria."),
 });
 
 export default function EditUserPage() {
@@ -67,7 +67,7 @@ export default function EditUserPage() {
   }
 
   const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
-  const mesas: Mesa[] = ['Lima', 'Arequipa', 'Chiclayo', 'Tarapoto'];
+  const activeMesas = allMesas.filter(m => m.status === 'active');
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -132,8 +132,8 @@ export default function EditUserPage() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                               {mesas.map(mesa => (
-                                <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>
+                               {activeMesas.map(mesa => (
+                                <SelectItem key={mesa.id} value={mesa.name}>{mesa.name}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
