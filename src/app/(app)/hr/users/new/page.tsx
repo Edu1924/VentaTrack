@@ -54,7 +54,11 @@ export default function NewUserPage() {
         id: `usr_${Date.now()}`,
         avatarUrl: `https://picsum.photos/seed/${Date.now()}/100/100`,
         startDate: new Date().toISOString(),
-        ...values
+        name: values.name,
+        email: values.email,
+        role: values.role,
+        mesa: values.mesa,
+        status: values.status,
     };
     allUsers.push(newUser);
 
@@ -142,7 +146,7 @@ export default function NewUserPage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona una mesa" />
-                              </SelectTrigger>
+                              </Trigger>
                             </FormControl>
                             <SelectContent>
                                {activeMesas.map(mesa => (

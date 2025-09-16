@@ -22,7 +22,7 @@ const userEditSchema = z.object({
   email: z.string().email("Email inválido."),
   role: z.custom<UserRole>(),
   mesa: z.string().min(1, "La mesa es obligatoria."),
-  supervisorId: z.string().optional(),
+  supervisorId: z.string().optional()
 });
 
 export default function EditUserPage() {
