@@ -16,6 +16,8 @@ import { BankingInfoStep } from './components/banking-info-step';
 import { SaleDetailsStep } from './components/sale-details-step';
 import { lookupRuc } from '@/ai/flows/ruc-lookup-flow';
 
+const fileSchema = z.instanceof(File).optional().nullable();
+
 const saleSchema = z.object({
     // Step 1: Client Info
     repLegalName: z.string().min(3, "El nombre debe tener al menos 3 caracteres."),
@@ -49,8 +51,8 @@ const saleSchema = z.object({
     depositSchedule: z.enum(['regular', 'fines-de-semana']),
     posSerial: z.string().min(1, "La serie del POS es obligatoria."),
     additionalComments: z.string().optional(),
-    photoNegocioUrl: z.any().optional(), // Validation handled manually
-    photoPosUrl: z.any().optional(),
+    photoNegocioUrl: z.any().refine(files => files?.length > 0, 'La foto del negocio es requerida.'),
+    photoPosUrl: z.any().refine(files => files?.length > 0, 'La foto del POS es requerida.'),
     adendaTasaUrl: z.any().optional(),
     adendaCostoCeroUrl: z.any().optional(),
 });
@@ -69,11 +71,16 @@ export default function NewSalePage() {
 
   const form = useForm<z.infer<typeof saleSchema>>({
     resolver: zodResolver(saleSchema),
+    mode: 'onChange',
     defaultValues: {
       repLegalName: '', email: '', dni: '', phone: '',
       ruc: '', razonSocial: '', nombreComercial: '', address: '', reference: '', department: 'Lima', province: 'Lima', district: '', rubro: '',
       bank: '', accountType: 'ahorro', accountNumber: '', cci: '',
       equipment: 'culqi-full', equipmentCount: 1, offeredRate: 3.99, price: 0, paymentType: 'yape', depositSchedule: 'regular', posSerial: '', additionalComments: '',
+      photoNegocioUrl: null,
+      photoPosUrl: null,
+      adendaTasaUrl: null,
+      adendaCostoCeroUrl: null,
     },
   });
 
@@ -118,22 +125,6 @@ export default function NewSalePage() {
   }
 
   async function onSubmit(values: z.infer<typeof saleSchema>) {
-    // Final validation for file inputs
-    let hasError = false;
-    if (!values.photoNegocioUrl || values.photoNegocioUrl.length === 0) {
-        form.setError('photoNegocioUrl', { type: 'manual', message: 'La foto del negocio es requerida.' });
-        hasError = true;
-    }
-     if (!values.photoPosUrl || values.photoPosUrl.length === 0) {
-        form.setError('photoPosUrl', { type: 'manual', message: 'La foto del POS es requerida.' });
-        hasError = true;
-    }
-
-    if(hasError) {
-        toast({ variant: 'destructive', title: 'Faltan archivos', description: 'Por favor, sube los archivos obligatorios.' });
-        return;
-    }
-
     console.log(values);
     toast({
         title: "Venta Registrada Exitosamente",

@@ -9,21 +9,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { UploadCloud, FileText } from 'lucide-react';
-import type { z } from 'zod';
-import type { saleSchema } from '../page'; // Assuming the schema is exported from the page
 
-function FileUploadButton({ label, fieldName, isRequired }: { label: string; fieldName: any, isRequired?: boolean }) {
+function FileUploadButton({ label, fieldName }: { label: string; fieldName: any }) {
     const { control, setValue, formState: { errors } } = useFormContext();
-    const file = useWatch({ control, name: fieldName });
-  
+    const fileList = useWatch({ control, name: fieldName });
+    const fileName = fileList && fileList.length > 0 ? fileList[0].name : `Seleccionar archivo...`;
+
     return (
       <div className="space-y-2">
-        <Label className={isRequired ? "after:content-['*'] after:ml-0.5 after:text-red-500" : ""}>{label}</Label>
+        <Label htmlFor={fieldName} className={errors[fieldName] ? 'text-destructive' : ''}>{label}</Label>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" className="w-full justify-start text-muted-foreground">
             <Label htmlFor={fieldName} className='cursor-pointer'>
               <UploadCloud className="mr-2" />
-              {file?.[0]?.name || `Seleccionar archivo...`}
+              {fileName}
             </Label>
           </Button>
           <Input 
@@ -31,17 +30,11 @@ function FileUploadButton({ label, fieldName, isRequired }: { label: string; fie
               name={fieldName}
               type="file" 
               className="hidden" 
-              onChange={(e) => {
-                setValue(fieldName, e.target.files, { shouldValidate: true })
-                // Manually clear error if a file is selected
-                if(e.target.files && e.target.files.length > 0) {
-                    setValue(fieldName, e.target.files, { shouldValidate: true });
-                }
-              }} 
+              onChange={(e) => setValue(fieldName, e.target.files, { shouldValidate: true })} 
           />
-          {file && file.length > 0 && <FileText className="text-primary" />}
+          {fileList && fileList.length > 0 && <FileText className="text-primary" />}
         </div>
-        {(errors as any)[fieldName] && <p className="text-sm font-medium text-destructive">{(errors as any)[fieldName]?.message as string}</p>}
+        {errors[fieldName] && <FormMessage>{errors[fieldName]?.message as React.ReactNode}</FormMessage>}
       </div>
     );
 }
@@ -138,8 +131,8 @@ export function SaleDetailsStep() {
                <div className="space-y-4">
                 <h3 className="font-headline text-lg">Archivos Adjuntos</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <FileUploadButton label="Foto del Negocio" fieldName="photoNegocioUrl" isRequired />
-                    <FileUploadButton label="Foto del POS" fieldName="photoPosUrl" isRequired />
+                    <FileUploadButton label="Foto del Negocio (Requerido)" fieldName="photoNegocioUrl" />
+                    <FileUploadButton label="Foto del POS (Requerido)" fieldName="photoPosUrl" />
                     <FileUploadButton label="Adenda Tasa (Opcional)" fieldName="adendaTasaUrl" />
                     <FileUploadButton label="Adenda Costo Cero (Opcional)" fieldName="adendaCostoCeroUrl" />
                 </div>
