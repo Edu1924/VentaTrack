@@ -1,3 +1,4 @@
+
 export type UserRole = 'Executive' | 'Supervisor' | 'Coordinator' | 'HR' | 'Administrator';
 
 export type Mesa = {
@@ -14,7 +15,8 @@ export type User = {
   role: UserRole;
   status: 'active' | 'inactive';
   mesa?: Mesa['name'];
-  team?: string[]; 
+  team?: string[]; // Kept for coordinators managing supervisors
+  supervisorId?: string; // For executives managed by supervisors/coordinators
   dni?: string;
   phone?: string;
   address?: string;

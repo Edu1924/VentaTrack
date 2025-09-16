@@ -22,6 +22,7 @@ const userEditSchema = z.object({
   email: z.string().email("Email inválido."),
   role: z.custom<UserRole>(),
   mesa: z.string().min(1, "La mesa es obligatoria."),
+  supervisorId: z.string().optional(),
 });
 
 export default function EditUserPage() {
@@ -30,6 +31,7 @@ export default function EditUserPage() {
   const userId = params.id as string;
   
   const [userToEdit, setUserToEdit] = React.useState<User | undefined>(() => allUsers.find(u => u.id === userId));
+  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
 
   const form = useForm<z.infer<typeof userEditSchema>>({
     resolver: zodResolver(userEditSchema),
@@ -38,8 +40,11 @@ export default function EditUserPage() {
         email: userToEdit?.email || '',
         role: userToEdit?.role,
         mesa: userToEdit?.mesa,
+        supervisorId: userToEdit?.supervisorId || '',
     },
   });
+
+  const roleWatcher = form.watch('role');
 
   // Security checks
   if (!userToEdit) {
@@ -57,7 +62,9 @@ export default function EditUserPage() {
     // Optimistically update local state for demo purposes
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
-        allUsers[userIndex] = { ...allUsers[userIndex], ...values };
+        // Ensure supervisorId is not set for non-executives
+        const finalValues = values.role === 'Executive' ? values : { ...values, supervisorId: undefined };
+        allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues };
     }
 
     toast({
@@ -129,7 +136,7 @@ export default function EditUserPage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona una mesa" />
-                              </SelectTrigger>
+                              </Trigger>
                             </FormControl>
                             <SelectContent>
                                {activeMesas.map(mesa => (
@@ -142,6 +149,33 @@ export default function EditUserPage() {
                       )}
                     />
                 </div>
+
+                {roleWatcher === 'Executive' && (
+                  <FormField
+                    control={form.control}
+                    name="supervisorId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Supervisor Asignado</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Asignar un supervisor..." />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="">Sin Supervisor</SelectItem>
+                            {supervisors.map(s => (
+                              <SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>Asigna este ejecutivo a un equipo.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 
                  <div className="space-y-2">
                     <FormField

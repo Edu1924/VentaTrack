@@ -1,12 +1,13 @@
+
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import { teamAttendance as allTeamAttendance } from '@/lib/data';
-import { add, format, getDay, isSameMonth, startOfMonth, startOfWeek } from 'date-fns';
-import { ChevronLeft, ChevronRight, UserCheck, Download } from 'lucide-react';
+import { teamAttendance as allTeamAttendance, allUsers } from '@/lib/data';
+import { add, format, isSameMonth } from 'date-fns';
+import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { es } from 'date-fns/locale';
@@ -28,9 +29,27 @@ export default function HrAttendancePage() {
     if (user.role === 'HR' || user.role === 'Administrator') {
       return allTeamAttendance;
     }
+    
+    // For Supervisors and Coordinators
+    let teamMemberNames: string[] = [];
+    if (user.role === 'Supervisor') {
+        teamMemberNames = allUsers
+            .filter(u => u.supervisorId === user.id)
+            .map(u => u.name);
+    } else if (user.role === 'Coordinator') {
+        const managedSupervisorIds = user.team || [];
+        const managedSupervisors = allUsers.filter(u => managedSupervisorIds.includes(u.id!));
+        const executiveNames = allUsers
+            .filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId))
+            .map(u => u.name);
+        teamMemberNames = [...managedSupervisors.map(s => s.name), ...executiveNames];
+    }
+    teamMemberNames.push(user.name);
+
+
     const filteredAttendance: typeof allTeamAttendance = {};
     for (const date in allTeamAttendance) {
-      const records = allTeamAttendance[date].filter(record => user.team?.includes(record.name));
+      const records = allTeamAttendance[date].filter(record => teamMemberNames.includes(record.name));
       if (records.length > 0) {
         filteredAttendance[date] = records;
       }

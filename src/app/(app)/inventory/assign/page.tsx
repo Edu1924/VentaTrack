@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { user, posDevices } from '@/lib/data';
+import { user, posDevices, allUsers } from '@/lib/data';
 import { CheckCheck, Loader2 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 import { Combobox } from './components/combobox';
@@ -34,7 +35,15 @@ export default function AssignPosPage() {
     }, []);
 
     const teamMembers = React.useMemo(() => {
-        return user.team || [];
+        if (user.role === 'Supervisor') {
+            return allUsers.filter(u => u.role === 'Executive' && u.supervisorId === user.id);
+        }
+        if (user.role === 'Coordinator') {
+             // A coordinator can assign to executives managed by their supervisors
+             const managedSupervisorIds = user.team || [];
+             return allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
+        }
+        return [];
     }, []);
 
     const handleAssign = () => {
@@ -54,14 +63,15 @@ export default function AssignPosPage() {
             // In a real app, you would update the backend here.
             // For now, we just show a toast and modify local mock data.
             const device = posDevices.find(d => d.num_serie === selectedDevice);
-            if(device) {
-                device.assignedTo = selectedExecutive;
+            const executive = allUsers.find(u => u.id === selectedExecutive);
+            if(device && executive) {
+                device.assignedTo = executive.name;
                 device.assignmentStatus = 'Pending Acceptance';
             }
 
             toast({
                 title: '¡Asignación Enviada!',
-                description: `El dispositivo ${selectedDevice} está pendiente de aceptación por ${selectedExecutive}.`,
+                description: `El dispositivo ${selectedDevice} está pendiente de aceptación por ${executive?.name}.`,
             });
             setIsAssigning(false);
             // Reset form
@@ -100,9 +110,9 @@ export default function AssignPosPage() {
                                 </SelectTrigger>
                                 <SelectContent>
                                      {teamMembers.length > 0 ? (
-                                        teamMembers.map(name => (
-                                            <SelectItem key={name} value={name}>
-                                                {name}
+                                        teamMembers.map(member => (
+                                            <SelectItem key={member.id} value={member.id!}>
+                                                {member.name}
                                             </SelectItem>
                                         ))
                                     ) : (

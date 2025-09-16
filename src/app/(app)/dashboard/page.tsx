@@ -1,3 +1,4 @@
+
 'use client';
 
 import { allPosDevices, allUsers, user } from '@/lib/data';
@@ -32,18 +33,32 @@ export default function DashboardPage() {
     setIsPopupOpen(true);
   }, []);
 
+  const getTeamMemberNames = useCallback((): string[] => {
+    const team: string[] = [user.name];
+
+    if (user.role === 'Supervisor') {
+        const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
+        team.push(...myExecutives.map(u => u.name));
+    } else if (user.role === 'Coordinator') {
+        const mySupervisors = allUsers.filter(u => user.team?.includes(u.id!));
+        team.push(...mySupervisors.map(u => u.name));
+        for (const supervisor of mySupervisors) {
+            const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
+            team.push(...supervisorExecutives.map(u => u.name));
+        }
+    }
+    
+    return team;
+  }, []);
+
   const posDevices = useMemo(() => {
     switch (user.role) {
       case 'Administrator':
         return allPosDevices;
       case 'Coordinator':
-        const supervisedTeams = allUsers.filter(u => user.team?.includes(u.name) && u.role === 'Supervisor').flatMap(supervisor => supervisor.team || []);
-        const coordinatorAndSupervisors = [...(user.team || []), user.name];
-        const fullTeam = [...coordinatorAndSupervisors, ...supervisedTeams];
-        return allPosDevices.filter(d => d.assignedTo && fullTeam.includes(d.assignedTo));
       case 'Supervisor':
-        const teamAndSelf = [...(user.team || []), user.name];
-        return allPosDevices.filter(d => d.assignedTo && teamAndSelf.includes(d.assignedTo));
+        const teamMemberNames = getTeamMemberNames();
+        return allPosDevices.filter(d => d.assignedTo && teamMemberNames.includes(d.assignedTo));
       case 'Executive':
         return allPosDevices.filter(d => d.assignedTo === user.name);
       case 'HR':
@@ -51,7 +66,7 @@ export default function DashboardPage() {
       default:
         return []; // Default to empty array
     }
-  }, []);
+  }, [getTeamMemberNames]);
 
   useEffect(() => {
     const lastShown = localStorage.getItem(POPUP_STORAGE_KEY);
