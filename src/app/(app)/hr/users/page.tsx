@@ -20,9 +20,8 @@ import {
 import { user as currentUser, allUsers as initialUsers } from '@/lib/data';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
-import { MoreHorizontal, PlusCircle, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
+import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
 
 export default function HrUsersPage() {
@@ -78,9 +77,11 @@ export default function HrUsersPage() {
                     <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
                 </div>
                 { currentUser.role === 'Administrator' && (
-                    <Button>
+                    <Button asChild>
+                      <Link href="/hr/users/new">
                         <UserPlus />
                         Agregar Nuevo Usuario
+                      </Link>
                     </Button>
                 )}
             </div>
@@ -109,7 +110,7 @@ export default function HrUsersPage() {
                           </Avatar>
                           <div>
                             <p className="font-medium">{u.name}</p>
-                            <p className="text-xs">{u.email}</p>
+                            <p className="text-xs text-muted-foreground">{u.email}</p>
                           </div>
                         </div>
                       </TableCell>
@@ -117,13 +118,13 @@ export default function HrUsersPage() {
                         <Badge variant={getRoleBadgeVariant(u.role)}>{u.role}</Badge>
                       </TableCell>
                        <TableCell>
-                        <Badge variant={u.status === 'active' ? 'default' : 'destructive'} className={u.status === 'active' ? 'bg-green-500' : ''}>
+                        <Badge variant={u.status === 'active' ? 'destructive' : 'default'} className={u.status === 'active' ? 'bg-accent text-accent-foreground' : 'bg-muted text-muted-foreground'}>
                           {u.status === 'active' ? 'Activo' : 'Inactivo'}
                         </Badge>
                       </TableCell>
                       <TableCell>{u.mesa || 'N/A'}</TableCell>
                       <TableCell>
-                        {u.startDate ? formatInTimeZone(new Date(u.startDate), 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
+                        {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
                       </TableCell>
                       <TableCell className="text-right">
                          <DropdownMenu>
