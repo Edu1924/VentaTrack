@@ -33,8 +33,35 @@ const getBusinessInfoByRuc = ai.defineTool(
     },
     async ({ ruc }) => {
       console.log(`Tool: Looking up RUC ${ruc}...`);
+      
+      // REAL API CALL (EXAMPLE)
+      // If a SUNAT_API_KEY is provided in the .env file, you would use it here.
+      if (process.env.SUNAT_API_KEY) {
+          console.log("SUNAT_API_KEY found. In a real app, an API call would be made here.");
+          /*
+          try {
+            const response = await fetch(`https://api.sunat.gob.pe/v1/ruc/${ruc}`, {
+              headers: { 'Authorization': `Bearer ${process.env.SUNAT_API_KEY}` }
+            });
+            if (!response.ok) {
+              throw new Error('Failed to fetch from SUNAT API');
+            }
+            const data = await response.json();
+            return {
+              razonSocial: data.razonSocial,
+              nombreComercial: data.nombreComercial || '',
+              address: data.direccion,
+            };
+          } catch (error) {
+            console.error("SUNAT API call failed:", error);
+            // Fallback to mock data if API call fails
+          }
+          */
+      }
+
+      // MOCK DATA (FALLBACK)
       // In a real application, this would call the SUNAT API.
-      // We'll return mock data for demonstration.
+      // We'll return mock data for demonstration if no API key is present.
       const mockDatabase: { [key: string]: RucLookupOutput } = {
         '20602636376': {
           razonSocial: 'CULQI S.A.C.',
@@ -42,7 +69,7 @@ const getBusinessInfoByRuc = ai.defineTool(
           address: 'AV. JAVIER PRADO ESTE NRO. 460 INT. 2101 LIMA - LIMA - SAN ISIDRO',
         },
         '20100047218': {
-          razonSocial: 'BCP S.A.',
+          razonSocial: 'BANCO DE CREDITO DEL PERU',
           nombreComercial: 'BCP',
           address: 'CAL. LAS CAMELIAS NRO. 750 INT. PISO 9 LIMA - LIMA - SAN ISIDRO',
         },
@@ -54,13 +81,14 @@ const getBusinessInfoByRuc = ai.defineTool(
       };
 
       if(mockDatabase[ruc]) {
+        console.log(`Returning mock data for RUC ${ruc}.`);
         return mockDatabase[ruc];
       }
 
       return {
         razonSocial: 'Empresa de Ejemplo S.A.C.',
         nombreComercial: 'La Esquina Feliz',
-        address: `Av. Siempre Viva 742, ${ruc.slice(2,5)}`,
+        address: `Av. Siempre Viva 742, Distrito Ejemplo`,
       };
     }
 );
