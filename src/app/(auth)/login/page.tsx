@@ -41,9 +41,8 @@ export default function LoginPage() {
 
         // Use a short delay to allow the toast to be seen before redirecting
         setTimeout(() => {
-            router.push('/dashboard');
-            // We use window.location.reload() to ensure the user object is re-evaluated
-            setTimeout(() => window.location.reload(), 200); 
+            // Redirect and force a full page load to re-evaluate the user session
+            window.location.href = '/dashboard';
         }, 500);
     };
 
