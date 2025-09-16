@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { user, posDevices } from '@/lib/data';
 import { CheckCheck, Loader2 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
+import { Combobox } from './components/combobox';
 
 export default function AssignPosPage() {
     const { toast } = useToast();
@@ -24,8 +25,12 @@ export default function AssignPosPage() {
     }
 
     const unassignedDevices = React.useMemo(() => {
-        // A device is unassigned if it has no assignedTo or its status is Unassigned
-        return posDevices.filter(d => d.assignmentStatus === 'Unassigned');
+        return posDevices
+            .filter(d => d.assignmentStatus === 'Unassigned')
+            .map(d => ({
+                value: d.num_serie,
+                label: `${d.num_serie} (${d.producto})`,
+            }));
     }, []);
 
     const teamMembers = React.useMemo(() => {
@@ -73,28 +78,19 @@ export default function AssignPosPage() {
                     <CardHeader>
                         <CardTitle className="font-headline">Asignar POS a Ejecutivo</CardTitle>
                         <CardDescription>
-                            Selecciona un dispositivo sin asignar y un ejecutivo de tu equipo para asignárselo.
+                            Busca un dispositivo por su número de serie y asignalo a un ejecutivo de tu equipo.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                            <Label htmlFor="device-select">Dispositivos Sin Asignar</Label>
-                            <Select value={selectedDevice} onValueChange={setSelectedDevice}>
-                                <SelectTrigger id="device-select">
-                                    <SelectValue placeholder="Selecciona un número de serie..." />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {unassignedDevices.length > 0 ? (
-                                        unassignedDevices.map(device => (
-                                            <SelectItem key={device.num_serie} value={device.num_serie}>
-                                                {device.num_serie} ({device.producto})
-                                            </SelectItem>
-                                        ))
-                                    ) : (
-                                        <SelectItem value="none" disabled>No hay dispositivos sin asignar</SelectItem>
-                                    )}
-                                </SelectContent>
-                            </Select>
+                            <Label>Dispositivos Sin Asignar</Label>
+                             <Combobox
+                                options={unassignedDevices}
+                                value={selectedDevice}
+                                onSelect={setSelectedDevice}
+                                placeholder="Busca por N° de Serie..."
+                                noResultsText="No se encontraron dispositivos."
+                            />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="executive-select">Ejecutivos del Equipo</Label>
@@ -115,7 +111,7 @@ export default function AssignPosPage() {
                                 </SelectContent>
                             </Select>
                         </div>
-                        <Button onClick={handleAssign} disabled={isAssigning || unassignedDevices.length === 0} className="w-full">
+                        <Button onClick={handleAssign} disabled={isAssigning || unassignedDevices.length === 0 || !selectedDevice || !selectedExecutive} className="w-full">
                             {isAssigning ? <Loader2 className="animate-spin" /> : <CheckCheck />}
                             Asignar Dispositivo
                         </Button>
