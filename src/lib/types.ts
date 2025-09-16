@@ -27,6 +27,7 @@ export type PosDevice = {
   trx_m3: number;
   assignedTo?: string;
   assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted';
+  mesa?: Mesa;
 };
 
 export type Lead = {

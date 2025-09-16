@@ -7,7 +7,7 @@ export const user: User = {
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
   role: 'Coordinator',
   mesa: 'Lima',
-  team: ['Ana García', 'Carlos Ray'], // Supervisors and Coordinators have teams
+  team: ['Ana García', 'Carlos Ray', 'Maria Rodriguez'], // Supervisors and Coordinators have teams
 };
 
 export const allUsers: User[] = [
@@ -39,6 +39,7 @@ export const posDevices: PosDevice[] = [
     trx_m3: 0.0,
     assignedTo: 'Juan Pérez',
     assignmentStatus: 'Accepted',
+    mesa: 'Lima',
   },
   {
     id_merchant: '214353',
@@ -56,6 +57,7 @@ export const posDevices: PosDevice[] = [
     trx_m3: 0.0,
     assignedTo: 'Juan Pérez',
     assignmentStatus: 'Pending Acceptance',
+    mesa: 'Lima',
   },
     {
     id_merchant: '214354',
@@ -73,6 +75,7 @@ export const posDevices: PosDevice[] = [
     trx_m3: 0.0,
     assignedTo: 'Ana García',
     assignmentStatus: 'Accepted',
+    mesa: 'Lima',
   },
   {
     id_merchant: '214355',
@@ -88,8 +91,9 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Ana García',
+    assignedTo: 'Pedro Pascal',
     assignmentStatus: 'Pending Acceptance',
+    mesa: 'Arequipa',
   },
     {
     id_merchant: '214356',
@@ -106,7 +110,26 @@ export const posDevices: PosDevice[] = [
     gpv_m3: 0.0,
     trx_m3: 0.0,
     assignmentStatus: 'Unassigned',
+    mesa: 'Arequipa',
   },
+  {
+    id_merchant: '214357',
+    num_serie: 'P3C3240301004683',
+    producto: 'CULQIMINI',
+    oferta: 29,
+    nbr_comercial: 'ZAPATERÍA EL PASO',
+    gpv_m0: 800.00,
+    trx_m0: 25,
+    gpv_m1: 750.00,
+    trx_m1: 22,
+    gpv_m2: 900.00,
+    trx_m2: 30,
+    gpv_m3: 0.0,
+    trx_m3: 0.0,
+    assignedTo: 'Sofia Vergara',
+    assignmentStatus: 'Accepted',
+    mesa: 'Chiclayo',
+  }
 ];
 
 export const leads: Lead[] = [

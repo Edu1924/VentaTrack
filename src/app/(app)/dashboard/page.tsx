@@ -1,6 +1,6 @@
 'use client';
 
-import { posDevices } from '@/lib/data';
+import { posDevices as allPosDevices, user } from '@/lib/data';
 import { KpiCards } from './components/kpi-cards';
 import { CommissionDetails } from './components/commission-details';
 import { PosTrackingTable } from './components/pos-tracking-table';
@@ -9,7 +9,7 @@ import { MotivationalPopup } from './components/motivational-popup';
 import { type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-flow';
 import { type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
 import { SalesChart } from './components/sales-chart';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 import { useDashboard } from '../layout';
@@ -28,6 +28,19 @@ export default function DashboardPage() {
 
   const openPopup = useCallback(() => {
     setIsPopupOpen(true);
+  }, []);
+
+  const posDevices = useMemo(() => {
+    const { role, name, team = [] } = user;
+    if (role === 'Executive') {
+      return allPosDevices.filter(d => d.assignedTo === name);
+    }
+    if (role === 'Supervisor') {
+        const teamAndSelf = [...team, name];
+        return allPosDevices.filter(d => d.assignedTo && teamAndSelf.includes(d.assignedTo));
+    }
+    // Coordinator, HR, and Administrator see all devices
+    return allPosDevices;
   }, []);
 
   useEffect(() => {
@@ -78,7 +91,7 @@ export default function DashboardPage() {
       }
     }
     fetchData();
-  }, []);
+  }, [posDevices]);
 
   const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
   const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
