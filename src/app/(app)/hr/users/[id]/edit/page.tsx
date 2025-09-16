@@ -32,18 +32,18 @@ export default function EditUserPage() {
   const params = useParams();
   const userId = params.id as string;
   
-  const [userToEdit] = React.useState<User | undefined>(() => allUsers.find(u => u.id === userId));
+  const userToEdit = React.useMemo(() => allUsers.find(u => u.id === userId), [userId]);
   const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
 
   const form = useForm<z.infer<typeof userEditSchema>>({
     resolver: zodResolver(userEditSchema),
-    defaultValues: {
-        name: userToEdit?.name || '',
-        email: userToEdit?.email || '',
-        role: userToEdit?.role,
-        mesa: userToEdit?.mesa,
-        supervisorId: userToEdit?.supervisorId || 'none',
-    },
+    defaultValues: userToEdit ? {
+        name: userToEdit.name,
+        email: userToEdit.email,
+        role: userToEdit.role,
+        mesa: userToEdit.mesa,
+        supervisorId: userToEdit.supervisorId || 'none',
+    } : {},
   });
 
   const roleWatcher = form.watch('role');
@@ -51,6 +51,7 @@ export default function EditUserPage() {
   if (!userToEdit) {
     notFound();
   }
+  
   const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
   if (!canEdit) {
     redirect('/hr/users');
