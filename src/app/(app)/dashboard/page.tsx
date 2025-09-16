@@ -1,4 +1,3 @@
-
 'use client';
 
 import { allPosDevices, allUsers, user } from '@/lib/data';
@@ -59,9 +58,9 @@ export default function DashboardPage() {
       case 'Executive':
         return allPosDevices.filter(d => d.assignedTo === user.name);
       case 'HR':
-        return []; // Return empty array for HR
+        return [];
       default:
-        return []; // Default to empty array
+        return [];
     }
   }, [getTeamMemberNames]);
 
@@ -86,7 +85,6 @@ export default function DashboardPage() {
         </button>
       ),
     });
-    // Cleanup on unmount
     return () => setHeaderProps({ title: 'Dashboard', actions: null });
   }, [setHeaderProps, openPopup]);
 
@@ -111,7 +109,6 @@ export default function DashboardPage() {
         }
       } catch (error) {
         console.error("Failed to fetch motivational data:", error);
-        // Fallback data in case of API failure
         setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
         const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
         if (inactiveDevicesCount > 0) {
@@ -130,7 +127,6 @@ export default function DashboardPage() {
       <main className="flex-1 space-y-6 p-4 md:p-6">
         {user.role !== 'HR' ? (
           (() => {
-            // This IIFE ensures calculations only happen for non-HR roles
             if (!posDevices || posDevices.length === 0) {
                 return (
                     <Card>
@@ -141,10 +137,10 @@ export default function DashboardPage() {
                     </Card>
                 );
             }
-            const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0, 0);
-            const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0, 0);
+            const totalGpv = posDevices.reduce((sum, d) => sum + d.gpv_m0 + d.gpv_m1 + d.gpv_m2 + d.gpv_m3, 0);
+            const totalTrx = posDevices.reduce((sum, d) => sum + d.trx_m0 + d.trx_m1 + d.trx_m2 + d.trx_m3, 0);
             const activeDevices = posDevices.filter(d => d.trx_m0 > 0).length;
-            const totalGpvForBonus = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
+            const totalGpvForBonus = totalGpv; // Use the same 4-month total for bonus
 
             return (
               <>

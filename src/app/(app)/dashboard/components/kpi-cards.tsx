@@ -1,3 +1,5 @@
+'use client';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DollarSign, BarChart3, Users } from 'lucide-react';
 
@@ -10,19 +12,19 @@ interface KpiCardsProps {
 export function KpiCards({ totalGpv, totalTrx, activeDevices }: KpiCardsProps) {
   const kpis = [
     {
-      title: 'Volumen Total de Ventas (GPV)',
+      title: 'Ventas (GPV) - 4 Meses',
       value: `S/ ${totalGpv.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: DollarSign,
       color: 'text-primary',
     },
     {
-      title: 'Transacciones Totales',
+      title: 'Transacciones - 4 Meses',
       value: totalTrx.toLocaleString('es-PE'),
       icon: BarChart3,
       color: 'text-primary',
     },
     {
-      title: 'Dispositivos Activos',
+      title: 'Dispositivos Activos (Mes Actual)',
       value: activeDevices,
       icon: Users,
       color: 'text-primary',

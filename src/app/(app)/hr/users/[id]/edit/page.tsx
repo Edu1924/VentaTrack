@@ -1,9 +1,8 @@
-
 'use client';
 
 import * as React from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { allUsers, user as currentUser, allMesas } from '@/lib/data';
@@ -19,7 +18,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 
 const roles = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'] as const;
 
-// Esquema de validación mejorado con refinamiento condicional
 const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
@@ -27,16 +25,15 @@ const userEditSchema = z.object({
   mesa: z.string().min(1, "La mesa es obligatoria."),
   supervisorId: z.string().optional(),
 }).refine(data => {
-    // Si el rol es 'Executive', supervisorId debe estar definido y no ser 'none'.
     if (data.role === 'Executive') {
         return !!data.supervisorId && data.supervisorId !== 'none';
     }
-    // Para otros roles, esta validación no aplica.
     return true;
 }, {
     message: 'Se debe asignar un supervisor a los ejecutivos.',
-    path: ['supervisorId'], // Aplica el error al campo supervisorId
+    path: ['supervisorId'],
 });
+
 
 export default function EditUserPage() {
   const { toast } = useToast();
@@ -48,13 +45,13 @@ export default function EditUserPage() {
 
   const form = useForm<z.infer<typeof userEditSchema>>({
     resolver: zodResolver(userEditSchema),
-    defaultValues: {
-        name: userToEdit?.name || '',
-        email: userToEdit?.email || '',
-        role: userToEdit?.role || 'Executive',
-        mesa: userToEdit?.mesa || '',
-        supervisorId: userToEdit?.supervisorId || 'none',
-    },
+    defaultValues: userToEdit ? {
+        name: userToEdit.name,
+        email: userToEdit.email,
+        role: userToEdit.role,
+        mesa: userToEdit.mesa || '',
+        supervisorId: userToEdit.supervisorId || 'none',
+    } : {},
   });
 
   const watchedRole = form.watch('role');
@@ -62,21 +59,29 @@ export default function EditUserPage() {
   React.useEffect(() => {
     if (!userToEdit) {
       notFound();
+    } else {
+        // Reset form with user data when it's found
+        form.reset({
+            name: userToEdit.name,
+            email: userToEdit.email,
+            role: userToEdit.role,
+            mesa: userToEdit.mesa || '',
+            supervisorId: userToEdit.supervisorId || 'none',
+        });
     }
-    // Lógica de permisos clara
+
     const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit?.role !== 'Administrator');
     if (!canEdit) {
         toast({ variant: 'destructive', title: 'Acceso Denegado', description: 'No tienes permiso para editar este usuario.' });
         router.push('/hr/users');
     }
-  }, [userToEdit, router, toast]);
+  }, [userToEdit, router, toast, form]);
 
   const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
   const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
 
-  // Efecto para limpiar supervisorId si el rol no es 'Executive'
   React.useEffect(() => {
-    if (watchedRole !== 'Executive') {
+    if (watchedRole !== 'Executive' && form.getValues('supervisorId') !== 'none') {
       form.setValue('supervisorId', 'none');
     }
   }, [watchedRole, form]);
@@ -86,7 +91,6 @@ export default function EditUserPage() {
     
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
-        // Asegúrate de que supervisorId sea undefined si el rol no es Executive
         const finalData = { 
             ...data, 
             supervisorId: data.role === 'Executive' ? data.supervisorId : undefined 
@@ -99,10 +103,11 @@ export default function EditUserPage() {
       title: 'Usuario Actualizado',
       description: `El perfil de ${data.name} ha sido guardado.`,
     });
+    router.push('/hr/users');
   }
   
   if (!userToEdit) {
-    return null; // or a loading spinner
+    return null;
   }
 
   return (
@@ -115,7 +120,7 @@ export default function EditUserPage() {
             <CardDescription>Ajusta los detalles del perfil del usuario.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Form {...form}>
+            <FormProvider {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
@@ -176,7 +181,7 @@ export default function EditUserPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Supervisor Asignado</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value || 'none'}>
                           <FormControl>
                             <SelectTrigger><SelectValue placeholder="Asignar un supervisor..." /></SelectTrigger>
                           </FormControl>
@@ -210,7 +215,7 @@ export default function EditUserPage() {
                   {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Cambios'}
                 </Button>
               </form>
-            </Form>
+            </FormProvider>
           </CardContent>
         </Card>
       </main>

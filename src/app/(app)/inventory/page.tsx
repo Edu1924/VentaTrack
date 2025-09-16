@@ -1,4 +1,3 @@
-
 'use client';
 import { Header } from '@/components/layout/header';
 import { posDevices as initialPosDevices, user } from '@/lib/data';
@@ -87,13 +86,10 @@ export default function InventoryPage() {
         if (context) {
             context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
             const photoDataUrl = canvas.toDataURL('image/jpeg');
-            // Here you would typically upload the photoDataUrl to a server
-            // and then update the device status.
             console.log('Photo taken for acceptance:', photoDataUrl.substring(0, 50) + '...');
         }
     }
 
-    // Simulate API call
     setTimeout(() => {
         setDevices(currentDevices => 
             currentDevices.map(d => 
