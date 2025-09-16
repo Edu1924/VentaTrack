@@ -60,7 +60,7 @@ export type Sale = {
   razonSocial: string;
   nombreComercial: string;
   address: string;
-  reference: string;
+  reference?: string;
   department: string;
   province: string;
   district: string;
