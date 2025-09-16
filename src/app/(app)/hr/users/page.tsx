@@ -121,7 +121,7 @@ export default function HrUsersPage() {
                       </TableCell>
                       <TableCell>{u.mesa || 'N/A'}</TableCell>
                       <TableCell>
-                        {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd MMM, yyyy', { locale: es }) : 'N/A'}
+                        {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
                       </TableCell>
                       <TableCell className="text-right">
                          <DropdownMenu>
