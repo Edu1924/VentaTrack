@@ -21,7 +21,7 @@ const userEditSchema = z.object({
   email: z.string().email("Email inválido."),
   role: z.custom<UserRole>(),
   mesa: z.string().min(1, "La mesa es obligatoria."),
-  supervisorId: z.string().optional()
+  supervisorId: z.string().optional(),
 });
 
 export default function EditUserPage() {
@@ -39,7 +39,7 @@ export default function EditUserPage() {
         email: userToEdit?.email || '',
         role: userToEdit?.role,
         mesa: userToEdit?.mesa,
-        supervisorId: userToEdit?.supervisorId || '',
+        supervisorId: userToEdit?.supervisorId || 'none',
     },
   });
 
@@ -53,19 +53,19 @@ export default function EditUserPage() {
     redirect('/hr/users');
   }
 
-  function onSubmit(values: z.infer<typeof userEditSchema>) {
-    console.log('Updating user:', userId, values);
+  function onSubmit(data: z.infer<typeof userEditSchema>) {
+    console.log('Updating user:', userId, data);
     
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
-        // If the role is not 'Executive', ensure supervisorId is cleared.
-        const finalValues = values.role === 'Executive' ? values : { ...values, supervisorId: undefined };
-        allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues, role: values.role as UserRole };
+        const supervisorId = data.supervisorId === 'none' ? undefined : data.supervisorId;
+        const finalValues = data.role === 'Executive' ? {...data, supervisorId} : { ...data, supervisorId: undefined };
+        allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues };
     }
 
     toast({
       title: 'Usuario Actualizado',
-      description: `El perfil de ${values.name} ha sido guardado.`,
+      description: `El perfil de ${data.name} ha sido guardado.`,
     });
   }
 
@@ -132,7 +132,7 @@ export default function EditUserPage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona una mesa" />
-                              </SelectTrigger>
+                              </Trigger>
                             </FormControl>
                             <SelectContent>
                                {activeMesas.map(mesa => (
@@ -153,14 +153,14 @@ export default function EditUserPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Supervisor Asignado</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value || 'none'}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Asignar un supervisor..." />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="">Sin Supervisor</SelectItem>
+                            <SelectItem value="none">Sin Supervisor</SelectItem>
                             {supervisors.map(s => (
                               <SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>
                             ))}
