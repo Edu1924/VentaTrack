@@ -63,8 +63,13 @@ export function Nav() {
 
   const isVisible = (href: string) => userNav.includes(href);
 
-  const mainNavItems = allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
-  const userNavItems = allNavItems.filter(item => !mainRoutes.includes(item.href) && isVisible(item.href));
+  // For HR role, dashboard is not a main item, so we need a different logic
+  const mainNavItems = user.role === 'HR'
+    ? allNavItems.filter(item => ['/hr/attendance', '/hr/users'].includes(item.href) && isVisible(item.href))
+    : allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
+  
+  const userRoutes = user.role === 'HR' ? ['/profile', '/logout'] : ['/profile', '/logout'];
+  const userNavItems = allNavItems.filter(item => userRoutes.includes(item.href) && isVisible(item.href));
 
 
   return (
