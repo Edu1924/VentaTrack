@@ -285,5 +285,4 @@ export default function LeadsPage() {
       </Dialog>
     </div>
   );
-
-    
+}
