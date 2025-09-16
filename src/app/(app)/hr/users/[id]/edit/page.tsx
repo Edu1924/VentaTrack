@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -7,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { allUsers, user as currentUser, allMesas } from '@/lib/data';
-import type { User, UserRole } from '@/lib/types';
+import type { User } from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,7 +23,7 @@ const userEditSchema = z.object({
   email: z.string().email("Email inválido."),
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
-  supervisorId: z.string().optional(),
+  supervisorId: z.string().optional()
 });
 
 
