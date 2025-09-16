@@ -11,8 +11,6 @@ import { type MotivationalPhraseOutput } from '@/ai/flows/motivational-phrase-fl
 import { type InactivePosAlertOutput } from '@/ai/flows/inactive-pos-alert-flow';
 import { SalesChart } from './components/sales-chart';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
-import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 import { useDashboard } from '../layout';
 import { Bell } from 'lucide-react';
 import type { PosDevice } from '@/lib/types';
@@ -95,33 +93,19 @@ export default function DashboardPage() {
 
 
   useEffect(() => {
-    async function fetchData() {
+    function fetchFallbackData() {
       if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
         setLoading(false);
         return;
       }
-      try {
-        setLoading(true);
-        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
-        const [motivational, inactiveAlert] = await Promise.all([
-          generateMotivationalPhrase(),
-          inactiveDevicesCount > 0
-            ? generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount })
-            : Promise.resolve(null),
-        ]);
-        setMotivationalData(motivational);
-        setInactivePosAlertData(inactiveAlert);
-      } catch (error) {
-        console.error("Error fetching AI data:", error);
-        // Set fallback data in case of AI error
-        setMotivationalData({ phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" });
-        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
-        setInactivePosAlertData(inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null);
-      } finally {
-        setLoading(false);
-      }
+      setLoading(true);
+      // Use fallback data directly as API calls are failing
+      setMotivationalData({ phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" });
+      const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
+      setInactivePosAlertData(inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null);
+      setLoading(false);
     }
-    fetchData();
+    fetchFallbackData();
   }, [posDevices, user.role]);
 
   return (
