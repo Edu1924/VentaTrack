@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -14,26 +15,9 @@ import { leads as initialLeads } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { lookupRuc } from '@/lib/services/ruc-lookup-service';
 
 const DAILY_GOAL = 10;
-
-// Mock RUC lookup for static export
-async function mockLookupRuc(ruc: string) {
-  return new Promise<{razonSocial: string; nombreComercial: string; address: string}>((resolve, reject) => {
-    setTimeout(() => {
-      const mockDatabase: { [key: string]: { razonSocial: string; nombreComercial: string; address: string } } = {
-        '20602636376': { razonSocial: 'CULQI S.A.C.', nombreComercial: 'Culqi', address: 'AV. JAVIER PRADO ESTE NRO. 460 INT. 2101 LIMA - LIMA - SAN ISIDRO' },
-        '20100047218': { razonSocial: 'BANCO DE CREDITO DEL PERU', nombreComercial: 'BCP', address: 'CAL. LAS CAMELIAS NRO. 750 INT. PISO 9 LIMA - LIMA - SAN ISIDRO' },
-      };
-      if (mockDatabase[ruc]) {
-        resolve(mockDatabase[ruc]);
-      } else {
-        reject(new Error('RUC no encontrado'));
-      }
-    }, 1000);
-  });
-}
-
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
@@ -97,7 +81,7 @@ export default function LeadsPage() {
     }
     setIsRucLoading(true);
     try {
-        const result = await mockLookupRuc(newLead.ruc);
+        const result = await lookupRuc({ ruc: newLead.ruc });
         setNewLead(prev => ({
             ...prev,
             businessName: result.nombreComercial || result.razonSocial,
@@ -206,7 +190,7 @@ export default function LeadsPage() {
                     <Label>Foto de Fachada</Label>
                     {newLead.photo ? (
                         <div className="relative aspect-video w-full overflow-hidden rounded-md border">
-                            <Image src={newLead.photo} alt="Foto de fachada" layout="fill" objectFit="cover" data-ai-hint="storefront shop" />
+                            <Image src={newLead.photo} alt="Foto de fachada" width={600} height={400} objectFit="cover" data-ai-hint="storefront shop" />
                              <Button variant="destructive" size="sm" className="absolute top-2 right-2" onClick={() => {
                                 setNewLead(p => ({...p, photo: ''}));
                                 openCamera();

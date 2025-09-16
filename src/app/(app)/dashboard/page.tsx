@@ -12,6 +12,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDashboard } from '../layout';
 import { Bell } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
+import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
@@ -25,6 +27,7 @@ export default function DashboardPage() {
 
   const openPopup = useCallback(() => {
     setIsPopupOpen(true);
+    localStorage.setItem(POPUP_STORAGE_KEY, new Date().toDateString());
   }, []);
 
   const getTeamMemberNames = useCallback((): string[] => {
@@ -89,23 +92,37 @@ export default function DashboardPage() {
 
 
   useEffect(() => {
-    function fetchFallbackData() {
+    async function fetchMotivationalData() {
       if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
         setLoading(false);
         return;
       }
-      setLoading(true);
-      // Use fallback data directly as API calls are failing
-      setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
-      const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
-      if (inactiveDevicesCount > 0) {
-        setInactivePosAlert(`¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!`);
-      } else {
-        setInactivePosAlert(null);
+      try {
+        setLoading(true);
+        const phraseResponse = await generateMotivationalPhrase();
+        setMotivationalPhrase(phraseResponse.phrase);
+
+        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
+        if (inactiveDevicesCount > 0) {
+          const alertResponse = await generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount });
+          setInactivePosAlert(alertResponse.alert);
+        } else {
+          setInactivePosAlert(null);
+        }
+      } catch (error) {
+        console.error("Failed to fetch motivational data:", error);
+        // Fallback data in case of API failure
+        setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
+        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
+        if (inactiveDevicesCount > 0) {
+          setInactivePosAlert(`¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!`);
+        }
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
-    fetchFallbackData();
+
+    fetchMotivationalData();
   }, [posDevices, user.role]);
 
   return (

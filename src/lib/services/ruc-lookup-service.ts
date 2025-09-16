@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview A flow to look up business information by its RUC number.
+ * @fileOverview A service to look up business information by its RUC number.
  *
  * - lookupRuc - A function that fetches business data for a given RUC.
  * - RucLookupInput - The input type for the lookupRuc function.
@@ -85,6 +86,7 @@ const getBusinessInfoByRuc = ai.defineTool(
         return mockDatabase[ruc];
       }
 
+      console.log(`No mock data for ${ruc}, returning generic company.`);
       return {
         razonSocial: 'Empresa de Ejemplo S.A.C.',
         nombreComercial: 'La Esquina Feliz',
