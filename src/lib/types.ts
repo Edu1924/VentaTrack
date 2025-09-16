@@ -1,4 +1,5 @@
 
+
 export type UserRole = 'Executive' | 'Supervisor' | 'Coordinator' | 'HR' | 'Administrator';
 
 export type Mesa = {
