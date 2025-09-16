@@ -1,3 +1,4 @@
+
 import type { User, PosDevice, Lead, Mesa } from './types';
 
 export const user: User = {
@@ -10,7 +11,7 @@ export const user: User = {
   mesa: 'Lima',
   dni: '12345678',
   phone: '987654321',
-  address: 'Av. Principal 123, Lima',
+  address: 'Av. Principal 123, San Borja, Lima',
   startDate: '2022-01-15',
 };
 
@@ -21,23 +22,23 @@ export const allUsers: User[] = [
       id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'claudia.jimenez@example.com', 
       avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', 
       team: ['Maria Rodriguez (Sup.)'], status: 'active',
-      dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Lima', startDate: '2022-03-01'
+      dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Miraflores, Lima', startDate: '2022-03-01'
     },
     { 
       id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'maria.rodriguez@example.com', 
       avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', 
       team: ['Ana García', 'Carlos Ray'], status: 'active',
-      dni: '11223344', phone: '998877665', address: 'Calle Las Begonias 789, Lima', startDate: '2022-05-10'
+      dni: '11223344', phone: '998877665', address: 'Calle Las Begonias 789, San Isidro, Lima', startDate: '2022-05-10'
     },
     { 
       id: 'usr_2', name: 'Ana García', email: 'ana.garcia@example.com', 
       avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
-      dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Lima', startDate: '2023-01-20'
+      dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20'
     },
     { 
       id: 'usr_3', name: 'Carlos Ray', email: 'carlos.ray@example.com', 
       avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima', status: 'inactive',
-      dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Lima', startDate: '2023-02-15'
+      dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15'
     },
     
     // COMMERCIAL TEAM - AREQUIPA
@@ -56,8 +57,8 @@ export const allUsers: User[] = [
     // HR
     { 
       id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'laura.martinez@example.com', 
-      avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR', status: 'active',
-      dni: '66778899', phone: '922334455', address: 'Av. La Marina 505, Lima', startDate: '2021-11-01'
+      avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR', mesa: 'Lima', status: 'active',
+      dni: '66778899', phone: '922334455', address: 'Av. La Marina 505, San Miguel, Lima', startDate: '2021-11-01'
     },
     
     // Unassigned Executive
@@ -69,7 +70,7 @@ export const allUsers: User[] = [
 ];
 
 
-export const allPosDevices: PosDevice[] = [
+export const posDevices: PosDevice[] = [
   {
     id_merchant: '200000000000950',
     num_serie: 'P3C3240301022558',

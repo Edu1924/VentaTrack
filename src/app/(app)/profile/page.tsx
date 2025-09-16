@@ -1,35 +1,78 @@
+
 import { Header } from '@/components/layout/header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { user } from '@/lib/data';
+import { Separator } from '@/components/ui/separator';
+import { Mail, Phone, MapPin, Building, CalendarDays, KeyRound } from 'lucide-react';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 export default function ProfilePage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Mi Perfil" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
-        <Card className="mx-auto max-w-lg">
-          <CardHeader>
-            <CardTitle className="font-headline text-center">Información de Usuario</CardTitle>
-            <CardDescription className="text-center">
-              Esta es la información de tu perfil de usuario.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center space-y-4">
-            <Avatar className="h-24 w-24">
+        <Card className="mx-auto max-w-2xl">
+          <CardHeader className="items-center text-center">
+             <Avatar className="h-24 w-24 border-2 border-primary/50">
               <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
               <AvatarFallback>{user.name.substring(0, 2)}</AvatarFallback>
             </Avatar>
-            <div className="text-center">
-              <h2 className="text-2xl font-bold font-headline">{user.name}</h2>
-              <p className="text-muted-foreground">{user.email}</p>
+            <div className="pt-2">
+                <CardTitle className="font-headline text-2xl">{user.name}</CardTitle>
+                <CardDescription>
+                    <Badge variant="secondary" className="mt-1">{user.role}</Badge>
+                </CardDescription>
             </div>
-            <div className="flex items-center gap-2 rounded-lg border p-4">
-                <span className="font-semibold">Rol:</span>
-                <Badge variant="secondary">{user.role}</Badge>
+          </CardHeader>
+          <CardContent className="space-y-4">
+             <div className="space-y-3 rounded-lg border p-4">
+                <h3 className="font-semibold text-muted-foreground">Información de Contacto</h3>
+                <Separator />
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                    <div className="flex items-center gap-2">
+                        <Mail className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{user.email}</span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <Phone className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{user.phone}</span>
+                    </div>
+                     <div className="flex items-start gap-2 sm:col-span-2">
+                        <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                        <span className="text-sm">{user.address}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="space-y-3 rounded-lg border p-4">
+                <h3 className="font-semibold text-muted-foreground">Información Laboral</h3>
+                <Separator />
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                    <div className="flex items-center gap-2">
+                        <Building className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">Mesa: <span className="font-medium">{user.mesa}</span></span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">
+                            Miembro desde: {user.startDate ? format(new Date(user.startDate), "MMMM 'de' yyyy", { locale: es }) : 'N/A'}
+                        </span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <KeyRound className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">DNI: <span className="font-medium">{user.dni}</span></span>
+                    </div>
+                </div>
             </div>
           </CardContent>
+          <CardFooter>
+            <p className="w-full text-center text-xs text-muted-foreground">
+                Para editar esta información, contacta con RR.HH.
+            </p>
+          </CardFooter>
         </Card>
       </main>
     </div>

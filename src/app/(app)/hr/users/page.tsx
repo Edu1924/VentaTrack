@@ -32,6 +32,12 @@ export default function HrUsersPage() {
     redirect('/dashboard');
   }
 
+  const canEdit = (user: User) => {
+      if (currentUser.role === 'Administrator') return true;
+      if (currentUser.role === 'HR' && user.role !== 'Administrator') return true;
+      return false;
+  }
+
   const getRoleBadgeVariant = (role: UserRole) => {
     switch (role) {
       case 'Administrator': return 'destructive';
@@ -69,10 +75,12 @@ export default function HrUsersPage() {
                     <CardTitle className="font-headline">Lista de Personal</CardTitle>
                     <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
                 </div>
-                <Button>
-                    <UserPlus />
-                    Agregar Nuevo Usuario
-                </Button>
+                { currentUser.role === 'Administrator' && (
+                    <Button>
+                        <UserPlus />
+                        Agregar Nuevo Usuario
+                    </Button>
+                )}
             </div>
           </CardHeader>
           <CardContent>
@@ -118,7 +126,7 @@ export default function HrUsersPage() {
                       <TableCell className="text-right">
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
+                              <Button variant="ghost" className="h-8 w-8 p-0" disabled={!canEdit(u)}>
                                 <span className="sr-only">Abrir menu</span>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
