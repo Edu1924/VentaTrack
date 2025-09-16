@@ -161,7 +161,7 @@ export default function EditUserPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Asignar un supervisor..." />
-                            </SelectTrigger>
+                            </Trigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="">Sin Supervisor</SelectItem>
