@@ -20,7 +20,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
-  role: z.custom<UserRole>(),
+  role: z.string(),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   supervisorId: z.string().optional()
 });
@@ -64,7 +64,7 @@ export default function EditUserPage() {
     if (userIndex !== -1) {
         // Ensure supervisorId is not set for non-executives
         const finalValues = values.role === 'Executive' ? values : { ...values, supervisorId: undefined };
-        allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues };
+        allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues, role: values.role as UserRole };
     }
 
     toast({
@@ -73,7 +73,7 @@ export default function EditUserPage() {
     });
   }
 
-  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator']
+  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
   const activeMesas = allMesas.filter(m => m.status === 'active');
 
   return (
