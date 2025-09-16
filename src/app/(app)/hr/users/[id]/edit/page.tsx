@@ -19,7 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
-  role: z.string(),
+  role: z.custom<UserRole>(),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   supervisorId: z.string().optional()
 });
@@ -132,7 +132,7 @@ export default function EditUserPage() {
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona una mesa" />
-                              </Trigger>
+                              </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                                {activeMesas.map(mesa => (
@@ -157,7 +157,7 @@ export default function EditUserPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Asignar un supervisor..." />
-                            </Trigger>
+                            </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="">Sin Supervisor</SelectItem>
