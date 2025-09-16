@@ -19,6 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 
 const userEditSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
+  email: z.string().email("Email inválido."),
   role: z.custom<UserRole>(),
   mesa: z.custom<Mesa>(),
 });
@@ -34,6 +35,7 @@ export default function EditUserPage() {
     resolver: zodResolver(userEditSchema),
     defaultValues: {
         name: userToEdit?.name || '',
+        email: userToEdit?.email || '',
         role: userToEdit?.role,
         mesa: userToEdit?.mesa,
     },
@@ -142,9 +144,20 @@ export default function EditUserPage() {
                 </div>
                 
                  <div className="space-y-2">
-                    <FormLabel>Email</FormLabel>
-                    <Input value={userToEdit.email} disabled />
-                    <FormDescription>El email no se puede modificar.</FormDescription>
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                                <Input {...field} disabled={currentUser.role !== 'Administrator'} />
+                            </FormControl>
+                            {currentUser.role !== 'Administrator' && <FormDescription>El email solo puede ser modificado por un Administrador.</FormDescription>}
+                            <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                 </div>
 
 
