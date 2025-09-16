@@ -18,6 +18,7 @@ import {
   CheckCheck,
   Cog,
   PlusCircle,
+  Replace,
 } from 'lucide-react';
 
 import {
@@ -32,11 +33,11 @@ import { user } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
 
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
-    Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
-    Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
-    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
-    HR: ['/hr/attendance', '/hr/users', '/hr/settings', '/profile', '/logout'],
+    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    HR: ['/hr/attendance', '/hr/users', '/hr/settings', '/profile', '/logout', '/login'],
 };
 
 
@@ -55,6 +56,7 @@ const allNavItems = [
   { href: '/incentives', icon: Gift, label: 'Incentivos' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
   { href: '/profile', icon: User, label: 'Mi Perfil' },
+  { href: '/login', icon: Replace, label: 'Cambiar Usuario' },
   { href: '/logout', icon: LogOut, label: 'Cerrar Sesión' },
 ];
 
@@ -75,7 +77,7 @@ export function Nav() {
   
   const mainNavItems = allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
   const hrNavItems = allNavItems.filter(item => hrRoutes.includes(item.href) && isVisible(item.href));
-  const userNavItems = allNavItems.filter(item => ['/profile', '/logout'].includes(item.href) && isVisible(item.href));
+  const userNavItems = allNavItems.filter(item => ['/profile', '/logout', '/login'].includes(item.href) && isVisible(item.href));
   
   const isHrSectionActive = hrRoutes.some(route => pathname.startsWith(route));
 

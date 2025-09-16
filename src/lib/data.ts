@@ -1,8 +1,9 @@
 
 import type { User, PosDevice, Lead, Mesa } from './types';
+import { getActiveUserId } from './session';
 
-// Main user for the session
-export const user: User = {
+
+const adminUser: User = {
   id: 'usr_admin',
   name: 'Juan Pérez (Admin)',
   email: 'juan.perez@example.com',
@@ -24,7 +25,7 @@ export const allMesas: Mesa[] = [
 ];
 
 export const allUsers: User[] = [
-    user,
+    adminUser,
     // HR
     { 
       id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'laura.martinez@example.com', 
@@ -50,13 +51,13 @@ export const allUsers: User[] = [
     },
     // EXECUTIVES LIMA (managed by Maria Rodriguez)
     { 
-      id: 'usr_2', name: 'Ana García', email: 'ana.garcia@example.com', 
+      id: 'usr_2', name: 'Ana García (Ejec.)', email: 'ana.garcia@example.com', 
       avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
       supervisorId: 'usr_4',
       dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20T00:00:00Z'
     },
     { 
-      id: 'usr_3', name: 'Carlos Ray', email: 'carlos.ray@example.com', 
+      id: 'usr_3', name: 'Carlos Ray (Ejec.)', email: 'carlos.ray@example.com', 
       avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima', status: 'inactive',
       supervisorId: 'usr_4',
       dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
@@ -70,18 +71,26 @@ export const allUsers: User[] = [
     },
     // EXECUTIVE AREQUIPA (managed by Andrés Iniesta)
     { 
-      id: 'usr_5', name: 'Pedro Pascal', email: 'pedro.pascal@example.com', 
+      id: 'usr_5', name: 'Pedro Pascal (Ejec.)', email: 'pedro.pascal@example.com', 
       avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa', status: 'active',
       supervisorId: 'usr_sup_2',
       dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10T00:00:00Z'
     },
     // UNASSIGNED EXECUTIVE
     { 
-      id: 'usr_8', name: 'Sofia Vergara', email: 'sofia.vergara@example.com', 
+      id: 'usr_8', name: 'Sofia Vergara (Ejec.)', email: 'sofia.vergara@example.com', 
       avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo', status: 'active',
       dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
 ];
+
+// Main user for the session
+let currentUser: User = adminUser;
+if (typeof window !== 'undefined') {
+    const activeUserId = getActiveUserId();
+    currentUser = allUsers.find(u => u.id === activeUserId) || adminUser;
+}
+export const user = currentUser;
 
 
 export const posDevices: PosDevice[] = [
@@ -99,7 +108,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Carlos Ray', 
+    assignedTo: 'Carlos Ray (Ejec.)', 
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
@@ -117,7 +126,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 1.0,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Ana García',
+    assignedTo: 'Ana García (Ejec.)',
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Lima',
   },
@@ -153,7 +162,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Pedro Pascal', 
+    assignedTo: 'Pedro Pascal (Ejec.)', 
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Arequipa',
   },
@@ -188,7 +197,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 30,
     gpv_m3: 0.0,
     trx_m3: 0.0,
-    assignedTo: 'Sofia Vergara', 
+    assignedTo: 'Sofia Vergara (Ejec.)', 
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
   },
@@ -259,37 +268,37 @@ export const leads: Lead[] = [
 
 // Mock attendance data for HR view
 export const teamAttendance: { [key: string]: { date: Date, name: string }[] } = {
-    '2024-09-02': [{ date: new Date('2024-09-02T09:05:00'), name: 'Ana García' }],
-    '2024-09-03': [{ date: new Date('2024-09-03T09:01:00'), name: 'Ana García' }, { date: new Date('2024-09-03T09:12:00'), name: 'Carlos Ray' }],
+    '2024-09-02': [{ date: new Date('2024-09-02T09:05:00'), name: 'Ana García (Ejec.)' }],
+    '2024-09-03': [{ date: new Date('2024-09-03T09:01:00'), name: 'Ana García (Ejec.)' }, { date: new Date('2024-09-03T09:12:00'), name: 'Carlos Ray (Ejec.)' }],
     '2024-09-04': [
-        { date: new Date('2024-09-04T08:58:00'), name: 'Ana García' },
-        { date: new Date('2024-09-04T09:15:00'), name: 'Carlos Ray' }
+        { date: new Date('2024-09-04T08:58:00'), name: 'Ana García (Ejec.)' },
+        { date: new Date('2024-09-04T09:15:00'), name: 'Carlos Ray (Ejec.)' }
     ],
     '2024-09-05': [
-        { date: new Date('2024-09-05T09:03:00'), name: 'Ana García' },
-        { date: new Date('2024-09-05T08:55:00'), name: 'Carlos Ray' },
-        { date: new Date('2024-09-05T09:00:00'), name: 'Sofia Vergara' }
+        { date: new Date('2024-09-05T09:03:00'), name: 'Ana García (Ejec.)' },
+        { date: new Date('2024-09-05T08:55:00'), name: 'Carlos Ray (Ejec.)' },
+        { date: new Date('2024-09-05T09:00:00'), name: 'Sofia Vergara (Ejec.)' }
     ],
      '2024-09-06': [
-        { date: new Date('2024-09-06T09:10:00'), name: 'Carlos Ray' },
-        { date: new Date('2024-09-06T09:05:00'), name: 'Sofia Vergara' },
+        { date: new Date('2024-09-06T09:10:00'), name: 'Carlos Ray (Ejec.)' },
+        { date: new Date('2024-09-06T09:05:00'), name: 'Sofia Vergara (Ejec.)' },
     ],
      '2024-09-09': [
-        { date: new Date('2024-09-09T08:45:00'), name: 'Ana García' },
-        { date: new Date('2024-09-09T09:00:00'), name: 'Carlos Ray' },
-        { date: new Date('2024-09-09T09:02:00'), name: 'Sofia Vergara' },
+        { date: new Date('2024-09-09T08:45:00'), name: 'Ana García (Ejec.)' },
+        { date: new Date('2024-09-09T09:00:00'), name: 'Carlos Ray (Ejec.)' },
+        { date: new Date('2024-09-09T09:02:00'), name: 'Sofia Vergara (Ejec.)' },
     ],
      '2024-09-10': [
-        { date: new Date('2024-09-10T09:05:00'), name: 'Ana García' },
-        { date: new Date('2024-09-10T08:59:00'), name: 'Carlos Ray' },
+        { date: new Date('2024-09-10T09:05:00'), name: 'Ana García (Ejec.)' },
+        { date: new Date('2024-09-10T08:59:00'), name: 'Carlos Ray (Ejec.)' },
     ],
     '2024-09-11': [
-        { date: new Date('2024-09-11T09:03:00'), name: 'Ana García' },
-        { date: new Date('2024-09-11T09:00:00'), name: 'Sofia Vergara' },
+        { date: new Date('2024-09-11T09:03:00'), name: 'Ana García (Ejec.)' },
+        { date: new Date('2024-09-11T09:00:00'), name: 'Sofia Vergara (Ejec.)' },
     ],
     '2024-09-12': [
-        { date: new Date('2024-09-12T08:50:00'), name: 'Carlos Ray' },
-        { date: new Date('2024-09-12T08:55:00'), name: 'Ana García' },
-        { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara' },
+        { date: new Date('2024-09-12T08:50:00'), name: 'Carlos Ray (Ejec.)' },
+        { date: new Date('2024-09-12T08:55:00'), name: 'Ana García (Ejec.)' },
+        { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara (Ejec.)' },
     ]
 };
