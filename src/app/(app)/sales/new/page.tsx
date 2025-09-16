@@ -43,8 +43,8 @@ const saleSchema = z.object({
     depositSchedule: z.enum(['regular', 'fines-de-semana']),
     posSerial: z.string().min(1, "La serie del POS es obligatoria."),
     additionalComments: z.string().optional(),
-    photoNegocioUrl: z.any().optional(),
-    photoPosUrl: z.any().optional(),
+    photoNegocioUrl: z.any().refine(files => files?.length == 1, "La foto del negocio es requerida.").optional(),
+    photoPosUrl: z.any().refine(files => files?.length == 1, "La foto del POS es requerida.").optional(),
     adendaTasaUrl: z.any().optional(),
     adendaCostoCeroUrl: z.any().optional(),
 });
@@ -75,32 +75,6 @@ function FileUploadButton({ label, fieldName }: { label: string; fieldName: keyo
       {errors[fieldName] && <p className="text-sm font-medium text-destructive">{errors[fieldName]?.message as string}</p>}
     </div>
   );
-}
-
-
-function BankSpecificFields() {
-    const { control, setValue } = useFormContext();
-    const selectedBank = useWatch({ control, name: 'bank' });
-
-    React.useEffect(() => {
-        if (selectedBank !== 'BCP') {
-            setValue('depositSchedule', 'regular');
-        }
-    }, [selectedBank, setValue]);
-
-    return (
-        <Select onValueChange={(value) => setValue('depositSchedule', value as 'regular' | 'fines-de-semana')} value={useWatch({ control, name: 'depositSchedule' })}>
-            <SelectTrigger>
-                <SelectValue placeholder="Selecciona el tipo de depósito" />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="regular">Regular (L-V)</SelectItem>
-                <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
-                    Fines de semana y feriados (Solo BCP)
-                </SelectItem>
-            </SelectContent>
-        </Select>
-    )
 }
 
 export default function NewSalePage() {
@@ -146,6 +120,14 @@ export default function NewSalePage() {
     });
     form.reset();
   }
+  
+  const selectedBank = form.watch('bank');
+
+  React.useEffect(() => {
+    if (selectedBank !== 'BCP') {
+      form.setValue('depositSchedule', 'regular');
+    }
+  }, [selectedBank, form]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -251,9 +233,17 @@ export default function NewSalePage() {
                      <FormField control={form.control} name="price" render={({ field }) => ( <FormItem> <FormLabel>Precio (S/)</FormLabel> <FormControl><Input type="number" step="0.01" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="paymentType" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Pago</FormLabel> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger><SelectValue placeholder="Selecciona tipo de pago" /></SelectTrigger> </FormControl> <SelectContent> <SelectItem value="yape">Yape</SelectItem> <SelectItem value="plin">Plin</SelectItem> <SelectItem value="transferencia">Transferencia</SelectItem> <SelectItem value="efectivo">Efectivo</SelectItem> </SelectContent> </Select> <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="depositSchedule" render={({ field }) => ( <FormItem> <FormLabel>Tipo de Depósito</FormLabel>
-                        <FormControl>
-                            <BankSpecificFields />
-                        </FormControl>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                                <SelectTrigger><SelectValue placeholder="Selecciona el tipo de depósito" /></SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="regular">Regular (L-V)</SelectItem>
+                                <SelectItem value="fines-de-semana" disabled={selectedBank !== 'BCP'}>
+                                    Fines de semana y feriados (Solo BCP)
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                      <FormMessage /> </FormItem> )} />
                      <FormField control={form.control} name="posSerial" render={({ field }) => ( <FormItem> <FormLabel>Serie del POS</FormLabel> <FormControl><Input placeholder="Últimos 4 dígitos" {...field} /></FormControl> <FormMessage /> </FormItem> )} />
                 </div>
