@@ -1,0 +1,162 @@
+
+'use client';
+
+import * as React from 'react';
+import { notFound, redirect, useParams } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { allUsers, user as currentUser } from '@/lib/data';
+import type { User, UserRole, Mesa } from '@/lib/types';
+import { Header } from '@/components/layout/header';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Save } from 'lucide-react';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+
+const userEditSchema = z.object({
+  name: z.string().min(1, 'El nombre es obligatorio.'),
+  role: z.custom<UserRole>(),
+  mesa: z.custom<Mesa>(),
+});
+
+export default function EditUserPage() {
+  const { toast } = useToast();
+  const params = useParams();
+  const userId = params.id as string;
+  
+  const [userToEdit, setUserToEdit] = React.useState<User | undefined>(() => allUsers.find(u => u.id === userId));
+
+  const form = useForm<z.infer<typeof userEditSchema>>({
+    resolver: zodResolver(userEditSchema),
+    defaultValues: {
+        name: userToEdit?.name || '',
+        role: userToEdit?.role,
+        mesa: userToEdit?.mesa,
+    },
+  });
+
+  // Security checks
+  if (!userToEdit) {
+    notFound();
+  }
+  const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit.role !== 'Administrator');
+  if (!canEdit) {
+    redirect('/hr/users');
+  }
+
+  function onSubmit(values: z.infer<typeof userEditSchema>) {
+    // In a real app, you'd send this to your API
+    console.log('Updating user:', userId, values);
+    
+    // Optimistically update local state for demo purposes
+    const userIndex = allUsers.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+        allUsers[userIndex] = { ...allUsers[userIndex], ...values };
+    }
+
+    toast({
+      title: 'Usuario Actualizado',
+      description: `El perfil de ${values.name} ha sido guardado.`,
+    });
+  }
+
+  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
+  const mesas: Mesa[] = ['Lima', 'Arequipa', 'Chiclayo', 'Tarapoto'];
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Header title="Editar Usuario" />
+      <main className="flex-1 space-y-6 p-4 md:p-6">
+        <Card className="mx-auto max-w-2xl">
+          <CardHeader>
+            <CardTitle className="font-headline">Editando a {userToEdit.name}</CardTitle>
+            <CardDescription>Ajusta los detalles del perfil del usuario.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nombre Completo</FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                   <FormField
+                      control={form.control}
+                      name="role"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Rol</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={currentUser.role !== 'Administrator'}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona un rol" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {roles.map(role => (
+                                <SelectItem key={role} value={role}>{role}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                           {currentUser.role !== 'Administrator' && <p className="text-xs text-muted-foreground">Solo los administradores pueden cambiar roles.</p>}
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="mesa"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mesa</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona una mesa" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                               {mesas.map(mesa => (
+                                <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                </div>
+                
+                 <div className="space-y-2">
+                    <FormLabel>Email</FormLabel>
+                    <Input value={userToEdit.email} disabled />
+                    <FormDescription>El email no se puede modificar.</FormDescription>
+                </div>
+
+
+                <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                  <Save />
+                  {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Cambios'}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}

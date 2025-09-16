@@ -2,6 +2,7 @@
 'use client';
 import { useState } from 'react';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -126,15 +127,17 @@ export default function HrUsersPage() {
                       <TableCell className="text-right">
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0" disabled={!canEdit(u)}>
+                              <Button variant="ghost" className="h-8 w-8 p-0" disabled={!canEdit(u) || !u.id}>
                                 <span className="sr-only">Abrir menu</span>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                              <DropdownMenuItem onClick={() => alert(`Editando a ${u.name}`)}>
-                                <Pencil /> Editar Usuario
+                               <DropdownMenuItem asChild>
+                                <Link href={`/hr/users/${u.id}/edit`}>
+                                  <Pencil /> Editar Usuario
+                                </Link>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                                <DropdownMenuItem onClick={() => handleStatusToggle(u.id)}>
