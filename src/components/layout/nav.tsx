@@ -31,7 +31,7 @@ const navConfig: { [key in UserRole]: string[] } = {
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout'],
-    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout', '/dashboard'],
+    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout'],
 };
 
 

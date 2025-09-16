@@ -30,7 +30,7 @@ export const allUsers: User[] = [
 ];
 
 
-export const posDevices: PosDevice[] = [
+export const allPosDevices: PosDevice[] = [
   {
     id_merchant: '200000000000950',
     num_serie: 'P3C3240301022558',
