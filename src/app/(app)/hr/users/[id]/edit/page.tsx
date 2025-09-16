@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -59,6 +58,7 @@ export default function EditUserPage() {
     
     const userIndex = allUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
+        // If the role is not 'Executive', ensure supervisorId is cleared.
         const finalValues = values.role === 'Executive' ? values : { ...values, supervisorId: undefined };
         allUsers[userIndex] = { ...allUsers[userIndex], ...finalValues, role: values.role as UserRole };
     }
