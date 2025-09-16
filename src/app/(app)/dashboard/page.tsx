@@ -47,9 +47,9 @@ export default function DashboardPage() {
       case 'Executive':
         return allPosDevices.filter(d => d.assignedTo === user.name);
       case 'HR':
-        return [];
+        return []; // Return empty array for HR
       default:
-        return [];
+        return []; // Default to empty array
     }
   }, []);
 
@@ -80,12 +80,13 @@ export default function DashboardPage() {
 
 
   useEffect(() => {
-    if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
-      setLoading(false);
-      return;
-    }
     async function fetchData() {
+      if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
+        setLoading(false);
+        return;
+      }
       try {
+        setLoading(true);
         const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
         const [motivational, inactiveAlert] = await Promise.all([
           generateMotivationalPhrase(),
@@ -97,6 +98,7 @@ export default function DashboardPage() {
         setInactivePosAlertData(inactiveAlert);
       } catch (error) {
         console.error("Error fetching AI data:", error);
+        // Set fallback data in case of AI error
         setMotivationalData({ phrase: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!" });
         const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
         setInactivePosAlertData(inactiveDevicesCount > 0 ? { alert: `¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!` } : null);
@@ -112,6 +114,17 @@ export default function DashboardPage() {
       <main className="flex-1 space-y-6 p-4 md:p-6">
         {user.role !== 'HR' ? (
           (() => {
+            // This IIFE ensures calculations only happen for non-HR roles
+            if (!posDevices || posDevices.length === 0) {
+                return (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Sin Datos para Mostrar</CardTitle>
+                            <CardDescription>No hay dispositivos POS para mostrar para tu rol actual.</CardDescription>
+                        </CardHeader>
+                    </Card>
+                );
+            }
             const totalGpv = posDevices.reduce((sum, device) => sum + device.gpv_m0 + device.gpv_m1 + device.gpv_m2 + device.gpv_m3, 0);
             const totalTrx = posDevices.reduce((sum, device) => sum + device.trx_m0 + device.trx_m1 + device.trx_m2 + device.trx_m3, 0);
             const activeDevices = posDevices.filter(d => d.trx_m0 > 0 || d.trx_m1 > 0 || d.trx_m2 > 0 || d.trx_m3 > 0).length;
