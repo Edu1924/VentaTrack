@@ -68,7 +68,7 @@ function FileUploadButton({ label, fieldName }: { label: string; fieldName: keyo
             name={fieldName}
             type="file" 
             className="hidden" 
-            onChange={(e) => setValue(fieldName, e.target.files)} 
+            onChange={(e) => setValue(fieldName, e.target.files as any)} 
         />
         {file && <FileText className="text-primary" />}
       </div>
@@ -223,7 +223,7 @@ export default function NewSalePage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Banco</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona un banco" />
@@ -247,7 +247,7 @@ export default function NewSalePage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Tipo de Cuenta</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona tipo" />
@@ -276,7 +276,7 @@ export default function NewSalePage() {
                        render={({ field }) => (
                          <FormItem>
                            <FormLabel>Equipo</FormLabel>
-                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                           <Select onValueChange={field.onChange} value={field.value}>
                              <FormControl>
                                <SelectTrigger>
                                  <SelectValue placeholder="Selecciona equipo" />
@@ -300,7 +300,7 @@ export default function NewSalePage() {
                        render={({ field }) => (
                          <FormItem>
                            <FormLabel>Tipo de Pago</FormLabel>
-                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                           <Select onValueChange={field.onChange} value={field.value}>
                              <FormControl>
                                <SelectTrigger>
                                  <SelectValue placeholder="Selecciona tipo de pago" />
