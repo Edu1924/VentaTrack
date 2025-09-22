@@ -208,7 +208,6 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
               </FormItem>
             )}
           />
-        )}
         
         <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? (
