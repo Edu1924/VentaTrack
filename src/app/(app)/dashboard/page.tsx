@@ -1,3 +1,4 @@
+
 'use client';
 
 import { allPosDevices, allUsers, user } from '@/lib/data';
@@ -52,9 +53,11 @@ export default function DashboardPage() {
       case 'Administrator':
         return allPosDevices;
       case 'Coordinator':
-      case 'Supervisor':
         const teamMemberNames = getTeamMemberNames();
         return allPosDevices.filter(d => d.assignedTo && teamMemberNames.includes(d.assignedTo));
+      case 'Supervisor':
+        // A Supervisor sees all devices in their "mesa"
+        return allPosDevices.filter(d => d.mesa === user.mesa);
       case 'Executive':
         return allPosDevices.filter(d => d.assignedTo === user.name);
       case 'HR':
@@ -91,7 +94,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function fetchMotivationalData() {
-      if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
+      // HR and Supervisors who don't sell should not see these motivational messages
+      if (user.role === 'HR' || user.role === 'Supervisor' || !posDevices || posDevices.length === 0) {
         setLoading(false);
         return;
       }
@@ -99,8 +103,15 @@ export default function DashboardPage() {
         setLoading(true);
         const phraseResponse = await generateMotivationalPhrase();
         setMotivationalPhrase(phraseResponse.phrase);
+        
+        const relevantDevices = user.role === 'Supervisor' 
+            ? posDevices.filter(d => d.mesa === user.mesa) 
+            : posDevices;
 
-        const inactiveDevicesCount = posDevices.filter(d => d.gpv_m0 === 0 && d.trx_m0 === 0).length;
+        const inactiveDevicesCount = relevantDevices.filter(
+            d => (d.gpv_m0 < 400 || d.trx_m0 < 3) && (d.gpv_m0 > 0 || d.trx_m0 > 0)
+        ).length;
+
         if (inactiveDevicesCount > 0) {
           const alertResponse = await generateInactivePosAlert({ inactiveDevices: inactiveDevicesCount });
           setInactivePosAlert(alertResponse.alert);
@@ -120,7 +131,7 @@ export default function DashboardPage() {
     }
 
     fetchMotivationalData();
-  }, [posDevices, user.role]);
+  }, [posDevices, user.role, user.mesa]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -150,7 +161,7 @@ export default function DashboardPage() {
                         <SalesChart devices={posDevices} />
                     </div>
                     <div className="flex flex-col gap-6">
-                        <CommissionDetails totalGpvForBonus={totalGpvForBonus} />
+                        { user.role !== 'Supervisor' && <CommissionDetails totalGpvForBonus={totalGpvForBonus} /> }
                         <SalesReport />
                     </div>
                 </div>

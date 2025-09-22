@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -31,11 +32,12 @@ import {
 } from '@/components/ui/sidebar';
 import { user } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
+import { clearActiveUser } from '@/lib/session';
 
 const navConfig: { [key in UserRole]: string[] } = {
     Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Supervisor: ['/dashboard', '/hr/attendance', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     HR: ['/hr/attendance', '/hr/users', '/hr/settings', '/profile', '/logout', '/login'],
 };
@@ -56,7 +58,7 @@ const allNavItems = [
   { href: '/incentives', icon: Gift, label: 'Incentivos' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
   { href: '/profile', icon: User, label: 'Mi Perfil' },
-  { href: '/login', icon: Replace, label: 'Cambiar Usuario' },
+  { href: '/login', icon: Replace, label: 'Cambiar Usuario', onClick: clearActiveUser },
   { href: '/logout', icon: LogOut, label: 'Cerrar Sesión' },
 ];
 
@@ -91,7 +93,7 @@ export function Nav() {
             isActive={pathname.startsWith(item.href)}
             tooltip={item.label}
           >
-            <Link href={item.href}>
+            <Link href={item.href} onClick={item.onClick}>
               <item.icon />
               <span>{item.label}</span>
             </Link>
@@ -130,7 +132,7 @@ export function Nav() {
                 isActive={pathname.startsWith(item.href)}
                 tooltip={item.label}
                 >
-                <Link href={item.href}>
+                <Link href={item.href} onClick={item.onClick}>
                     <item.icon />
                     <span>{item.label}</span>
                 </Link>

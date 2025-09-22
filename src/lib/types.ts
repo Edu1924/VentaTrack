@@ -11,6 +11,7 @@ export type User = {
   id?: string;
   name: string;
   email: string;
+  password?: string; // Added for authentication
   avatarUrl: string;
   role: UserRole;
   status: 'active' | 'inactive';

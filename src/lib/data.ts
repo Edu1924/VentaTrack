@@ -6,7 +6,8 @@ import { getActiveUserId } from './session';
 const adminUser: User = {
   id: 'usr_admin',
   name: 'Juan Pérez (Admin)',
-  email: 'juan.perez@example.com',
+  email: 'admin@example.com',
+  password: 'password123',
   avatarUrl: 'https://picsum.photos/seed/1/100/100',
   role: 'Administrator',
   status: 'active',
@@ -28,14 +29,14 @@ export const allUsers: User[] = [
     adminUser,
     // HR
     { 
-      id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'laura.martinez@example.com', 
+      id: 'usr_6', name: 'Laura Martinez (RRHH)', email: 'hr@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR', mesa: 'Lima', status: 'active',
       dni: '66778899', phone: '922334455', address: 'Av. La Marina 505, San Miguel, Lima', startDate: '2021-11-01T00:00:00Z'
     },
     // --- COMMERCIAL TEAMS ---
     // COORDINATOR LIMA (manages supervisor Maria Rodriguez)
     { 
-      id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'claudia.jimenez@example.com', 
+      id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'coordinator@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', 
       team: ['usr_4'], // Manages supervisor Maria Rodriguez by ID
       status: 'active',
@@ -43,7 +44,7 @@ export const allUsers: User[] = [
     },
     // SUPERVISOR LIMA (managed by Claudia Jimenez)
     { 
-      id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'maria.rodriguez@example.com', 
+      id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'supervisor.lima@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', 
       supervisorId: 'usr_coord_1',
       status: 'active',
@@ -51,34 +52,34 @@ export const allUsers: User[] = [
     },
     // EXECUTIVES LIMA (managed by Maria Rodriguez)
     { 
-      id: 'usr_2', name: 'Ana García (Ejec.)', email: 'ana.garcia@example.com', 
+      id: 'usr_2', name: 'Ana García (Ejec.)', email: 'executive.ana@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
       supervisorId: 'usr_4',
       dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20T00:00:00Z'
     },
     { 
-      id: 'usr_3', name: 'Carlos Ray (Ejec.)', email: 'carlos.ray@example.com', 
+      id: 'usr_3', name: 'Carlos Ray (Ejec.)', email: 'executive.carlos@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima', status: 'inactive',
       supervisorId: 'usr_4',
       dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
     },
     // SUPERVISOR AREQUIPA
     { 
-      id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'andres.iniesta@example.com', 
+      id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'supervisor.arequipa@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Supervisor', mesa: 'Arequipa', 
       status: 'active',
       dni: '44556677', phone: '944556677', address: 'Calle Mercaderes 303, Arequipa', startDate: '2022-08-01T00:00:00Z'
     },
     // EXECUTIVE AREQUIPA (managed by Andrés Iniesta)
     { 
-      id: 'usr_5', name: 'Pedro Pascal (Ejec.)', email: 'pedro.pascal@example.com', 
+      id: 'usr_5', name: 'Pedro Pascal (Ejec.)', email: 'executive.pedro@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa', status: 'active',
       supervisorId: 'usr_sup_2',
       dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10T00:00:00Z'
     },
     // UNASSIGNED EXECUTIVE
     { 
-      id: 'usr_8', name: 'Sofia Vergara (Ejec.)', email: 'sofia.vergara@example.com', 
+      id: 'usr_8', name: 'Sofia Vergara (Ejec.)', email: 'executive.sofia@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo', status: 'active',
       dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
@@ -88,7 +89,7 @@ export const allUsers: User[] = [
 let currentUser: User = adminUser;
 if (typeof window !== 'undefined') {
     const activeUserId = getActiveUserId();
-    currentUser = allUsers.find(u => u.id === activeUserId) || adminUser;
+    currentUser = allUsers.find(u => u.id === activeUserId) || allUsers[0]; // Fallback to admin if not found or null
 }
 export const user = currentUser;
 
