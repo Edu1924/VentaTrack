@@ -21,7 +21,7 @@ import { allUsers as initialUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
-import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
+import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { formatInTimeZone } from 'date-fns-tz';
 import { NewUserForm } from './components/new-user-form';
@@ -95,7 +95,7 @@ export default function HrUsersPage() {
              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
                 <div className='mb-4 sm:mb-0'>
                     <CardTitle className="font-headline">Lista de Personal</CardTitle>
-                    <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
+                    <CardDescription>Directorio de todos los usuarios del sistema. Haz clic en un usuario para ver su perfil detallado.</CardDescription>
                 </div>
                 { canCreate && (
                     <Button onClick={() => setIsNewUserDialogOpen(true)}>
@@ -120,7 +120,7 @@ export default function HrUsersPage() {
                 </TableHeader>
                 <TableBody>
                   {users.map((u) => (
-                    <TableRow key={u.email} className={u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''}>
+                    <TableRow key={u.email} className={`${u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''} cursor-pointer`} onClick={() => router.push(`/hr/users/${u.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
@@ -145,7 +145,7 @@ export default function HrUsersPage() {
                       <TableCell>
                         {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" className="h-8 w-8 p-0" disabled={!canEdit(u) || !u.id}>
@@ -155,6 +155,11 @@ export default function HrUsersPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                               <DropdownMenuItem asChild>
+                                <Link href={`/hr/users/${u.id}`}>
+                                  <UserSearch /> Ver Perfil
+                                </Link>
+                              </DropdownMenuItem>
                                <DropdownMenuItem asChild>
                                 <Link href={`/hr/users/${u.id}/edit`}>
                                   <Pencil /> Editar Usuario
@@ -190,3 +195,5 @@ export default function HrUsersPage() {
     </div>
   );
 }
+
+    

@@ -20,6 +20,7 @@ import {
   Cog,
   PlusCircle,
   Replace,
+  UserSearch,
 } from 'lucide-react';
 
 import {
@@ -57,7 +58,7 @@ const allNavItems = [
   
   // HR Routes (sub-routes are not shown in main nav)
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', group: 'hr' },
-  { href: '/hr/users', icon: UserCog, label: 'Personal', group: 'hr' },
+  { href: '/hr/users', icon: UserSearch, label: 'Personal', group: 'hr' },
   { href: '/hr/settings', icon: Cog, label: 'Configuración', group: 'hr'},
   
   // Hidden/Action routes (won't be rendered in loops, but used for permission checks)
@@ -148,3 +149,5 @@ export function Nav() {
     </>
   );
 }
+
+    
