@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -18,7 +17,7 @@ import type { Mesa } from '@/lib/types';
 import { PlusCircle, Edit, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export default function HrSettingsPage() {
+export default function SettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useDashboard();
@@ -27,8 +26,10 @@ export default function HrSettingsPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [currentMesa, setCurrentMesa] = React.useState<Mesa | null>(null);
   const [mesaName, setMesaName] = React.useState('');
-  // Simulating a global setting stored in a database
+  // Simulating global settings stored in a database
   const [isRecaptchaEnabled, setIsRecaptchaEnabled] = React.useState(true);
+  const [recaptchaSiteKey, setRecaptchaSiteKey] = React.useState(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '');
+  const [recaptchaSecretKey, setRecaptchaSecretKey] = React.useState('');
 
 
   React.useEffect(() => {
@@ -152,9 +153,9 @@ export default function HrSettingsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Ajustes de Seguridad</CardTitle>
-                    <CardDescription>Configura las opciones de seguridad para el inicio de sesión de los usuarios.</CardDescription>
+                    <CardDescription>Configura las opciones de seguridad para el inicio de sesión y otras funciones.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-6">
                     <div className='flex items-center justify-between rounded-lg border p-4'>
                         <div>
                             <h4 className="font-medium flex items-center gap-2"><ShieldCheck />Verificación reCAPTCHA</h4>
@@ -165,6 +166,24 @@ export default function HrSettingsPage() {
                             onCheckedChange={handleRecaptchaToggle}
                             aria-label="Toggle reCAPTCHA"
                         />
+                    </div>
+                     <div className='space-y-4 rounded-lg border p-4'>
+                        <h4 className="font-medium">Claves de Google reCAPTCHA</h4>
+                        <div className="space-y-2">
+                          <Label htmlFor="recaptchaSiteKey">Clave del Sitio (Site Key)</Label>
+                          <Input id="recaptchaSiteKey" value={recaptchaSiteKey} onChange={(e) => setRecaptchaSiteKey(e.target.value)} placeholder="Clave pública que se usa en el frontend" />
+                           <p className="text-xs text-muted-foreground">
+                            Esta clave se debe configurar como la variable de entorno <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">NEXT_PUBLIC_RECAPTCHA_SITE_KEY</code>.
+                           </p>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="recaptchaSecretKey">Clave Secreta (Secret Key)</Label>
+                          <Input id="recaptchaSecretKey" type="password" value={recaptchaSecretKey} onChange={(e) => setRecaptchaSecretKey(e.target.value)} placeholder="Clave secreta para la validación en el backend" />
+                           <p className="text-xs text-muted-foreground">
+                            Esta clave debe ser guardada de forma segura en tus variables de entorno del servidor.
+                           </p>
+                        </div>
+                        <Button>Guardar Claves</Button>
                     </div>
                 </CardContent>
             </Card>
@@ -198,5 +217,3 @@ export default function HrSettingsPage() {
     </div>
   );
 }
-
-    

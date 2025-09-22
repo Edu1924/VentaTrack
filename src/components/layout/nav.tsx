@@ -21,6 +21,7 @@ import {
   PlusCircle,
   Replace,
   UserSearch,
+  Mail,
 } from 'lucide-react';
 
 import {
@@ -37,11 +38,11 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout', '/login'],
+    Administrator: ['/dashboard', '/settings', '/settings/smtp', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Coordinator: ['/dashboard', '/settings/smtp', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Supervisor: ['/dashboard', '/settings/smtp', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Executive: ['/dashboard', '/settings/smtp', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    HR: ['/hr/attendance', '/hr/users', '/settings/smtp', '/profile', '/logout', '/login'],
 };
 
 // Defines all possible navigation items in the app
@@ -55,11 +56,11 @@ const allNavItems = [
   { href: '/offers', icon: Tags, label: 'Ofertas', group: 'main' },
   { href: '/incentives', icon: Gift, label: 'Incentivos', group: 'main' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi', group: 'main' },
+  { href: '/settings', icon: Cog, label: 'Configuración', group: 'main' },
   
   // HR Routes (sub-routes are not shown in main nav)
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', group: 'hr' },
   { href: '/hr/users', icon: UserSearch, label: 'Personal', group: 'hr' },
-  { href: '/hr/settings', icon: Cog, label: 'Configuración', group: 'hr'},
   
   // Hidden/Action routes (won't be rendered in loops, but used for permission checks)
   { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS', group: 'none' },
@@ -67,6 +68,7 @@ const allNavItems = [
 
   // User/Auth routes
   { href: '/profile', icon: User, label: 'Mi Perfil', group: 'user' },
+  { href: '/settings/smtp', icon: Mail, label: 'Ajustes de Correo', group: 'user' },
   { href: '/login', icon: Replace, label: 'Cambiar Usuario', group: 'user', onClick: clearActiveUser },
   { href: '/logout', icon: LogOut, label: 'Cerrar Sesión', group: 'user' },
 ];
@@ -96,7 +98,7 @@ export function Nav() {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === item.href}
+            isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
             tooltip={item.label}
           >
             <Link href={item.href} onClick={item.onClick}>
@@ -149,5 +151,3 @@ export function Nav() {
     </>
   );
 }
-
-    
