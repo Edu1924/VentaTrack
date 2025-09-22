@@ -32,13 +32,6 @@ export default function NewUserPage() {
   const router = useRouter();
   const { user: currentUser } = useDashboard();
   
-  React.useEffect(() => {
-    if (currentUser && !['Administrator', 'HR'].includes(currentUser.role)) {
-      toast({ variant: 'destructive', title: 'Acceso Denegado' });
-      router.push('/dashboard');
-    }
-  }, [currentUser, router, toast]);
-
   const form = useForm<z.infer<typeof userCreateSchema>>({
     resolver: zodResolver(userCreateSchema),
     defaultValues: {
@@ -50,6 +43,13 @@ export default function NewUserPage() {
         status: 'active',
     },
   });
+
+  React.useEffect(() => {
+    if (currentUser && !['Administrator', 'HR'].includes(currentUser.role)) {
+      toast({ variant: 'destructive', title: 'Acceso Denegado' });
+      router.push('/dashboard');
+    }
+  }, [currentUser, router, toast]);
 
   function onSubmit(values: z.infer<typeof userCreateSchema>) {
     // In a real app, you'd send this to your API
