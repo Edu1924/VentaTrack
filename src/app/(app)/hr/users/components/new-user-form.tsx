@@ -15,31 +15,31 @@ import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Loader2 } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 
-const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
-
-const userCreateSchema = z.object({
-  name: z.string().min(1, 'El nombre es obligatorio.'),
-  email: z.string().email("Email inválido."),
-  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres."),
-  role: z.enum(roles),
-  mesa: z.string().min(1, "La mesa es obligatoria."),
-  status: z.enum(['active', 'inactive']),
-  supervisorId: z.string().optional(),
-}).refine(data => {
-    if (data.role === 'Executive') {
-        return !!data.supervisorId && data.supervisorId !== 'none';
-    }
-    return true;
-}, {
-    message: 'Se debe asignar un supervisor a los ejecutivos.',
-    path: ['supervisorId'],
-});
-
 interface NewUserFormProps {
     onUserAdded: (user: User) => void;
 }
 
 export function NewUserForm({ onUserAdded }: NewUserFormProps) {
+  const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
+
+  const userCreateSchema = z.object({
+    name: z.string().min(1, 'El nombre es obligatorio.'),
+    email: z.string().email("Email inválido."),
+    password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres."),
+    role: z.enum(roles),
+    mesa: z.string().min(1, "La mesa es obligatoria."),
+    status: z.enum(['active', 'inactive']),
+    supervisorId: z.string().optional(),
+  }).refine(data => {
+      if (data.role === 'Executive') {
+          return !!data.supervisorId && data.supervisorId !== 'none';
+      }
+      return true;
+  }, {
+      message: 'Se debe asignar un supervisor a los ejecutivos.',
+      path: ['supervisorId'],
+  });
+
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
   
