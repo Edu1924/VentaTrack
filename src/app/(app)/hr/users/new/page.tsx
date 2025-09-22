@@ -16,16 +16,28 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Loader2 } from 'lucide-react';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+
+const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
 const userCreateSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres."),
-  role: z.custom<UserRole>(),
+  role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
+  supervisorId: z.string().optional(),
+}).refine(data => {
+    if (data.role === 'Executive') {
+        return !!data.supervisorId && data.supervisorId !== 'none';
+    }
+    return true;
+}, {
+    message: 'Se debe asignar un supervisor a los ejecutivos.',
+    path: ['supervisorId'],
 });
+
 
 export default function NewUserPage() {
   const { toast } = useToast();
@@ -41,8 +53,11 @@ export default function NewUserPage() {
         role: 'Executive',
         mesa: '',
         status: 'active',
+        supervisorId: 'none',
     },
   });
+
+  const watchedRole = form.watch('role');
 
   React.useEffect(() => {
     if (currentUser && !['Administrator', 'HR'].includes(currentUser.role)) {
@@ -50,6 +65,12 @@ export default function NewUserPage() {
       router.push('/dashboard');
     }
   }, [currentUser, router, toast]);
+  
+  React.useEffect(() => {
+    if (watchedRole !== 'Executive') {
+      form.setValue('supervisorId', undefined);
+    }
+  }, [watchedRole, form]);
 
   function onSubmit(values: z.infer<typeof userCreateSchema>) {
     console.log('Creating new user:', values);
@@ -64,6 +85,7 @@ export default function NewUserPage() {
         role: values.role,
         mesa: values.mesa,
         status: values.status,
+        supervisorId: values.role === 'Executive' ? values.supervisorId : undefined,
     };
     allUsers.push(newUser);
 
@@ -74,8 +96,8 @@ export default function NewUserPage() {
 
     router.push('/hr/users');
   }
-
-  const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
+  
+  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
   const activeMesas = allMesas.filter(m => m.status === 'active');
   
   if (!currentUser || !['Administrator', 'HR'].includes(currentUser.role)) {
@@ -182,6 +204,29 @@ export default function NewUserPage() {
                       )}
                     />
                 </div>
+
+                {watchedRole === 'Executive' && (
+                  <FormField
+                    control={form.control}
+                    name="supervisorId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Supervisor Asignado</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value || 'none'}>
+                          <FormControl>
+                            <SelectTrigger><SelectValue placeholder="Asignar un supervisor..." /></SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">Sin Supervisor</SelectItem>
+                            {supervisors.map(s => (<SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>))}
+                          </SelectContent>
+                        </Select>
+                        <FormDescription>Asigna este ejecutivo a un equipo.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 
                 <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting ? (
