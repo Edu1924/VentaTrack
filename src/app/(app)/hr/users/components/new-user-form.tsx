@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -46,6 +45,7 @@ const userCreateSchema = z.object({
     message: 'Se debe asignar un supervisor a los ejecutivos.',
     path: ['supervisorId'],
 });
+
 
 export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { toast } = useToast();
@@ -180,7 +180,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecciona una mesa" />
-                      </Trigger>
+                      </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                        {activeMesas.map(mesa => (
