@@ -13,7 +13,15 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Loader2 } from 'lucide-react';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 
 interface NewUserFormProps {
     onUserAdded: (user: User) => void;
@@ -38,7 +46,6 @@ const userCreateSchema = z.object({
     message: 'Se debe asignar un supervisor a los ejecutivos.',
     path: ['supervisorId'],
 });
-
 
 export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { toast } = useToast();
@@ -208,6 +215,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
               </FormItem>
             )}
           />
+        )}
         
         <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? (
