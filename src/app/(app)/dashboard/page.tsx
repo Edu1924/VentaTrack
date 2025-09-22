@@ -18,7 +18,7 @@ import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
 export default function DashboardPage() {
-  const { setHeaderProps } = useDashboard();
+  const { setHeaderProps, user } = useDashboard();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   
   const [motivationalPhrase, setMotivationalPhrase] = useState('');
@@ -31,6 +31,7 @@ export default function DashboardPage() {
   }, []);
 
   const getTeamMemberNames = useCallback((): string[] => {
+    if (!user) return [];
     const team: string[] = [user.name];
 
     if (user.role === 'Supervisor') {
@@ -46,9 +47,10 @@ export default function DashboardPage() {
     }
     
     return team;
-  }, []);
+  }, [user]);
 
   const posDevices = useMemo(() => {
+    if (!user) return [];
     switch (user.role) {
       case 'Administrator':
         return allPosDevices;
@@ -65,7 +67,7 @@ export default function DashboardPage() {
       default:
         return [];
     }
-  }, [getTeamMemberNames]);
+  }, [user, getTeamMemberNames]);
 
   useEffect(() => {
     const lastShown = localStorage.getItem(POPUP_STORAGE_KEY);
@@ -94,6 +96,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function fetchMotivationalData() {
+      if (!user) return;
       // HR roles don't get these messages.
       if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
         setLoading(false);
@@ -133,8 +136,23 @@ export default function DashboardPage() {
       }
     }
 
-    fetchMotivationalData();
-  }, [posDevices, user.role, user.mesa]);
+    if (user) {
+        fetchMotivationalData();
+    }
+  }, [posDevices, user]);
+
+  if (!user) {
+    return (
+        <main className="flex-1 space-y-6 p-4 md:p-6">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Cargando...</CardTitle>
+                    <CardDescription>Cargando los datos del usuario.</CardDescription>
+                </CardHeader>
+            </Card>
+        </main>
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -192,3 +210,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

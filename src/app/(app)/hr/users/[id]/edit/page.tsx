@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -5,7 +6,8 @@ import { notFound, useParams, useRouter } from 'next/navigation';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { allUsers, user as currentUser, allMesas } from '@/lib/data';
+import { allUsers, allMesas } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole } from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,6 +41,7 @@ export default function EditUserPage() {
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
+  const { user: currentUser } = useDashboard();
   const userId = params.id as string;
   
   const userToEdit = React.useMemo(() => allUsers.find(u => u.id === userId), [userId]);
@@ -57,6 +60,7 @@ export default function EditUserPage() {
   const watchedRole = form.watch('role');
   
   React.useEffect(() => {
+    if (!currentUser) return;
     if (!userToEdit) {
       notFound();
       return;
@@ -78,7 +82,7 @@ export default function EditUserPage() {
         mesa: userToEdit.mesa || '',
         supervisorId: userToEdit.supervisorId || 'none',
     });
-  }, [userToEdit, router, toast, form, userId]);
+  }, [userToEdit, currentUser, router, toast, form, userId]);
 
   const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
   const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
@@ -109,8 +113,8 @@ export default function EditUserPage() {
     router.push('/hr/users');
   }
   
-  if (!userToEdit) {
-    return null; // Render nothing while redirecting
+  if (!userToEdit || !currentUser) {
+    return null; // Render nothing while redirecting or loading
   }
 
   return (
@@ -225,3 +229,5 @@ export default function EditUserPage() {
     </div>
   );
 }
+
+    

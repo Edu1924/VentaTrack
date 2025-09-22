@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -8,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { user, posDevices, allUsers } from '@/lib/data';
+import { posDevices, allUsers } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import { CheckCheck, Loader2 } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 import { Combobox } from './components/combobox';
@@ -16,14 +18,19 @@ import { Combobox } from './components/combobox';
 export default function AssignPosPage() {
     const router = useRouter();
     const { toast } = useToast();
+    const { user } = useDashboard();
     const [selectedDevice, setSelectedDevice] = React.useState<string>('');
     const [selectedExecutive, setSelectedExecutive] = React.useState<string>('');
     const [isAssigning, setIsAssigning] = React.useState(false);
 
-    const allowedRoles: UserRole[] = ['Supervisor', 'Coordinator'];
-    if (!allowedRoles.includes(user.role)) {
-        router.push('/inventory');
-    }
+    React.useEffect(() => {
+        if (!user) return;
+        const allowedRoles: UserRole[] = ['Supervisor', 'Coordinator'];
+        if (!allowedRoles.includes(user.role)) {
+            router.push('/inventory');
+        }
+    }, [user, router]);
+
 
     const unassignedDevices = React.useMemo(() => {
         return posDevices
@@ -35,6 +42,7 @@ export default function AssignPosPage() {
     }, []);
 
     const teamMembers = React.useMemo(() => {
+        if (!user) return [];
         if (user.role === 'Supervisor') {
             return allUsers.filter(u => u.role === 'Executive' && u.supervisorId === user.id);
         }
@@ -44,7 +52,7 @@ export default function AssignPosPage() {
              return allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         }
         return [];
-    }, []);
+    }, [user]);
 
     const handleAssign = () => {
         if (!selectedDevice || !selectedExecutive) {
@@ -79,6 +87,10 @@ export default function AssignPosPage() {
             setSelectedExecutive('');
         }, 1000);
     };
+
+    if (!user) {
+        return null;
+    }
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -131,3 +143,5 @@ export default function AssignPosPage() {
         </div>
     );
 }
+
+    

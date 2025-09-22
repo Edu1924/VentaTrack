@@ -1,16 +1,40 @@
+
 'use client';
 
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { user } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import { Separator } from '@/components/ui/separator';
 import { Mail, Phone, MapPin, Building, CalendarDays, KeyRound } from 'lucide-react';
 import { es } from 'date-fns/locale';
 import { formatInTimeZone } from 'date-fns-tz';
 
 export default function ProfilePage() {
+  const { user } = useDashboard();
+
+  if (!user) {
+    return (
+        <div className="flex min-h-0 flex-1 flex-col">
+            <Header title="Mi Perfil" />
+            <main className="flex-1 space-y-6 p-4 md:p-6">
+                <Card className="mx-auto max-w-2xl">
+                    <CardHeader className="items-center text-center">
+                        <Avatar className="h-24 w-24 border-2 border-primary/50">
+                            <AvatarFallback />
+                        </Avatar>
+                         <div className="pt-2 w-full flex flex-col items-center gap-2">
+                            <div className="h-6 w-3/5 bg-muted rounded-md animate-pulse" />
+                            <div className="h-5 w-1/4 bg-muted rounded-md animate-pulse" />
+                        </div>
+                    </CardHeader>
+                </Card>
+            </main>
+        </div>
+    )
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Mi Perfil" />
@@ -79,3 +103,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    

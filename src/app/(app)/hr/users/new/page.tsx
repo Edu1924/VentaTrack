@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -5,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { allUsers, user as currentUser, allMesas } from '@/lib/data';
+import { allUsers, allMesas } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole} from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,14 +30,15 @@ const userCreateSchema = z.object({
 export default function NewUserPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const { user: currentUser } = useDashboard();
   
   // Security check: Only administrators and HR can create users
   React.useEffect(() => {
-    if (!['Administrator', 'HR'].includes(currentUser.role)) {
+    if (currentUser && !['Administrator', 'HR'].includes(currentUser.role)) {
       toast({ variant: 'destructive', title: 'Acceso Denegado' });
       router.push('/dashboard');
     }
-  }, [router, toast]);
+  }, [currentUser, router, toast]);
 
 
   const form = useForm<z.infer<typeof userCreateSchema>>({
@@ -79,7 +82,7 @@ export default function NewUserPage() {
   const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
   const activeMesas = allMesas.filter(m => m.status === 'active');
   
-  if (!['Administrator', 'HR'].includes(currentUser.role)) {
+  if (!currentUser || !['Administrator', 'HR'].includes(currentUser.role)) {
     return null; // Render nothing while redirecting
   }
 
@@ -196,3 +199,5 @@ export default function NewUserPage() {
     </div>
   );
 }
+
+    

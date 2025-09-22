@@ -52,7 +52,7 @@ export const allUsers: User[] = [
     },
     // EXECUTIVES LIMA (managed by Maria Rodriguez)
     { 
-      id: 'usr_2', name: 'Ana García (Ejec.)', email: 'executive.ana@example.com', password: 'password123',
+      id: 'usr_2', name: 'Ana García (Ejec.)', email: 'executive.ana@example.com', password: 'password122',
       avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
       supervisorId: 'usr_4',
       dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20T00:00:00Z'
@@ -86,20 +86,22 @@ export const allUsers: User[] = [
 ];
 
 // Main user for the session
-let currentUser: User = allUsers[0]; // Default to admin
-if (typeof window !== 'undefined') {
-    const activeUserId = getActiveUserId();
-    const foundUser = allUsers.find(u => u.id === activeUserId);
-    if (foundUser) {
-        currentUser = foundUser;
-    } else {
-        // If no user is found in session, default to a guest-like state or the first user
-        // For this app's logic, we'll stick with the admin as a safe default.
-        // In a real app, you might redirect to login here.
-        currentUser = allUsers[0];
+// We can't determine the user on the server, so we'll have a function to get it on the client.
+export let user: User = allUsers[0]; 
+
+export function getCurrentUser(): User {
+    if (typeof window !== 'undefined') {
+        const activeUserId = getActiveUserId();
+        const foundUser = allUsers.find(u => u.id === activeUserId);
+        if (foundUser) {
+            user = foundUser;
+            return foundUser;
+        }
     }
+    // Default to the first user if no active user is found or if on the server.
+    user = allUsers[0];
+    return user;
 }
-export const user = currentUser;
 
 
 export const posDevices: PosDevice[] = [
@@ -311,3 +313,5 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
         { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara (Ejec.)' },
     ]
 };
+
+    

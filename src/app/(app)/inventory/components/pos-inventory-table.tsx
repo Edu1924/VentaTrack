@@ -21,13 +21,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { user, allUsers } from '@/lib/data';
+import { allUsers } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
 }
 
 export function PosInventoryTable({ devices }: PosInventoryTableProps) {
+  const { user } = useDashboard();
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState('all');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = React.useState('all');
@@ -55,6 +57,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   };
 
   const visibleDevices = React.useMemo(() => {
+    if (!user) return [];
     if (user.role === 'Supervisor') {
         const myExecutiveNames = allUsers.filter(u => u.supervisorId === user.id).map(u => u.name);
         // A supervisor sees their own devices, their executives' devices, and unassigned devices from their mesa
@@ -81,7 +84,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     }
     // Admin and HR see all devices
     return devices;
-  }, [devices]);
+  }, [devices, user]);
 
   const filteredDevices = visibleDevices.filter((device) => {
     const operationalStatusInfo = getOperationalStatus(device);
@@ -198,3 +201,5 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     </Card>
   );
 }
+
+    

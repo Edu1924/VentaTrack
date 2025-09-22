@@ -1,20 +1,21 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { user } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 
 interface CommissionDetailsProps {
   totalGpvForBonus: number;
 }
 
 export function CommissionDetails({ totalGpvForBonus }: CommissionDetailsProps) {
+  const { user } = useDashboard();
   const supervisorBonusThreshold = 650000;
   const supervisorBonusAmount = 700;
   const progress = Math.min((totalGpvForBonus / supervisorBonusThreshold) * 100, 100);
   const hasBonus = totalGpvForBonus >= supervisorBonusThreshold;
 
   // Supervisors do not see their own commission, only the team's bonus progress.
-  const isSupervisor = user.role === 'Supervisor';
+  const isSupervisor = user?.role === 'Supervisor';
 
   return (
     <Card className="flex h-full flex-col">
@@ -51,3 +52,5 @@ export function CommissionDetails({ totalGpvForBonus }: CommissionDetailsProps) 
     </Card>
   );
 }
+
+    

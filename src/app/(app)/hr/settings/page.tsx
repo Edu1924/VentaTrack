@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -11,7 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { user, allMesas } from '@/lib/data';
+import { allMesas } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import type { Mesa } from '@/lib/types';
 import { PlusCircle, Edit, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -19,6 +21,8 @@ import { useRouter } from 'next/navigation';
 export default function HrSettingsPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useDashboard();
+
   const [mesas, setMesas] = React.useState<Mesa[]>(allMesas);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [currentMesa, setCurrentMesa] = React.useState<Mesa | null>(null);
@@ -27,10 +31,13 @@ export default function HrSettingsPage() {
   const [isRecaptchaEnabled, setIsRecaptchaEnabled] = React.useState(true);
 
 
-  if (user.role !== 'Administrator') {
-    toast({ variant: 'destructive', title: 'Acceso Denegado' });
-    router.push('/dashboard');
-  }
+  React.useEffect(() => {
+    if (user && user.role !== 'Administrator') {
+      toast({ variant: 'destructive', title: 'Acceso Denegado' });
+      router.push('/dashboard');
+    }
+  }, [user, router, toast]);
+
 
   const handleStatusToggle = (mesaId: string) => {
     setMesas(currentMesas =>
@@ -80,7 +87,7 @@ export default function HrSettingsPage() {
     });
   }
   
-  if (user.role !== 'Administrator') {
+  if (!user || user.role !== 'Administrator') {
     return null; // Render nothing while redirecting
   }
 
@@ -191,3 +198,5 @@ export default function HrSettingsPage() {
     </div>
   );
 }
+
+    

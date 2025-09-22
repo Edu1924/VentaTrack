@@ -2,18 +2,19 @@
 'use server';
 
 import { generateSalesReport } from '@/ai/flows/sales-report-generation';
-import { allPosDevices, user } from '@/lib/data';
+import { allPosDevices, user, getCurrentUser } from '@/lib/data';
 import type { PosDevice } from '@/lib/types';
 import { allUsers } from '@/lib/data';
 
 function getTeamMemberNames(): string[] {
-    const team: string[] = [user.name];
+    const currentUser = getCurrentUser();
+    const team: string[] = [currentUser.name];
 
-    if (user.role === 'Supervisor') {
-        const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
+    if (currentUser.role === 'Supervisor') {
+        const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
         team.push(...myExecutives.map(u => u.name));
-    } else if (user.role === 'Coordinator') {
-        const mySupervisors = allUsers.filter(u => user.team?.includes(u.id!));
+    } else if (currentUser.role === 'Coordinator') {
+        const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
         team.push(...mySupervisors.map(u => u.name));
         for (const supervisor of mySupervisors) {
             const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
@@ -25,7 +26,8 @@ function getTeamMemberNames(): string[] {
 }
 
 function getVisibleDevices(): PosDevice[] {
-     switch (user.role) {
+     const currentUser = getCurrentUser();
+     switch (currentUser.role) {
       case 'Administrator':
         return allPosDevices;
       case 'Coordinator':
@@ -33,7 +35,7 @@ function getVisibleDevices(): PosDevice[] {
         const teamMemberNames = getTeamMemberNames();
         return allPosDevices.filter(d => d.assignedTo && teamMemberNames.includes(d.assignedTo));
       case 'Executive':
-        return allPosDevices.filter(d => d.assignedTo === user.name);
+        return allPosDevices.filter(d => d.assignedTo === currentUser.name);
       case 'HR':
         return [];
       default:
@@ -68,3 +70,5 @@ export async function generateReportAction(prevState: { summary: string }, formD
         return { summary: 'No se pudo generar el reporte. Inténtalo de nuevo más tarde.' };
     }
 }
+
+    

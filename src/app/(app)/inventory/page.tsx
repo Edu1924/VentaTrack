@@ -1,6 +1,8 @@
+
 'use client';
 import { Header } from '@/components/layout/header';
-import { posDevices as initialPosDevices, user } from '@/lib/data';
+import { posDevices as initialPosDevices } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -14,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 
 export default function InventoryPage() {
   const { toast } = useToast();
+  const { user } = useDashboard();
   const [devices, setDevices] = useState<PosDevice[]>(initialPosDevices);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<PosDevice | null>(null);
@@ -23,15 +26,15 @@ export default function InventoryPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const canAssign = useMemo(() => ['Supervisor', 'Coordinator'].includes(user.role), []);
-  const canRegisterNew = useMemo(() => user.role === 'Administrator', []);
+  const canAssign = useMemo(() => user && ['Supervisor', 'Coordinator'].includes(user.role), [user]);
+  const canRegisterNew = useMemo(() => user && user.role === 'Administrator', [user]);
   
   const pendingDevices = useMemo(() => {
-    if (user.role === 'Executive') {
+    if (user && user.role === 'Executive') {
       return devices.filter(d => d.assignedTo === user.name && d.assignmentStatus === 'Pending Acceptance');
     }
     return [];
-  }, [devices]);
+  }, [devices, user]);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -113,7 +116,7 @@ export default function InventoryPage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Inventario de POS" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
-        {user.role === 'Executive' && pendingDevices.length > 0 && (
+        {user?.role === 'Executive' && pendingDevices.length > 0 && (
             <Card className="border-primary bg-primary/5">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 font-headline">
@@ -197,3 +200,5 @@ export default function InventoryPage() {
     </div>
   );
 }
+
+    

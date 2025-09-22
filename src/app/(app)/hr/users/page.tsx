@@ -1,5 +1,6 @@
+
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '@/components/layout/header';
@@ -16,7 +17,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { user as currentUser, allUsers as initialUsers } from '@/lib/data';
+import { allUsers as initialUsers } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
 import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
@@ -26,20 +28,25 @@ import { formatInTimeZone } from 'date-fns-tz';
 export default function HrUsersPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user: currentUser } = useDashboard();
   const [users, setUsers] = useState<User[]>(initialUsers);
   
-  const allowedRoles: UserRole[] = ['HR', 'Administrator'];
-  if (!allowedRoles.includes(currentUser.role)) {
-    router.push('/dashboard');
-  }
+  useEffect(() => {
+    if (!currentUser) return;
+    const allowedRoles: UserRole[] = ['HR', 'Administrator'];
+    if (!allowedRoles.includes(currentUser.role)) {
+      router.push('/dashboard');
+    }
+  }, [currentUser, router]);
 
   const canEdit = (user: User) => {
+      if (!currentUser) return false;
       if (currentUser.role === 'Administrator') return true;
       if (currentUser.role === 'HR' && user.role !== 'Administrator') return true;
       return false;
   }
   
-  const canCreate = ['Administrator', 'HR'].includes(currentUser.role);
+  const canCreate = currentUser && ['Administrator', 'HR'].includes(currentUser.role);
 
   const getRoleBadgeVariant = (role: UserRole) => {
     switch (role) {
@@ -66,6 +73,10 @@ export default function HrUsersPage() {
         return u;
     }));
   };
+
+  if (!currentUser) {
+    return null; // or a loading skeleton
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -162,3 +173,5 @@ export default function HrUsersPage() {
     </div>
   );
 }
+
+    

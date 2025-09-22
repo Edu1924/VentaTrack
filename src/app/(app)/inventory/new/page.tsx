@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -5,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { user as currentUser, allMesas, posDevices } from '@/lib/data';
+import { allMesas, posDevices } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import type { PosDevice } from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,13 +28,14 @@ const posDeviceSchema = z.object({
 export default function NewInventoryPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const { user: currentUser } = useDashboard();
   
   React.useEffect(() => {
-    if (currentUser.role !== 'Administrator') {
+    if (currentUser && currentUser.role !== 'Administrator') {
       toast({ variant: 'destructive', title: 'Acceso Denegado' });
       router.push('/inventory');
     }
-  }, [router, toast]);
+  }, [currentUser, router, toast]);
 
 
   const form = useForm<z.infer<typeof posDeviceSchema>>({
@@ -40,7 +43,7 @@ export default function NewInventoryPage() {
     defaultValues: {
         num_serie: '',
         producto: 'CULQIFULL',
-        mesa: currentUser.mesa,
+        mesa: currentUser?.mesa,
         oferta: 0,
     },
   });
@@ -70,7 +73,7 @@ export default function NewInventoryPage() {
 
   const activeMesas = allMesas.filter(m => m.status === 'active');
   
-  if (currentUser.role !== 'Administrator') {
+  if (!currentUser || currentUser.role !== 'Administrator') {
     return null; // Render nothing while redirecting
   }
 
@@ -172,3 +175,5 @@ export default function NewInventoryPage() {
     </div>
   );
 }
+
+    

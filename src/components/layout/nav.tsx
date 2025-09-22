@@ -30,7 +30,7 @@ import {
   SidebarGroupLabel,
   SidebarGroupContent,
 } from '@/components/ui/sidebar';
-import { user } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole } from '@/lib/types';
 import { clearActiveUser } from '@/lib/session';
 
@@ -74,6 +74,12 @@ const allNavItems = [
 
 export function Nav() {
   const pathname = usePathname();
+  const { user } = useDashboard();
+  
+  if (!user) {
+    return null; // Or a loading skeleton
+  }
+
   const userRole = user.role;
   const userNav = navConfig[userRole] || [];
 
@@ -143,3 +149,5 @@ export function Nav() {
     </>
   );
 }
+
+    

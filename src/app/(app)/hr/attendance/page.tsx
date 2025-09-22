@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
@@ -10,22 +11,28 @@ import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { es } from 'date-fns/locale';
-import { user } from '@/lib/data';
+import { useDashboard } from '@/app/(app)/layout';
 import { unparse } from 'papaparse';
 import type { UserRole } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 
 export default function HrAttendancePage() {
   const router = useRouter();
+  const { user } = useDashboard();
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
-  const allowedRoles: UserRole[] = ['HR', 'Supervisor', 'Coordinator', 'Administrator'];
-  if (!allowedRoles.includes(user.role)) {
-    router.push('/dashboard');
-  }
+  React.useEffect(() => {
+    if (!user) return;
+    const allowedRoles: UserRole[] = ['HR', 'Supervisor', 'Coordinator', 'Administrator'];
+    if (!allowedRoles.includes(user.role)) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
+
 
   const teamAttendance = React.useMemo(() => {
+    if (!user) return {};
     if (user.role === 'HR' || user.role === 'Administrator') {
       return allTeamAttendance;
     }
@@ -55,7 +62,7 @@ export default function HrAttendancePage() {
       }
     }
     return filteredAttendance;
-  }, []);
+  }, [user]);
 
   const handleNextMonth = () => {
     setCurrentMonth(add(currentMonth, { months: 1 }));
@@ -141,6 +148,9 @@ export default function HrAttendancePage() {
     return <div className={`flex items-center justify-center w-full h-full rounded-full ${isToday ? 'bg-secondary' : ''}`}>{dayNumber}</div>;
   };
 
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -215,3 +225,5 @@ export default function HrAttendancePage() {
     </div>
   );
 }
+
+    
