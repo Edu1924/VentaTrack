@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -51,10 +52,8 @@ export default function NewUserPage() {
   }, [currentUser, router, toast]);
 
   function onSubmit(values: z.infer<typeof userCreateSchema>) {
-    // In a real app, you'd send this to your API
     console.log('Creating new user:', values);
     
-    // Optimistically update local state for demo purposes
     const newUser: User = {
         id: `usr_${Date.now()}`,
         avatarUrl: `https://picsum.photos/seed/${Date.now()}/100/100`,
