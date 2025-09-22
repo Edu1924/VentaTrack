@@ -39,7 +39,6 @@ export default function NewUserPage() {
     }
   }, [currentUser, router, toast]);
 
-
   const form = useForm<z.infer<typeof userCreateSchema>>({
     resolver: zodResolver(userCreateSchema),
     defaultValues: {
@@ -145,7 +144,7 @@ export default function NewUserPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Rol</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={currentUser.role !== 'Administrator'}>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona un rol" />
