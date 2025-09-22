@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, Loader2 } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 const userCreateSchema = z.object({
@@ -184,8 +184,17 @@ export default function NewUserPage() {
                 </div>
                 
                 <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                  <UserPlus />
-                  {form.formState.isSubmitting ? 'Creando Usuario...' : 'Crear Usuario'}
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="animate-spin" />
+                      Creando Usuario...
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus />
+                      Crear Usuario
+                    </>
+                  )}
                 </Button>
               </form>
             </Form>
