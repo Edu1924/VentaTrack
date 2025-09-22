@@ -29,9 +29,9 @@ export default function NewUserPage() {
   const { toast } = useToast();
   const router = useRouter();
   
-  // Security check: Only administrators can create users
+  // Security check: Only administrators and HR can create users
   React.useEffect(() => {
-    if (currentUser.role !== 'Administrator') {
+    if (!['Administrator', 'HR'].includes(currentUser.role)) {
       toast({ variant: 'destructive', title: 'Acceso Denegado' });
       router.push('/dashboard');
     }
@@ -79,7 +79,7 @@ export default function NewUserPage() {
   const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
   const activeMesas = allMesas.filter(m => m.status === 'active');
   
-  if (currentUser.role !== 'Administrator') {
+  if (!['Administrator', 'HR'].includes(currentUser.role)) {
     return null; // Render nothing while redirecting
   }
 
@@ -143,7 +143,7 @@ export default function NewUserPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Rol</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={currentUser.role !== 'Administrator'}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Selecciona un rol" />
@@ -151,10 +151,11 @@ export default function NewUserPage() {
                             </FormControl>
                             <SelectContent>
                               {roles.map(role => (
-                                <SelectItem key={role} value={role}>{role}</SelectItem>
+                                <SelectItem key={role} value={role} disabled={role === 'Administrator' && currentUser.role !== 'Administrator'}>{role}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
+                          {currentUser.role !== 'Administrator' && <p className='text-xs text-muted-foreground'>Solo los Administradores pueden asignar el rol de Administrador.</p>}
                           <FormMessage />
                         </FormItem>
                       )}

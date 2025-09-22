@@ -40,7 +40,7 @@ const navConfig: { [key in UserRole]: string[] } = {
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout', '/login'],
+    HR: ['/hr/attendance', '/hr/users', '/hr/users/new', '/profile', '/logout', '/login'],
 };
 
 // Defines all possible navigation items in the app

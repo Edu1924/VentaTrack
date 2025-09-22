@@ -38,6 +38,8 @@ export default function HrUsersPage() {
       if (currentUser.role === 'HR' && user.role !== 'Administrator') return true;
       return false;
   }
+  
+  const canCreate = ['Administrator', 'HR'].includes(currentUser.role);
 
   const getRoleBadgeVariant = (role: UserRole) => {
     switch (role) {
@@ -76,7 +78,7 @@ export default function HrUsersPage() {
                     <CardTitle className="font-headline">Lista de Personal</CardTitle>
                     <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
                 </div>
-                { currentUser.role === 'Administrator' && (
+                { canCreate && (
                     <Button asChild>
                       <Link href="/hr/users/new">
                         <UserPlus />

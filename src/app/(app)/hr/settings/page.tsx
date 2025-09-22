@@ -28,6 +28,7 @@ export default function HrSettingsPage() {
 
 
   if (user.role !== 'Administrator') {
+    toast({ variant: 'destructive', title: 'Acceso Denegado' });
     router.push('/dashboard');
   }
 
@@ -78,10 +79,14 @@ export default function HrSettingsPage() {
         description: `La verificación reCAPTCHA ha sido ${enabled ? 'habilitada' : 'deshabilitada'}.`,
     });
   }
+  
+  if (user.role !== 'Administrator') {
+    return null; // Render nothing while redirecting
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="Configuración de RR.HH." />
+      <Header title="Configuración del Sistema" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <div className="grid gap-6 lg:grid-cols-2">
             <Card>
