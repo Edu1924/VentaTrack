@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { user, allMesas } from '@/lib/data';
 import type { Mesa } from '@/lib/types';
-import { PlusCircle, Edit } from 'lucide-react';
+import { PlusCircle, Edit, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function HrSettingsPage() {
@@ -23,6 +23,9 @@ export default function HrSettingsPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const [currentMesa, setCurrentMesa] = React.useState<Mesa | null>(null);
   const [mesaName, setMesaName] = React.useState('');
+  // Simulating a global setting stored in a database
+  const [isRecaptchaEnabled, setIsRecaptchaEnabled] = React.useState(true);
+
 
   if (user.role !== 'Administrator') {
     router.push('/dashboard');
@@ -67,63 +70,93 @@ export default function HrSettingsPage() {
     setCurrentMesa(null);
     setMesaName('');
   };
+  
+  const handleRecaptchaToggle = (enabled: boolean) => {
+    setIsRecaptchaEnabled(enabled);
+    toast({
+        title: 'Configuración de Seguridad Actualizada',
+        description: `La verificación reCAPTCHA ha sido ${enabled ? 'habilitada' : 'deshabilitada'}.`,
+    });
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Configuración de RR.HH." />
       <main className="flex-1 space-y-6 p-4 md:p-6">
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-              <div className="mb-4 sm:mb-0">
-                <CardTitle className="font-headline">Gestionar Mesas</CardTitle>
-                <CardDescription>Añade, edita y habilita o deshabilita las sedes o locaciones de trabajo.</CardDescription>
-              </div>
-              <Button onClick={() => handleOpenDialog(null)}>
-                <PlusCircle />
-                Agregar Nueva Mesa
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="max-h-[70vh] overflow-auto">
-              <Table>
-                <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
-                  <TableRow>
-                    <TableHead>Nombre de la Mesa</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {mesas.map(mesa => (
-                    <TableRow key={mesa.id} className={mesa.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''}>
-                      <TableCell className="font-medium">{mesa.name}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                           <Switch
-                            checked={mesa.status === 'active'}
-                            onCheckedChange={() => handleStatusToggle(mesa.id)}
-                            aria-label={`Estado de ${mesa.name}`}
-                          />
-                          <Badge variant={mesa.status === 'active' ? 'default' : 'secondary'} className={mesa.status === 'active' ? 'bg-green-500' : ''}>
-                            {mesa.status === 'active' ? 'Activa' : 'Inactiva'}
-                          </Badge>
+        <div className="grid gap-6 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                  <div className="mb-4 sm:mb-0">
+                    <CardTitle className="font-headline">Gestionar Mesas</CardTitle>
+                    <CardDescription>Añade, edita y habilita o deshabilita las sedes o locaciones de trabajo.</CardDescription>
+                  </div>
+                  <Button onClick={() => handleOpenDialog(null)}>
+                    <PlusCircle />
+                    Agregar Nueva Mesa
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="max-h-[60vh] overflow-auto">
+                  <Table>
+                    <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
+                      <TableRow>
+                        <TableHead>Nombre de la Mesa</TableHead>
+                        <TableHead>Estado</TableHead>
+                        <TableHead className="text-right">Acciones</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {mesas.map(mesa => (
+                        <TableRow key={mesa.id} className={mesa.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''}>
+                          <TableCell className="font-medium">{mesa.name}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                               <Switch
+                                checked={mesa.status === 'active'}
+                                onCheckedChange={() => handleStatusToggle(mesa.id)}
+                                aria-label={`Estado de ${mesa.name}`}
+                              />
+                              <Badge variant={mesa.status === 'active' ? 'default' : 'secondary'} className={mesa.status === 'active' ? 'bg-green-500' : ''}>
+                                {mesa.status === 'active' ? 'Activa' : 'Inactiva'}
+                              </Badge>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(mesa)}>
+                              <Edit className="h-4 w-4" />
+                              <span className="sr-only">Editar</span>
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Ajustes de Seguridad</CardTitle>
+                    <CardDescription>Configura las opciones de seguridad para el inicio de sesión de los usuarios.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className='flex items-center justify-between rounded-lg border p-4'>
+                        <div>
+                            <h4 className="font-medium flex items-center gap-2"><ShieldCheck />Verificación reCAPTCHA</h4>
+                            <p className="text-sm text-muted-foreground">Requerir a los usuarios pasar una prueba de reCAPTCHA al iniciar sesión.</p>
                         </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => handleOpenDialog(mesa)}>
-                          <Edit className="h-4 w-4" />
-                          <span className="sr-only">Editar</span>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+                        <Switch
+                            checked={isRecaptchaEnabled}
+                            onCheckedChange={handleRecaptchaToggle}
+                            aria-label="Toggle reCAPTCHA"
+                        />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
       </main>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

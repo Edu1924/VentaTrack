@@ -13,7 +13,10 @@ import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail } from 'lucide-react';
 import Image from 'next/image';
 import ReCAPTCHA from 'react-google-recaptcha';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+// In a real app, this setting would come from a database or a global state management solution.
+// For this prototype, we'll simulate it as a simple boolean.
+const IS_RECAPTCHA_ENABLED_GLOBALLY = true;
 
 export default function LoginPage() {
     const router = useRouter();
@@ -23,7 +26,6 @@ export default function LoginPage() {
     const [recaptchaToken, setRecaptchaToken] = React.useState<string | null>(null);
     const [isLoading, setIsLoading] = React.useState(false);
 
-    const isAdministrator = email.toLowerCase() === 'admin@example.com';
     const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
     const handleLogin = (e: React.FormEvent) => {
@@ -42,7 +44,8 @@ export default function LoginPage() {
             return;
         }
 
-        if (foundUser.role === 'Administrator' && !recaptchaToken) {
+        // The reCAPTCHA is checked if it's globally enabled and a site key is provided.
+        if (IS_RECAPTCHA_ENABLED_GLOBALLY && recaptchaSiteKey && !recaptchaToken) {
              toast({
                 variant: 'destructive',
                 title: 'Verificación Requerida',
@@ -53,7 +56,9 @@ export default function LoginPage() {
         }
         
         // In a real app, you would verify the recaptchaToken on the server
-        console.log("Simulating server-side reCAPTCHA validation for token:", recaptchaToken);
+        if (recaptchaToken) {
+            console.log("Simulating server-side reCAPTCHA validation for token:", recaptchaToken);
+        }
 
         setActiveUserId(foundUser.id!);
         
@@ -107,21 +112,12 @@ export default function LoginPage() {
                         </div>
                     </div>
                     
-                    {isAdministrator && (
+                    {IS_RECAPTCHA_ENABLED_GLOBALLY && recaptchaSiteKey && (
                          <div className="flex justify-center">
-                            {recaptchaSiteKey ? (
-                                <ReCAPTCHA
-                                    sitekey={recaptchaSiteKey}
-                                    onChange={setRecaptchaToken}
-                                />
-                            ) : (
-                                <Alert variant="destructive" className="text-xs">
-                                    <AlertTitle>Falta Configuración</AlertTitle>
-                                    <AlertDescription>
-                                        La clave de sitio de reCAPTCHA no está configurada. Crea un archivo `.env.local` y añade `NEXT_PUBLIC_RECAPTCHA_SITE_KEY="..."`.
-                                    </AlertDescription>
-                                </Alert>
-                            )}
+                            <ReCAPTCHA
+                                sitekey={recaptchaSiteKey}
+                                onChange={setRecaptchaToken}
+                            />
                         </div>
                     )}
 
