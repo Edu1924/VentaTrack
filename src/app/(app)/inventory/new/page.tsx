@@ -27,9 +27,13 @@ export default function NewInventoryPage() {
   const { toast } = useToast();
   const router = useRouter();
   
-  if (currentUser.role !== 'Administrator') {
-    router.push('/inventory');
-  }
+  React.useEffect(() => {
+    if (currentUser.role !== 'Administrator') {
+      toast({ variant: 'destructive', title: 'Acceso Denegado' });
+      router.push('/inventory');
+    }
+  }, [router, toast]);
+
 
   const form = useForm<z.infer<typeof posDeviceSchema>>({
     resolver: zodResolver(posDeviceSchema),
@@ -65,6 +69,11 @@ export default function NewInventoryPage() {
   }
 
   const activeMesas = allMesas.filter(m => m.status === 'active');
+  
+  if (currentUser.role !== 'Administrator') {
+    return null; // Render nothing while redirecting
+  }
+
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

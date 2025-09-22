@@ -59,23 +59,26 @@ export default function EditUserPage() {
   React.useEffect(() => {
     if (!userToEdit) {
       notFound();
-    } else {
-        // Reset form with user data when it's found
-        form.reset({
-            name: userToEdit.name,
-            email: userToEdit.email,
-            role: userToEdit.role,
-            mesa: userToEdit.mesa || '',
-            supervisorId: userToEdit.supervisorId || 'none',
-        });
+      return;
     }
-
+    
+    // Check permissions
     const canEdit = (currentUser.role === 'Administrator') || (currentUser.role === 'HR' && userToEdit?.role !== 'Administrator');
     if (!canEdit) {
         toast({ variant: 'destructive', title: 'Acceso Denegado', description: 'No tienes permiso para editar este usuario.' });
         router.push('/hr/users');
+        return;
     }
-  }, [userToEdit, router, toast, form]);
+
+    // Reset form with user data when it's found
+    form.reset({
+        name: userToEdit.name,
+        email: userToEdit.email,
+        role: userToEdit.role,
+        mesa: userToEdit.mesa || '',
+        supervisorId: userToEdit.supervisorId || 'none',
+    });
+  }, [userToEdit, router, toast, form, userId]);
 
   const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
   const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
@@ -107,7 +110,7 @@ export default function EditUserPage() {
   }
   
   if (!userToEdit) {
-    return null;
+    return null; // Render nothing while redirecting
   }
 
   return (

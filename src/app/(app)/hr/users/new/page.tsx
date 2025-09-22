@@ -19,6 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 const userCreateSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres."),
   role: z.custom<UserRole>(),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
@@ -29,15 +30,20 @@ export default function NewUserPage() {
   const router = useRouter();
   
   // Security check: Only administrators can create users
-  if (currentUser.role !== 'Administrator') {
-    router.push('/hr/users');
-  }
+  React.useEffect(() => {
+    if (currentUser.role !== 'Administrator') {
+      toast({ variant: 'destructive', title: 'Acceso Denegado' });
+      router.push('/dashboard');
+    }
+  }, [router, toast]);
+
 
   const form = useForm<z.infer<typeof userCreateSchema>>({
     resolver: zodResolver(userCreateSchema),
     defaultValues: {
         name: '',
         email: '',
+        password: '',
         role: 'Executive',
         mesa: '',
         status: 'active',
@@ -55,6 +61,7 @@ export default function NewUserPage() {
         startDate: new Date().toISOString(),
         name: values.name,
         email: values.email,
+        password: values.password,
         role: values.role,
         mesa: values.mesa,
         status: values.status,
@@ -71,6 +78,10 @@ export default function NewUserPage() {
 
   const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
   const activeMesas = allMesas.filter(m => m.status === 'active');
+  
+  if (currentUser.role !== 'Administrator') {
+    return null; // Render nothing while redirecting
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -106,6 +117,19 @@ export default function NewUserPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                             <Input type="email" {...field} placeholder="usuario@example.com" />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Contraseña</FormLabel>
+                        <FormControl>
+                            <Input type="password" {...field} />
                         </FormControl>
                         <FormMessage />
                     </FormItem>

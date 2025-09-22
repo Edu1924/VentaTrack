@@ -34,41 +34,43 @@ import { user } from '@/lib/data';
 import type { UserRole } from '@/lib/types';
 import { clearActiveUser } from '@/lib/session';
 
+// Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/users/new', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Supervisor: ['/dashboard', '/hr/attendance', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    HR: ['/hr/attendance', '/hr/users', '/hr/settings', '/profile', '/logout', '/login'],
+    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout', '/login'],
 };
 
-
+// Defines all possible navigation items in the app
 const allNavItems = [
-  { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard' },
-  { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia' },
-  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo' },
-  { href: '/hr/users', icon: UserCog, label: 'Personal' },
-  { href: '/hr/settings', icon: Cog, label: 'Configuración'},
-  { href: '/leads', icon: Contact, label: 'Prospectos' },
-  { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta' },
-  { href: '/inventory', icon: Briefcase, label: 'Inventario' },
-  { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS' },
-  { href: '/inventory/new', icon: PlusCircle, label: 'Registrar POS' },
-  { href: '/offers', icon: Tags, label: 'Ofertas' },
-  { href: '/incentives', icon: Gift, label: 'Incentivos' },
-  { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi' },
-  { href: '/profile', icon: User, label: 'Mi Perfil' },
-  { href: '/login', icon: Replace, label: 'Cambiar Usuario', onClick: clearActiveUser },
-  { href: '/logout', icon: LogOut, label: 'Cerrar Sesión' },
+  // Main Routes
+  { href: '/dashboard', icon: LayoutGrid, label: 'Dashboard', group: 'main' },
+  { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia', group: 'main' },
+  { href: '/leads', icon: Contact, label: 'Prospectos', group: 'main' },
+  { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta', group: 'main' },
+  { href: '/inventory', icon: Briefcase, label: 'Inventario', group: 'main' },
+  { href: '/offers', icon: Tags, label: 'Ofertas', group: 'main' },
+  { href: '/incentives', icon: Gift, label: 'Incentivos', group: 'main' },
+  { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi', group: 'main' },
+  
+  // HR Routes (sub-routes are not shown in main nav)
+  { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', group: 'hr' },
+  { href: '/hr/users', icon: UserCog, label: 'Personal', group: 'hr' },
+  { href: '/hr/settings', icon: Cog, label: 'Configuración', group: 'hr'},
+  
+  // Hidden/Action routes (won't be rendered in loops, but used for permission checks)
+  { href: '/hr/users/new', icon: PlusCircle, label: 'Agregar Usuario', group: 'none' },
+  { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS', group: 'none' },
+  { href: '/inventory/new', icon: PlusCircle, label: 'Registrar POS', group: 'none' },
+
+  // User/Auth routes
+  { href: '/profile', icon: User, label: 'Mi Perfil', group: 'user' },
+  { href: '/login', icon: Replace, label: 'Cambiar Usuario', group: 'user', onClick: clearActiveUser },
+  { href: '/logout', icon: LogOut, label: 'Cerrar Sesión', group: 'user' },
 ];
 
-const mainRoutes = [
-    '/dashboard', '/attendance', '/leads',
-    '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info'
-];
-// Note: /inventory/assign and /inventory/new are not main routes
-
-const hrRoutes = ['/hr/attendance', '/hr/users', '/hr/settings'];
 
 export function Nav() {
   const pathname = usePathname();
@@ -77,11 +79,9 @@ export function Nav() {
 
   const isVisible = (href: string) => userNav.includes(href);
   
-  const mainNavItems = allNavItems.filter(item => mainRoutes.includes(item.href) && isVisible(item.href));
-  const hrNavItems = allNavItems.filter(item => hrRoutes.includes(item.href) && isVisible(item.href));
-  const userNavItems = allNavItems.filter(item => ['/profile', '/logout', '/login'].includes(item.href) && isVisible(item.href));
-  
-  const isHrSectionActive = hrRoutes.some(route => pathname.startsWith(route));
+  const mainNavItems = allNavItems.filter(item => item.group === 'main' && isVisible(item.href));
+  const hrNavItems = allNavItems.filter(item => item.group === 'hr' && isVisible(item.href));
+  const userNavItems = allNavItems.filter(item => item.group === 'user' && isVisible(item.href));
 
   return (
     <>
@@ -90,7 +90,7 @@ export function Nav() {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname.startsWith(item.href)}
+            isActive={pathname === item.href}
             tooltip={item.label}
           >
             <Link href={item.href} onClick={item.onClick}>
