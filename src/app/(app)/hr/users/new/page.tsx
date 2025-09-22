@@ -32,7 +32,6 @@ export default function NewUserPage() {
   const router = useRouter();
   const { user: currentUser } = useDashboard();
   
-  // Security check: Only administrators and HR can create users
   React.useEffect(() => {
     if (currentUser && !['Administrator', 'HR'].includes(currentUser.role)) {
       toast({ variant: 'destructive', title: 'Acceso Denegado' });
@@ -199,5 +198,3 @@ export default function NewUserPage() {
     </div>
   );
 }
-
-    
