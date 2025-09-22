@@ -22,6 +22,7 @@ import {
   Replace,
   UserSearch,
   Mail,
+  Wallet,
 } from 'lucide-react';
 
 import {
@@ -38,8 +39,8 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/settings', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Coordinator: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Administrator: ['/dashboard', '/settings', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/commissions', '/profile', '/logout', '/login'],
+    Coordinator: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/commissions', '/profile', '/logout', '/login'],
     Supervisor: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Executive: ['/dashboard', '/settings', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     HR: ['/hr/attendance', '/hr/users', '/settings', '/profile', '/logout', '/login'],
@@ -60,6 +61,7 @@ const allNavItems = [
   // HR Routes (sub-routes are not shown in main nav)
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', group: 'hr' },
   { href: '/hr/users', icon: UserSearch, label: 'Personal', group: 'hr' },
+  { href: '/commissions', icon: Wallet, label: 'Comisiones', group: 'hr' },
   
   // Hidden/Action routes (won't be rendered in loops, but used for permission checks)
   { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS', group: 'none' },
@@ -90,6 +92,8 @@ export function Nav() {
   const hrNavItems = allNavItems.filter(item => item.group === 'hr' && isVisible(item.href));
   const userNavItems = allNavItems.filter(item => item.group === 'user' && isVisible(item.href));
 
+  const hrGroupName = user.role === 'Administrator' ? 'Admin' : 'Coordinación';
+
   return (
     <>
     <SidebarMenu className='flex-1'>
@@ -110,7 +114,7 @@ export function Nav() {
 
       {hrNavItems.length > 0 && (
         <SidebarGroup>
-          <SidebarGroupLabel>RR.HH.</SidebarGroupLabel>
+          <SidebarGroupLabel>{hrGroupName}</SidebarGroupLabel>
           <SidebarGroupContent>
             {hrNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
