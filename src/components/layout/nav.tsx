@@ -38,11 +38,11 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/settings', '/settings/smtp', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Coordinator: ['/dashboard', '/settings/smtp', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Supervisor: ['/dashboard', '/settings/smtp', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Executive: ['/dashboard', '/settings/smtp', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    HR: ['/hr/attendance', '/hr/users', '/settings/smtp', '/profile', '/logout', '/login'],
+    Administrator: ['/dashboard', '/settings', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Coordinator: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Supervisor: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Executive: ['/dashboard', '/settings', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    HR: ['/hr/attendance', '/hr/users', '/settings', '/profile', '/logout', '/login'],
 };
 
 // Defines all possible navigation items in the app
@@ -56,7 +56,6 @@ const allNavItems = [
   { href: '/offers', icon: Tags, label: 'Ofertas', group: 'main' },
   { href: '/incentives', icon: Gift, label: 'Incentivos', group: 'main' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi', group: 'main' },
-  { href: '/settings', icon: Cog, label: 'Configuración', group: 'main' },
   
   // HR Routes (sub-routes are not shown in main nav)
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', group: 'hr' },
@@ -68,7 +67,7 @@ const allNavItems = [
 
   // User/Auth routes
   { href: '/profile', icon: User, label: 'Mi Perfil', group: 'user' },
-  { href: '/settings/smtp', icon: Mail, label: 'Ajustes de Correo', group: 'user' },
+  { href: '/settings', icon: Cog, label: 'Configuración', group: 'user' },
   { href: '/login', icon: Replace, label: 'Cambiar Usuario', group: 'user', onClick: clearActiveUser },
   { href: '/logout', icon: LogOut, label: 'Cerrar Sesión', group: 'user' },
 ];
