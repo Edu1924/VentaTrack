@@ -57,9 +57,12 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
 
   const watchedRole = form.watch('role');
 
+  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
+  const activeMesas = React.useMemo(() => allMesas.filter(m => m.status === 'active'), []);
+
   React.useEffect(() => {
     if (watchedRole !== 'Executive') {
-      form.setValue('supervisorId', undefined);
+      form.setValue('supervisorId', 'none');
     }
   }, [watchedRole, form]);
 
@@ -85,10 +88,8 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
       title: 'Usuario Creado',
       description: `El perfil para ${values.name} ha sido creado exitosamente.`,
     });
+    form.reset();
   }
-  
-  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), []);
-  const activeMesas = allMesas.filter(m => m.status === 'active');
   
   if (!currentUser) return null;
 
@@ -155,7 +156,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                       ))}
                     </SelectContent>
                   </Select>
-                  {currentUser.role !== 'Administrator' && <p className='text-xs text-muted-foreground'>Solo los Administradores pueden asignar el rol de Administrador.</p>}
+                  {currentUser.role !== 'Administrator' && <FormDescription className='text-xs text-muted-foreground'>Solo los Administradores pueden asignar el rol de Administrador.</FormDescription>}
                   <FormMessage />
                 </FormItem>
               )}
