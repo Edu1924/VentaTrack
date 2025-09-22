@@ -94,22 +94,25 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function fetchMotivationalData() {
-      // HR and Supervisors who don't sell should not see these motivational messages
-      if (user.role === 'HR' || user.role === 'Supervisor' || !posDevices || posDevices.length === 0) {
+      // HR roles don't get these messages.
+      if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
         setLoading(false);
         return;
       }
       try {
         setLoading(true);
-        const phraseResponse = await generateMotivationalPhrase();
-        setMotivationalPhrase(phraseResponse.phrase);
+        // Supervisors don't need a personal motivational phrase, they get the alert.
+        if (user.role !== 'Supervisor') {
+            const phraseResponse = await generateMotivationalPhrase();
+            setMotivationalPhrase(phraseResponse.phrase);
+        } else {
+            setMotivationalPhrase("¡Revisa el rendimiento de tu equipo y llévalos al siguiente nivel!");
+        }
         
-        const relevantDevices = user.role === 'Supervisor' 
-            ? posDevices.filter(d => d.mesa === user.mesa) 
-            : posDevices;
+        const relevantDevices = posDevices; // Supervisors already have devices filtered by mesa
 
         const inactiveDevicesCount = relevantDevices.filter(
-            d => (d.gpv_m0 < 400 || d.trx_m0 < 3) && (d.gpv_m0 > 0 || d.trx_m0 > 0)
+            d => (d.gpv_m0 < 400 || d.trx_m0 < 3)
         ).length;
 
         if (inactiveDevicesCount > 0) {
@@ -161,8 +164,8 @@ export default function DashboardPage() {
                         <SalesChart devices={posDevices} />
                     </div>
                     <div className="flex flex-col gap-6">
-                        { user.role !== 'Supervisor' && <CommissionDetails totalGpvForBonus={totalGpvForBonus} /> }
-                        <SalesReport />
+                        <CommissionDetails totalGpvForBonus={totalGpvForBonus} />
+                        { user.role !== 'Supervisor' && <SalesReport /> }
                     </div>
                 </div>
                 <PosTrackingTable devices={posDevices} />

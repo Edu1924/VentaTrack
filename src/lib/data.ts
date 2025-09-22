@@ -86,10 +86,18 @@ export const allUsers: User[] = [
 ];
 
 // Main user for the session
-let currentUser: User = adminUser;
+let currentUser: User = allUsers[0]; // Default to admin
 if (typeof window !== 'undefined') {
     const activeUserId = getActiveUserId();
-    currentUser = allUsers.find(u => u.id === activeUserId) || allUsers[0]; // Fallback to admin if not found or null
+    const foundUser = allUsers.find(u => u.id === activeUserId);
+    if (foundUser) {
+        currentUser = foundUser;
+    } else {
+        // If no user is found in session, default to a guest-like state or the first user
+        // For this app's logic, we'll stick with the admin as a safe default.
+        // In a real app, you might redirect to login here.
+        currentUser = allUsers[0];
+    }
 }
 export const user = currentUser;
 
