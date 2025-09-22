@@ -24,12 +24,15 @@ import { es } from 'date-fns/locale';
 import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { formatInTimeZone } from 'date-fns-tz';
+import { NewUserForm } from './components/new-user-form';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 export default function HrUsersPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
   const [users, setUsers] = useState<User[]>(initialUsers);
+  const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   
   useEffect(() => {
     if (!currentUser) return;
@@ -73,6 +76,11 @@ export default function HrUsersPage() {
         return u;
     }));
   };
+  
+  const handleUserAdded = (newUser: User) => {
+    setUsers(prevUsers => [newUser, ...prevUsers]);
+    setIsNewUserDialogOpen(false);
+  };
 
   if (!currentUser) {
     return null; // or a loading skeleton
@@ -90,11 +98,9 @@ export default function HrUsersPage() {
                     <CardDescription>Directorio de todos los usuarios del sistema.</CardDescription>
                 </div>
                 { canCreate && (
-                    <Button asChild>
-                      <Link href="/hr/users/new">
-                        <UserPlus />
-                        Agregar Nuevo Usuario
-                      </Link>
+                    <Button onClick={() => setIsNewUserDialogOpen(true)}>
+                      <UserPlus />
+                      Agregar Nuevo Usuario
                     </Button>
                 )}
             </div>
@@ -170,8 +176,17 @@ export default function HrUsersPage() {
           </CardContent>
         </Card>
       </main>
+      
+      <Dialog open={isNewUserDialogOpen} onOpenChange={setIsNewUserDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-headline">Crear un Nuevo Perfil</DialogTitle>
+            <DialogDescription>Completa los detalles para registrar un nuevo usuario en el sistema.</DialogDescription>
+          </DialogHeader>
+          <NewUserForm onUserAdded={handleUserAdded} />
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
-
-    

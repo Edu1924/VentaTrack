@@ -36,11 +36,11 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/users/new', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Administrator: ['/dashboard', '/hr/attendance', '/hr/users', '/hr/settings', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Coordinator: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Supervisor: ['/dashboard', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    HR: ['/hr/attendance', '/hr/users', '/hr/users/new', '/profile', '/logout', '/login'],
+    HR: ['/hr/attendance', '/hr/users', '/profile', '/logout', '/login'],
 };
 
 // Defines all possible navigation items in the app
@@ -61,7 +61,6 @@ const allNavItems = [
   { href: '/hr/settings', icon: Cog, label: 'Configuración', group: 'hr'},
   
   // Hidden/Action routes (won't be rendered in loops, but used for permission checks)
-  { href: '/hr/users/new', icon: PlusCircle, label: 'Agregar Usuario', group: 'none' },
   { href: '/inventory/assign', icon: CheckCheck, label: 'Asignar POS', group: 'none' },
   { href: '/inventory/new', icon: PlusCircle, label: 'Registrar POS', group: 'none' },
 
@@ -149,5 +148,3 @@ export function Nav() {
     </>
   );
 }
-
-    
