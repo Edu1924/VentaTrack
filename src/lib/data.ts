@@ -58,16 +58,45 @@ export const allUsers: User[] = [
       id: 'usr_2', name: 'Ana García (Ejec.)', email: 'executive.ana@example.com', password: 'password122',
       avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
       supervisorId: 'usr_4',
-      deaxCode: 'DEAX40368414', // Example DEAX
+      deaxCode: 'DEAX40368414',
       dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20T00:00:00Z'
     },
     { 
       id: 'usr_3', name: 'Carlos Ray (Ejec.)', email: 'executive.carlos@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima', status: 'inactive',
       supervisorId: 'usr_4',
-      deaxCode: 'DEAX40189325', // Example DEAX
+      deaxCode: 'DEAX40189325', 
       dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
     },
+     { 
+      id: 'usr_new_1', name: 'CESAR HUAPAYA', email: 'cesar.huapaya@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/11/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
+      supervisorId: 'usr_4', // Reports to Maria Rodriguez
+      deaxCode: 'DEAX47883287',
+      dni: '10203040', phone: '987654321', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+     { 
+      id: 'usr_new_2', name: 'VANESA TARRILLO', email: 'vanesa.tarrillo@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/12/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
+      supervisorId: 'usr_4', // Reports to Maria Rodriguez
+      deaxCode: 'DEAX47883287', // Note: Same DEAX as Cesar in the provided data
+      dni: '20304050', phone: '987654322', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+     { 
+      id: 'usr_new_3', name: 'EVELING QUISPE', email: 'eveling.quispe@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/13/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
+      supervisorId: 'usr_4', // Reports to Maria Rodriguez
+      deaxCode: 'DEAX26622137',
+      dni: '30405060', phone: '987654323', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    { 
+      id: 'usr_new_4', name: 'JUAN JHONATHAN LINDO TORRES', email: 'juan.lindo@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/14/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
+      supervisorId: 'usr_4', // Reports to Maria Rodriguez
+      deaxCode: 'DEAX46369175',
+      dni: '40506070', phone: '987654324', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+
     // SUPERVISOR AREQUIPA
     { 
       id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'supervisor.arequipa@example.com', password: 'password123',
@@ -78,17 +107,17 @@ export const allUsers: User[] = [
     },
     // EXECUTIVE AREQUIPA (managed by Andrés Iniesta)
     { 
-      id: 'usr_5', name: 'Pedro Pascal (Ejec.)', email: 'executive.pedro@example.com', password: 'password123',
+      id: 'usr_5', name: 'Carlos Bendezu', email: 'carlos.bendezu@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa', status: 'active',
       supervisorId: 'usr_sup_2',
-      deaxCode: 'DEAX77334195', // Example DEAX for Carlos Bendezu in sheet
+      deaxCode: 'DEAX77334195',
       dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10T00:00:00Z'
     },
-    // UNASSIGNED EXECUTIVE
+    // UNASSIGNED EXECUTIVE / OTHER MESA
     { 
-      id: 'usr_8', name: 'Sofia Vergara (Ejec.)', email: 'executive.sofia@example.com', password: 'password123',
+      id: 'usr_8', name: 'EVANG', email: 'evang@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo', status: 'active',
-      deaxCode: 'DEAX16597144', // Example DEAX for EVANG
+      deaxCode: 'DEAX16597144',
       dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
 ];
@@ -150,7 +179,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,     // Oct (M3)
     trx_m3: 0,
-    assignedTo: 'Pedro Pascal (Ejec.)',
+    assignedTo: 'Carlos Bendezu',
     cod_vendedor: 'DEAX77334195',
     assignmentStatus: 'Accepted',
     mesa: 'Arequipa',
@@ -191,7 +220,7 @@ export const posDevices: PosDevice[] = [
     trx_m2: 30,
     gpv_m3: 1100.00, // Sep (M3)
     trx_m3: 35,
-    assignedTo: 'Sofia Vergara (Ejec.)',
+    assignedTo: 'EVANG',
     cod_vendedor: 'DEAX16597144',
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
