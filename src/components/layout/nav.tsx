@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -111,7 +110,7 @@ export function Nav() {
     <SidebarMenu className='flex-1'>
       {mainNavItems.map((item) => (
         <SidebarMenuItem key={item.href}>
-          <Link href={item.href} passHref>
+          <Link href={item.href} passHref legacyBehavior>
             <SidebarMenuButton
               isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
               tooltip={item.label}
@@ -134,7 +133,7 @@ export function Nav() {
               <SidebarGroupContent>
                 {groupItems.map((item) => (
                   <SidebarMenuItem key={item.href}>
-                     <Link href={item.href} passHref>
+                     <Link href={item.href} passHref legacyBehavior>
                       <SidebarMenuButton
                         isActive={pathname.startsWith(item.href)}
                         tooltip={item.label}
@@ -155,7 +154,7 @@ export function Nav() {
     <SidebarMenu>
         {userNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-               <Link href={item.href} passHref onClick={item.onClick}>
+               <Link href={item.href} passHref legacyBehavior onClick={item.onClick}>
                 <SidebarMenuButton
                   isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}

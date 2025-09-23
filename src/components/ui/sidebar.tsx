@@ -197,7 +197,7 @@ const Sidebar = React.forwardRef<
     return (
       <div
         ref={ref}
-        className={cn("hidden md:flex flex-col h-screen duration-200 transition-[width] ease-linear bg-sidebar text-sidebar-foreground", 
+        className={cn("hidden md:flex flex-col h-screen duration-200 transition-[width] ease-linear bg-sidebar text-sidebar-foreground z-40", 
           "group-data-[collapsible=icon]:w-[--sidebar-width-icon]",
           state === 'expanded' ? "w-[--sidebar-width]" : "w-[--sidebar-width-icon]",
           className
@@ -346,7 +346,7 @@ const SidebarGroup = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+      className={cn("relative flex w-full min-w-0 flex-col px-2", className)}
       {...props}
     />
   )
@@ -419,7 +419,7 @@ const SidebarMenu = React.forwardRef<
   <ul
     ref={ref}
     data-sidebar="menu"
-    className={cn("flex w-full min-w-0 flex-col gap-1", className)}
+    className={cn("flex w-full min-w-0 flex-col gap-1 p-2", className)}
     {...props}
   />
 ))

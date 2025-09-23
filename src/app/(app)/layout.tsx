@@ -82,12 +82,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   )}
               </SidebarFooter>
             </Sidebar>
-            <main className="flex-1 flex flex-col">
+            <div className="flex flex-1 flex-col">
                 <Header {...headerProps} />
-                <div className="flex-1 overflow-auto">
+                <main className="flex-1 overflow-y-auto">
                     {children}
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
       </SidebarProvider>
     </DashboardContext.Provider>
