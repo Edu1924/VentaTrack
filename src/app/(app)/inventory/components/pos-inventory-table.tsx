@@ -91,7 +91,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   const visibleDevices = React.useMemo(() => {
     if (!user) return [];
     
-    let devicesForUser: PosDevice[] = [];
+    let devicesForUser: PosDevice[];
     switch (user.role) {
       case 'Administrator':
       case 'HR':
