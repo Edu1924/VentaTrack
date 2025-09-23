@@ -21,7 +21,7 @@ import { allUsers as initialUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
-import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch, Upload } from 'lucide-react';
+import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch, Upload, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { formatInTimeZone } from 'date-fns-tz';
 import { NewUserForm } from './components/new-user-form';

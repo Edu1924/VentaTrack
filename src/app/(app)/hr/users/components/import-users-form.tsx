@@ -5,8 +5,8 @@ import * as React from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { UploadCloud, Loader2 } from 'lucide-react';
-import Papa from 'papaparse';
+import { UploadCloud, Loader2, Download } from 'lucide-react';
+import Papa, { unparse } from 'papaparse';
 import type { User, UserRole } from '@/lib/types';
 import { allUsers } from '@/lib/data'; // to find supervisor IDs
 
@@ -41,6 +41,37 @@ export function ImportUsersForm({ onUsersImported }: ImportUsersFormProps) {
     
     const handleUploadClick = () => {
         fileInputRef.current?.click();
+    };
+
+    const handleDownloadTemplate = () => {
+        const sampleData = [
+            {
+                name: 'Juan Ejemplo',
+                email: 'juan.ejemplo@email.com',
+                deaxCode: 'DEAX12345678',
+                role: 'Executive',
+                mesa: 'MESA 1',
+                supervisorEmail: 'supervisor.lima@example.com'
+            },
+            {
+                name: 'Maria Muestra',
+                email: 'maria.muestra@email.com',
+                deaxCode: 'DEAX87654321',
+                role: 'Executive',
+                mesa: 'Arequipa',
+                supervisorEmail: 'supervisor.arequipa@example.com'
+            }
+        ];
+
+        const csv = unparse(sampleData, { header: true });
+        const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'plantilla_usuarios.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     const processAndImport = () => {
@@ -120,9 +151,15 @@ export function ImportUsersForm({ onUsersImported }: ImportUsersFormProps) {
     return (
         <div className="space-y-6 py-4">
             <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                    Asegúrate de que tu archivo CSV contenga las siguientes columnas: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">{REQUIRED_COLUMNS.join(', ')}</code>.
-                </p>
+                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <p className="text-sm text-muted-foreground flex-1">
+                        Asegúrate de que tu archivo CSV contenga las columnas: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">name, email, deaxCode, role, mesa, supervisorEmail</code>.
+                    </p>
+                    <Button onClick={handleDownloadTemplate} variant="link" size="sm">
+                        <Download />
+                        Descargar Plantilla
+                    </Button>
+                </div>
                 <Input
                     type="file"
                     ref={fileInputRef}
