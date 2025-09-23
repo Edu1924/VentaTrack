@@ -214,7 +214,7 @@ export default function HrUsersPage() {
             <DialogTitle className="font-headline">Importar Usuarios desde CSV</DialogTitle>
             <DialogDescription>Sube un archivo CSV con las columnas requeridas para añadir usuarios masivamente.</DialogDescription>
           </DialogHeader>
-          <ImportUsersForm onUsersImported={handleUsersImported} />
+          <ImportUsersForm onUsersImported={handleUsersImported} allCurrentUsers={users} />
         </DialogContent>
       </Dialog>
 

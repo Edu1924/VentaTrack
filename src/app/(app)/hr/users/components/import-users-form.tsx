@@ -8,15 +8,15 @@ import { Input } from '@/components/ui/input';
 import { UploadCloud, Loader2, Download } from 'lucide-react';
 import Papa, { unparse } from 'papaparse';
 import type { User, UserRole } from '@/lib/types';
-import { allUsers } from '@/lib/data'; // to find supervisor IDs
 
 interface ImportUsersFormProps {
     onUsersImported: (users: User[]) => void;
+    allCurrentUsers: User[];
 }
 
 const REQUIRED_COLUMNS = ['name', 'email', 'deaxCode', 'role', 'mesa', 'supervisorEmail'];
 
-export function ImportUsersForm({ onUsersImported }: ImportUsersFormProps) {
+export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUsersFormProps) {
     const { toast } = useToast();
     const [file, setFile] = React.useState<File | null>(null);
     const [fileName, setFileName] = React.useState<string>('');
@@ -109,7 +109,7 @@ export function ImportUsersForm({ onUsersImported }: ImportUsersFormProps) {
                 }
 
                 const newUsers: User[] = (results.data as any[]).map(row => {
-                    const supervisor = allUsers.find(u => u.email === row.supervisorEmail);
+                    const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
                     const newUser: User = {
                         id: `usr_${Date.now()}_${Math.random()}`,
                         name: row.name,
