@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -68,7 +67,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     }
   };
 
-  const getTeamMemberIDs = (currentUser: User): string[] => {
+  const getTeamMemberIDs = React.useCallback((currentUser: User): string[] => {
     if (!currentUser) return [];
     const teamIDs: string[] = [currentUser.id];
 
@@ -76,7 +75,8 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
         teamIDs.push(...myExecutives.map(u => u.id));
     } else if (currentUser.role === 'Coordinator') {
-        const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
+        const mySupervisorIds = currentUser.team || [];
+        const mySupervisors = allUsers.filter(u => mySupervisorIds.includes(u.id!));
         teamIDs.push(...mySupervisors.map(u => u.id));
         for (const supervisor of mySupervisors) {
             const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
@@ -85,7 +85,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     }
     
     return teamIDs;
-  };
+  }, []);
 
 
   const visibleDevices = React.useMemo(() => {
@@ -98,14 +98,15 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         devicesForUser = devices; // Admins and HR see all devices
         break;
       case 'Executive':
-        devicesForUser = devices.filter(device => device.possessedBy === user.id || (device.assignedTo && device.assignedTo === user.name));
+        devicesForUser = devices.filter(device => device.possessedBy === user.id || device.assignedTo === user.name);
         break;
       case 'Supervisor':
       case 'Coordinator':
         const teamIDs = getTeamMemberIDs(user);
+        const teamNames = teamIDs.map(id => usersById[id]?.name).filter(Boolean);
         devicesForUser = devices.filter(device => 
           (device.possessedBy && teamIDs.includes(device.possessedBy)) || 
-          (device.assignedTo && allUsers.some(u => u.name === device.assignedTo && teamIDs.includes(u.id)))
+          (device.assignedTo && teamNames.includes(device.assignedTo))
         );
         break;
       default:
@@ -113,11 +114,9 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         break;
     }
     return devicesForUser;
-  }, [devices, user]);
+  }, [devices, user, getTeamMemberIDs, usersById]);
 
   const filteredDevices = React.useMemo(() => {
-    if (!visibleDevices) return [];
-
     return visibleDevices
       .filter((device) => {
         const operationalStatusInfo = getOperationalStatus(device);
