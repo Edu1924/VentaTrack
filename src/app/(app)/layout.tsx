@@ -5,9 +5,8 @@ import React, { useState, createContext, useContext, useMemo, useEffect } from '
 import {
   Sidebar,
   SidebarContent,
-  SidebarHeader,
-  SidebarProvider,
   SidebarFooter,
+  SidebarProvider,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -43,7 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <DashboardContext.Provider value={contextValue}>
       <SidebarProvider>
-         <div className="flex min-h-screen bg-background">
+         <div className="flex min-h-screen bg-sidebar">
             <Sidebar>
               <SidebarContent>
                 <Nav />
@@ -74,11 +73,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   )}
               </SidebarFooter>
             </Sidebar>
-            <div className="flex flex-1 flex-col">
-                <main className="flex-1 overflow-y-auto">
-                    {children}
-                </main>
-            </div>
+            <main className="flex-1 overflow-y-auto bg-background rounded-l-lg">
+                {children}
+            </main>
         </div>
       </SidebarProvider>
     </DashboardContext.Provider>
