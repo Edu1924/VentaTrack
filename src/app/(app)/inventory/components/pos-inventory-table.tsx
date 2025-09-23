@@ -39,7 +39,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   
   const usersById = React.useMemo(() => {
     return allUsers.reduce((acc, u) => {
-        acc[u.id] = u;
+        if (u.id) acc[u.id] = u;
         return acc;
     }, {} as Record<string, User>);
   }, []);
@@ -91,25 +91,31 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   const visibleDevices = React.useMemo(() => {
     if (!user) return [];
     
+    let devicesForUser: PosDevice[] = [];
     switch (user.role) {
       case 'Administrator':
       case 'HR':
-        return devices; // Admins and HR see all devices
+        devicesForUser = devices; // Admins and HR see all devices
+        break;
       case 'Executive':
-        return devices.filter(device => device.possessedBy === user.id || device.assignedTo === user.name);
+        devicesForUser = devices.filter(device => device.possessedBy === user.id || device.assignedTo === user.name);
+        break;
       case 'Supervisor':
       case 'Coordinator':
         const teamIDs = getTeamMemberIDs(user);
-        return devices.filter(device => 
+        devicesForUser = devices.filter(device => 
           (device.possessedBy && teamIDs.includes(device.possessedBy)) || 
           (device.assignedTo && allUsers.find(u => u.name === device.assignedTo && u.id && teamIDs.includes(u.id)))
         );
+        break;
       default:
-        return [];
+        devicesForUser = [];
+        break;
     }
+    return devicesForUser;
   }, [devices, user]);
 
-  const filteredDevices = visibleDevices.filter((device) => {
+  const filteredDevices = (visibleDevices || []).filter((device) => {
     const operationalStatusInfo = getOperationalStatus(device);
     const operationalStatusLabel = operationalStatusInfo.label.toLowerCase().replace(' ', '-');
     const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(/\s+/g, '-');
@@ -128,13 +134,13 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     return matchesSearch && matchesOperationalStatus && matchesAssignmentStatus;
   });
   
-  const deviceCounts = visibleDevices.reduce((acc, device) => {
+  const deviceCounts = (visibleDevices || []).reduce((acc, device) => {
     const status = getOperationalStatus(device).label;
     if(status === 'Activo') acc.active++;
     else if(status === 'Baja Actividad') acc.lowActivity++;
     else acc.inactive++;
     return acc;
-  }, { active: 0, lowActivity: 0, inactive: 0, total: visibleDevices.length });
+  }, { active: 0, lowActivity: 0, inactive: 0, total: (visibleDevices || []).length });
 
   return (
     <Card>
