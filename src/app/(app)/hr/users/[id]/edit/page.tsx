@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { notFound, useParams, useRouter } from 'next/navigation';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { allUsers, allMesas } from '@/lib/data';
@@ -133,7 +133,7 @@ export default function EditUserPage() {
             <CardDescription>Ajusta los detalles del perfil del usuario.</CardDescription>
           </CardHeader>
           <CardContent>
-            <FormProvider {...form}>
+            <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
                   control={form.control}
@@ -200,7 +200,7 @@ export default function EditUserPage() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="none">Sin Supervisor</SelectItem>
-                            {supervisors.map(s => (<SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>))}
+                            {supervisors.map(s => (<SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>))}
                           </SelectContent>
                         </Select>
                         <FormDescription>Asigna este ejecutivo a un equipo.</FormDescription>
@@ -228,14 +228,10 @@ export default function EditUserPage() {
                   {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Cambios'}
                 </Button>
               </form>
-            </FormProvider>
+            </Form>
           </CardContent>
         </Card>
       </main>
     </div>
   );
 }
-
-    
-
-    

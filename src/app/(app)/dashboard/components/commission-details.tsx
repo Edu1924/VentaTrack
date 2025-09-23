@@ -41,7 +41,7 @@ export function CommissionDetails({ totalGpvForBonus }: CommissionDetailsProps) 
         {(user?.role === 'Administrator') && (
            <div className="space-y-2">
               <h3 className="font-semibold">Comisión (Mes Actual)</h3>
-              <p className="text-3xl font-bold font-headline text-primary">S/ 2,450.75</p>
+              <p className="font-headline text-3xl font-bold text-primary">S/ 2,450.75</p>
               <p className="text-xs text-muted-foreground">Este monto es un consolidado. Usa la página de comisiones para el detalle.</p>
           </div>
         )}

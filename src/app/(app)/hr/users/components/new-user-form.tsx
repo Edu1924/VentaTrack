@@ -207,7 +207,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                   </FormControl>
                   <SelectContent>
                     <SelectItem value="none">Sin Supervisor</SelectItem>
-                    {supervisors.map(s => (<SelectItem key={s.id} value={s.id!}>{s.name}</SelectItem>))}
+                    {supervisors.map(s => (<SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>))}
                   </SelectContent>
                 </Select>
                 <FormDescription>Asigna este ejecutivo a un equipo.</FormDescription>
