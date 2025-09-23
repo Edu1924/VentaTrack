@@ -128,6 +128,13 @@ export const allUsers: User[] = [
       deaxCode: 'DEAX99998888',
       dni: '70809000', phone: '987654326', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
     },
+    { 
+      id: 'usr_deax40368414', name: 'Vendedor PET SHOP', email: 'petshop.seller@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/17/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
+      deaxCode: 'DEAX40368414', 
+      supervisorId: 'usr_4',
+      dni: '80900010', phone: '987654327', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
 ];
 
 // Main user for the session
@@ -233,7 +240,7 @@ export const posDevices: PosDevice[] = [
     {
       id_merchant: "200000000166688", num_serie: "P3C3240701001486", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "PET SHOP EMPATADOS",
       saleDate: "2025-08-01T10:00:00Z", gpv_m0: 1300.00, trx_m0: 10.00, gpv_m1: 186.30, trx_m1: 4.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX40368414", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX40368414", assignedTo: "Vendedor PET SHOP", mesa: "MESA 2", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000166636", num_serie: "P3C3240701005652", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "MYN ATELIER",
