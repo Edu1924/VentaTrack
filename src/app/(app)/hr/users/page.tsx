@@ -21,10 +21,11 @@ import { allUsers as initialUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
-import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch } from 'lucide-react';
+import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { formatInTimeZone } from 'date-fns-tz';
 import { NewUserForm } from './components/new-user-form';
+import { ImportUsersForm } from './components/import-users-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 export default function HrUsersPage() {
@@ -33,6 +34,7 @@ export default function HrUsersPage() {
   const { user: currentUser } = useDashboard();
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
+  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   
   useEffect(() => {
     if (!currentUser) return;
@@ -50,6 +52,7 @@ export default function HrUsersPage() {
   }
   
   const canCreate = currentUser && ['Administrator', 'HR'].includes(currentUser.role);
+  const canImport = currentUser && currentUser.role === 'Administrator';
 
   const getRoleBadgeVariant = (role: UserRole) => {
     switch (role) {
@@ -81,6 +84,11 @@ export default function HrUsersPage() {
     setUsers(prevUsers => [newUser, ...prevUsers]);
     setIsNewUserDialogOpen(false);
   };
+  
+  const handleUsersImported = (newUsers: User[]) => {
+    setUsers(prevUsers => [...newUsers, ...prevUsers]);
+    setIsImportDialogOpen(false);
+  };
 
   if (!currentUser) {
     return null; // or a loading skeleton
@@ -92,17 +100,25 @@ export default function HrUsersPage() {
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
           <CardHeader>
-             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                 <div className='mb-4 sm:mb-0'>
                     <CardTitle className="font-headline">Lista de Personal</CardTitle>
                     <CardDescription>Directorio de todos los usuarios del sistema. Haz clic en un usuario para ver su perfil detallado.</CardDescription>
                 </div>
-                { canCreate && (
-                    <Button onClick={() => setIsNewUserDialogOpen(true)}>
-                      <UserPlus />
-                      Agregar Nuevo Usuario
-                    </Button>
-                )}
+                <div className="flex flex-col sm:flex-row gap-2">
+                  { canImport && (
+                      <Button onClick={() => setIsImportDialogOpen(true)} variant="outline">
+                        <Upload />
+                        Importar Usuarios (CSV)
+                      </Button>
+                  )}
+                  { canCreate && (
+                      <Button onClick={() => setIsNewUserDialogOpen(true)}>
+                        <UserPlus />
+                        Agregar Nuevo Usuario
+                      </Button>
+                  )}
+                </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -189,6 +205,16 @@ export default function HrUsersPage() {
             <DialogDescription>Completa los detalles para registrar un nuevo usuario en el sistema.</DialogDescription>
           </DialogHeader>
           <NewUserForm onUserAdded={handleUserAdded} />
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-headline">Importar Usuarios desde CSV</DialogTitle>
+            <DialogDescription>Sube un archivo CSV con las columnas requeridas para añadir usuarios masivamente.</DialogDescription>
+          </DialogHeader>
+          <ImportUsersForm onUsersImported={handleUsersImported} />
         </DialogContent>
       </Dialog>
 
