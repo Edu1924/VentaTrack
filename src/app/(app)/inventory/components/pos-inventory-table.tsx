@@ -35,10 +35,10 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   const [assignmentStatusFilter, setAssignmentStatusFilter] = React.useState('all');
 
   const getOperationalStatus = (device: PosDevice) => {
-    if (device.gpv_m0 >= 400 && device.trx_m0 >= 3) {
+    if (device.gpv_m0 >= 400) {
       return { label: 'Activo', variant: 'default', className: 'bg-green-100 text-green-800 border-green-200' };
     }
-    if (device.gpv_m0 > 0 || device.trx_m0 > 0) {
+    if (device.gpv_m0 > 0) {
       return { label: 'Baja Actividad', variant: 'secondary' };
     }
     return { label: 'Inactivo', variant: 'destructive' };
