@@ -462,8 +462,7 @@ const sidebarMenuButtonVariants = cva(
 
 const SidebarMenuButton = React.forwardRef<
   HTMLButtonElement,
-  React.ComponentProps<"button"> & {
-    as?: string | React.ElementType,
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
     asChild?: boolean
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
@@ -471,7 +470,6 @@ const SidebarMenuButton = React.forwardRef<
 >(
   (
     {
-      as: Comp = "button",
       asChild,
       isActive = false,
       variant = "default",
@@ -485,9 +483,7 @@ const SidebarMenuButton = React.forwardRef<
   ) => {
     const { isMobile, state } = useSidebar()
     
-    if (asChild) {
-      Comp = Slot;
-    }
+    const Comp = asChild ? Slot : 'button';
 
     const buttonContent = (
       <Comp

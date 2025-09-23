@@ -114,7 +114,6 @@ export function Nav() {
             <SidebarMenuButton
               isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
               tooltip={item.label}
-              as="a"
             >
               <item.icon />
               <span>{item.label}</span>
@@ -137,7 +136,6 @@ export function Nav() {
                       <SidebarMenuButton
                         isActive={pathname.startsWith(item.href)}
                         tooltip={item.label}
-                        as="a"
                       >
                         <item.icon />
                         <span>{item.label}</span>
@@ -158,7 +156,6 @@ export function Nav() {
                 <SidebarMenuButton
                   isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
-                  as="a"
                 >
                     <item.icon />
                     <span>{item.label}</span>
