@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { posDevices, allUsers } from '@/lib/data';
+import { allPosDevices, allUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { CheckCheck, Loader2 } from 'lucide-react';
 import type { UserRole, PosDevice } from '@/lib/types';
@@ -31,7 +31,7 @@ export default function AssignPosToExecutivePage() {
             router.push('/inventory');
         } else {
              // Supervisors can only assign devices they possess
-            const myDevices = posDevices.filter(d => d.possessedBy === user.id && d.assignmentStatus === 'In Possession');
+            const myDevices = allPosDevices.filter(d => d.possessedBy === user.id && d.assignmentStatus === 'In Possession');
             setDevicesInPossession(myDevices);
         }
     }, [user, router]);
@@ -64,7 +64,7 @@ export default function AssignPosToExecutivePage() {
             const executive = allUsers.find(u => u.id === selectedExecutive);
             
             selectedDevices.forEach(deviceSerie => {
-                const device = posDevices.find(d => d.num_serie === deviceSerie);
+                const device = allPosDevices.find(d => d.num_serie === deviceSerie);
                 if (device && executive) {
                     device.possessedBy = executive.id;
                     device.assignmentStatus = 'In Possession';
