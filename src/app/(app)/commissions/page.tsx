@@ -36,7 +36,7 @@ export default function CommissionsPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useDashboard();
-    const [selectedPeriod, setSelectedPeriod] = React.useState<CommissionPeriod>('pay_m2');
+    const [selectedPeriod, setSelectedPeriod] = React.useState<CommissionPeriod>('pay_m1');
     const [selectedMesa, setSelectedMesa] = React.useState<string>('all');
     const [selectedExecutiveId, setSelectedExecutiveId] = React.useState<string>('');
     
@@ -171,7 +171,7 @@ export default function CommissionsPage() {
         }
 
         // Use a simulated "now" for consistent calculations based on 2025 data
-        const now = new Date('2025-09-22T12:00:00Z'); 
+        const now = new Date(); 
         setCalculationDate(now);
 
         let finalDetails: ExecutiveCommissionDetails[] = [];
@@ -354,5 +354,6 @@ export default function CommissionsPage() {
     );
 }
 
+    
     
     

@@ -121,6 +121,13 @@ export const allUsers: User[] = [
       deaxCode: 'DEAX40189325', // Shared with CESAR GARAY
       dni: '60708090', phone: '987654325', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
+    {
+      id: 'usr_jean_pierre', name: 'Jean Pierre Raúl Guzman', email: 'jean.pierre@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/16/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
+      supervisorId: 'usr_sup_2',
+      deaxCode: 'DEAX99998888',
+      dni: '70809000', phone: '987654326', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
 ];
 
 // Main user for the session
@@ -225,7 +232,7 @@ export const posDevices: PosDevice[] = [
     },
     {
       id_merchant: "200000000166688", num_serie: "P3C3240701001486", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "PET SHOP EMPATADOS",
-      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 10.00, trx_m0: 1.00, gpv_m1: 186.30, trx_m1: 4.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 1300.00, trx_m0: 10.00, gpv_m1: 186.30, trx_m1: 4.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
       cod_vendedor: "DEAX40368414", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
     },
     {
@@ -235,7 +242,7 @@ export const posDevices: PosDevice[] = [
     },
     {
       id_merchant: "200000000166619", num_serie: "P3C3240701005278", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "OPTICA LUIS",
-      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 100.00, trx_m0: 1.00, gpv_m1: 500.00, trx_m1: 2.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 1500.00, trx_m0: 10.00, gpv_m1: 500.00, trx_m1: 2.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
       cod_vendedor: "DEAX40189325", assignedTo: "CESAR ANTONIO HUAPAYA", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
@@ -326,3 +333,5 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
         { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara (Ejec.)' },
     ]
 };
+
+    
