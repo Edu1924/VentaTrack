@@ -105,70 +105,7 @@ export function getCurrentUser(): User {
 
 // Current date: ~September 2024 for mock data context
 export const posDevices: PosDevice[] = [
-  // Device sold in September (M0) - eligible for Sale commission in Oct.
-  {
-    id_merchant: '200000000000950',
-    num_serie: 'P3C3240301022558',
-    producto: 'CULQIFULL',
-    oferta: 59,
-    nbr_comercial: 'YUPI INDOOR PLAYGROUND SAC',
-    saleDate: '2024-09-05T10:00:00Z', 
-    gpv_m0: 1227.0, // Sept
-    trx_m0: 29.0,
-    gpv_m1: 0.0, // Oct
-    trx_m1: 0.0,
-    gpv_m2: 0.0, // Nov
-    trx_m2: 0.0,
-    gpv_m3: 0.0, // Dec
-    trx_m3: 0.0,
-    gpv_m0_15d: 1227.0,
-    assignedTo: 'Carlos Ray (Ejec.)', 
-    assignmentStatus: 'Accepted',
-    mesa: 'Lima',
-  },
-  // Device sold in July (M2) - eligible for M0+M1 commission in Sept, and M2 commission in Oct.
-  {
-    id_merchant: '214353',
-    num_serie: 'P3C3240301004679',
-    producto: 'CULQIFULL',
-    oferta: 49,
-    nbr_comercial: 'MV AGUSTA',
-    saleDate: '2024-07-15T10:00:00Z', 
-    gpv_m0: 1500.0, // July
-    trx_m0: 20.0,
-    gpv_m0_15d: 1350.0,
-    gpv_m1: 1800.0, // Aug
-    trx_m1: 25.0,
-    gpv_m2: 350.0, // Sept (low activity, will cause reversion)
-    trx_m2: 4.0,
-    gpv_m3: 0.0, // Oct
-    trx_m3: 0.0,
-    assignedTo: 'Ana García (Ejec.)',
-    assignmentStatus: 'Pending Acceptance',
-    mesa: 'Lima',
-  },
-  // Device sold in August (M1) - eligible for Sale commission in Sept.
-  {
-    id_merchant: '104354',
-    num_serie: 'P3C3240301004680',
-    producto: 'CULQIMINI',
-    oferta: 29,
-    nbr_comercial: 'LA BODEGA DE PEPE',
-    saleDate: '2024-08-20T10:00:00Z',
-    gpv_m0: 1250.50, // Aug
-    trx_m0: 30,
-    gpv_m0_15d: 1250.50,
-    gpv_m1: 950.0, // Sept
-    trx_m1: 25,
-    gpv_m2: 0.0, // Oct
-    trx_m2: 0.0,
-    gpv_m3: 0.0, // Nov
-    trx_m3: 0.0,
-    assignedTo: 'Maria Rodriguez (Sup.)', 
-    assignmentStatus: 'Accepted',
-    mesa: 'Lima',
-  },
-  // Device sold in July (M2) - strong performance
+  // Device for Pedro Pascal (Arequipa) - Sold in JULY (M2) -> Eligible for M0+M1 commission in Sept, and M2 commission in Oct.
   {
     id_merchant: '10456789012',
     num_serie: 'P3C3240301004681',
@@ -176,12 +113,11 @@ export const posDevices: PosDevice[] = [
     oferta: 59,
     nbr_comercial: 'FASHION BOUTIQUE',
     saleDate: '2024-07-01T10:00:00Z', 
-    gpv_m0: 2500.00, // July
-    gpv_m0_15d: 1300,
+    gpv_m0: 2500.00, // July (M0)
     trx_m0: 50,
-    gpv_m1: 3000.00, // August
+    gpv_m1: 3000.00, // August (M1) -> Total M0+M1 = 5500
     trx_m1: 60,
-    gpv_m2: 2800.00, // September
+    gpv_m2: 2800.00, // September (M2)
     trx_m2: 55,
     gpv_m3: 0.0, // October
     trx_m3: 0,
@@ -189,46 +125,87 @@ export const posDevices: PosDevice[] = [
     assignmentStatus: 'Accepted',
     mesa: 'Arequipa',
   },
-  // Device sold in September (M0) - inactive
+  // Device for Ana Garcia (Lima) - Sold in AUGUST (M1) -> Eligible for Sale commission in Sept.
   {
-    id_merchant: '214356',
-    num_serie: 'P3C3240301004682',
-    producto: 'CULQIFULL',
-    oferta: 49,
-    nbr_comercial: 'CAFÉ DEL PARQUE',
-    saleDate: '2024-09-10T10:00:00Z', 
-    gpv_m0: 390.00, // Sept
-    trx_m0: 2,
-    gpv_m1: 0.0, // Oct
-    trx_m1: 0.0,
-    gpv_m2: 0.0, // Nov
-    trx_m2: 0.0,
-    gpv_m3: 0.0, // Dec
-    trx_m3: 0.0,
-    assignedTo: 'Pedro Pascal (Ejec.)',
+    id_merchant: '104354',
+    num_serie: 'P3C3240301004680',
+    producto: 'CULQIMINI',
+    oferta: 29,
+    nbr_comercial: 'LA BODEGA DE PEPE',
+    saleDate: '2024-08-20T10:00:00Z',
+    gpv_m0: 1250.50, // August (M0) -> Qualifies for RUC 10CN sale commission
+    trx_m0: 30,
+    gpv_m1: 950.0, // September (M1)
+    trx_m1: 25,
+    gpv_m2: 0.0, // October (M2)
+    trx_m2: 0,
+    gpv_m3: 0.0, // November (M3)
+    trx_m3: 0,
+    assignedTo: 'Ana García (Ejec.)',
     assignmentStatus: 'Accepted',
-    mesa: 'Arequipa',
+    mesa: 'Lima',
   },
-  // Device sold in June (M3) - eligible for M2 commission in Sept.
+  // Device for Sofia Vergara (Chiclayo) - Sold in JUNE (M3) -> Eligible for M2 commission in Sept.
   {
-    id_merchant: '214357',
+    id_merchant: '204357',
     num_serie: 'P3C3240301004683',
     producto: 'CULQIMINI',
     oferta: 29,
     nbr_comercial: 'ZAPATERÍA EL PASO',
     saleDate: '2024-06-18T10:00:00Z',
-    gpv_m0: 800.00, // June
+    gpv_m0: 800.00,  // June (M0)
     trx_m0: 25,
-    gpv_m1: 750.00, // July
+    gpv_m1: 750.00,  // July (M1)
     trx_m1: 22,
-    gpv_m2: 900.00, // Aug
+    gpv_m2: 4500.00, // August (M2) -> Qualifies for GPV M2 commission
     trx_m2: 30,
-    gpv_m3: 1100.00, // Sept
+    gpv_m3: 1100.00, // September (M3)
     trx_m3: 35,
     assignedTo: 'Sofia Vergara (Ejec.)', 
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
   },
+  // Device for Carlos Ray (Lima) - Sold in SEPTEMBER (M0) -> Inactive, no commissions yet.
+  {
+    id_merchant: '200000000000950',
+    num_serie: 'P3C3240301022558',
+    producto: 'CULQIFULL',
+    oferta: 59,
+    nbr_comercial: 'YUPI INDOOR PLAYGROUND SAC',
+    saleDate: '2024-09-05T10:00:00Z', 
+    gpv_m0: 300.0, // Sept (M0) -> Not enough for sale commission
+    trx_m0: 5,
+    gpv_m1: 0.0, // Oct (M1)
+    trx_m1: 0.0,
+    gpv_m2: 0.0, // Nov (M2)
+    trx_m2: 0.0,
+    gpv_m3: 0.0, // Dec (M3)
+    trx_m3: 0.0,
+    assignedTo: 'Carlos Ray (Ejec.)', 
+    assignmentStatus: 'Accepted',
+    mesa: 'Lima',
+  },
+  // Device for Ana Garcia (Lima) - Sold in JULY (M2) -> M2 inactive, will cause reversion
+   {
+    id_merchant: '204353',
+    num_serie: 'P3C3240301004679',
+    producto: 'CULQIFULL',
+    oferta: 49,
+    nbr_comercial: 'MV AGUSTA',
+    saleDate: '2024-07-15T10:00:00Z', 
+    gpv_m0: 1500.0, // July (M0)
+    trx_m0: 20.0,
+    gpv_m1: 1800.0, // August (M1) -> Total M0+M1 = 3300
+    trx_m1: 25.0,
+    gpv_m2: 350.0, // September (M2) -> Inactive (< 400), will cause reversion
+    trx_m2: 4.0,
+    gpv_m3: 0.0, // October (M3)
+    trx_m3: 0.0,
+    assignedTo: 'Ana García (Ejec.)',
+    assignmentStatus: 'Pending Acceptance',
+    mesa: 'Lima',
+  },
+  // Unassigned devices
   {
     id_merchant: '214358',
     num_serie: 'P3C3240301004684',
@@ -236,14 +213,10 @@ export const posDevices: PosDevice[] = [
     oferta: 29,
     nbr_comercial: 'LIBRERIA EL SABER',
     saleDate: '2024-05-12T10:00:00Z',
-    gpv_m0: 0,
-    trx_m0: 0,
-    gpv_m1: 0,
-    trx_m1: 0,
-    gpv_m2: 0,
-    trx_m2: 0,
-    gpv_m3: 0,
-    trx_m3: 0,
+    gpv_m0: 0, trx_m0: 0,
+    gpv_m1: 0, trx_m1: 0,
+    gpv_m2: 0, trx_m2: 0,
+    gpv_m3: 0, trx_m3: 0,
     assignmentStatus: 'Unassigned',
     mesa: 'Lima',
   },
@@ -254,14 +227,10 @@ export const posDevices: PosDevice[] = [
     oferta: 49,
     nbr_comercial: 'ABARROTES DON MANUEL',
     saleDate: '2024-04-01T10:00:00Z',
-    gpv_m0: 0,
-    trx_m0: 0,
-    gpv_m1: 0,
-    trx_m1: 0,
-    gpv_m2: 0,
-    trx_m2: 0,
-    gpv_m3: 0,
-    trx_m3: 0,
+    gpv_m0: 0, trx_m0: 0,
+    gpv_m1: 0, trx_m1: 0,
+    gpv_m2: 0, trx_m2: 0,
+    gpv_m3: 0, trx_m3: 0,
     assignmentStatus: 'Unassigned',
     mesa: 'Lima',
   }
