@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -43,7 +44,7 @@ export default function NewInventoryPage() {
     defaultValues: {
         num_serie: '',
         producto: 'CULQIFULL',
-        mesa: currentUser?.mesa,
+        mesa: 'Lima', // Default to central location
         oferta: 0,
     },
   });
@@ -52,7 +53,7 @@ export default function NewInventoryPage() {
     console.log('Registering new POS device:', values);
     
     const newDevice: PosDevice = {
-        id_merchant: `merch_${Date.now()}`,
+        id_merchant: `unassigned_${Date.now()}`,
         nbr_comercial: '',
         gpv_m0: 0, trx_m0: 0,
         gpv_m1: 0, trx_m1: 0,
@@ -65,7 +66,7 @@ export default function NewInventoryPage() {
 
     toast({
       title: 'Dispositivo Registrado',
-      description: `El POS con serie ${values.num_serie} ha sido agregado al inventario.`,
+      description: `El POS con serie ${values.num_serie} ha sido agregado al inventario de ${values.mesa}.`,
     });
 
     router.push('/inventory');
@@ -131,7 +132,7 @@ export default function NewInventoryPage() {
                       name="mesa"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Mesa / Sede</FormLabel>
+                          <FormLabel>Mesa / Sede de Almacenamiento</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>

@@ -1,4 +1,5 @@
 
+
 export type UserRole = 'Executive' | 'Supervisor' | 'Coordinator' | 'HR' | 'Administrator';
 
 export type Mesa = {
@@ -41,10 +42,12 @@ export type PosDevice = {
   gpv_m3: number;
   trx_m3: number;
   gpv_m0_15d?: number; // Optional field for initial 15-day GPV
-  assignedTo?: string;
+  assignedTo?: string; // To which executive it's sold/assigned
+  possessedBy?: string; // Who has physical possession (user ID)
   cod_vendedor?: string; // DEAX code from the report
-  assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted';
-  mesa?: Mesa['name'];
+  assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted' | 'In Possession';
+  assignmentDate?: string; // Date when it was assigned to a person
+  mesa: Mesa['name']; // Physical location of the device
 };
 
 export type Lead = {

@@ -1,4 +1,5 @@
 
+
 'use client';
 import { Header } from '@/components/layout/header';
 import { posDevices as initialPosDevices } from '@/lib/data';
@@ -6,7 +7,7 @@ import { useDashboard } from '@/app/(app)/layout';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { CheckCheck, Bell, HandCoins, Camera, AlertCircle, Loader2, PlusCircle } from 'lucide-react';
+import { CheckCheck, Bell, HandCoins, Camera, AlertCircle, Loader2, PlusCircle, UserCheck } from 'lucide-react';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -25,8 +26,9 @@ export default function InventoryPage() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  const canAssign = useMemo(() => user && ['Supervisor', 'Coordinator'].includes(user.role), [user]);
+  
+  const canAssignToExecutive = useMemo(() => user && ['Supervisor', 'Coordinator', 'Administrator'].includes(user.role), [user]);
+  const canAssignToSupervisor = useMemo(() => user && ['Coordinator', 'Administrator', 'HR'].includes(user.role), [user]);
   const canRegisterNew = useMemo(() => user && user.role === 'Administrator', [user]);
   
   const pendingDevices = useMemo(() => {
@@ -144,7 +146,7 @@ export default function InventoryPage() {
             </Card>
         )}
 
-        {(canAssign || canRegisterNew) && (
+        {(canAssignToExecutive || canAssignToSupervisor || canRegisterNew) && (
             <div className='flex justify-end gap-4'>
                 {canRegisterNew && (
                     <Button asChild variant="outline">
@@ -154,11 +156,19 @@ export default function InventoryPage() {
                         </Link>
                     </Button>
                 )}
-                {canAssign && (
+                 {canAssignToSupervisor && (
+                    <Button asChild>
+                        <Link href="/inventory/assign-supervisor">
+                            <UserCheck />
+                            Asignar a Supervisor
+                        </Link>
+                    </Button>
+                )}
+                {canAssignToExecutive && (
                     <Button asChild>
                         <Link href="/inventory/assign">
-                            <CheckCheck />
-                            Asignar Dispositivo
+                            <HandCoins />
+                            Asignar a Ejecutivo
                         </Link>
                     </Button>
                 )}

@@ -1,4 +1,5 @@
 
+
 import type { User, PosDevice, Lead, Mesa } from './types';
 import { getActiveUserId } from './session';
 
@@ -252,172 +253,168 @@ export function getCurrentUser(): User {
 }
 
 // Data sourced directly from the user-provided CSV example
-export const posDevices: PosDevice[] = [
+export const allPosDevices: PosDevice[] = [
     {
       "id_merchant": "200000000149152", "num_serie": "P3C3240701014832", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN OLMOS",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 7461, "trx_m0": 158, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 898.5, "trx_m2": 16, "gpv_m3": 1273.5, "trx_m3": 33,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000149150", "num_serie": "P3C3240701014828", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN EL DORADO",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 30260.8, "trx_m0": 337, "gpv_m1": 142, "trx_m1": 2, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000149150", "num_serie": "P3C3240701014823", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN EL DORADO",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 21922, "trx_m0": 246, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000149151", "num_serie": "P3C3240701017326", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN REAL PLAZA",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 9970, "trx_m0": 217, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 2133.9, "trx_m2": 47, "gpv_m3": 11832.7, "trx_m3": 247,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000149151", "num_serie": "P3C3240701017325", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN REAL PLAZA",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 9710.4, "trx_m0": 197, "gpv_m1": 3756.3, "trx_m1": 70, "gpv_m2": 2566.7, "trx_m2": 54, "gpv_m3": 10622, "trx_m3": 226,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000149152", "num_serie": "P3C3240701014831", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN OLMOS",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 11013.5, "trx_m0": 258, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 585, "trx_m2": 18, "gpv_m3": 675, "trx_m3": 19,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000149151", "num_serie": "P3C3240701017725", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "CAMPOS CHICKEN REAL PLAZA",
       "saleDate": "2025-06-01T10:00:00Z", "gpv_m0": 11786.5, "trx_m0": 244, "gpv_m1": 6229, "trx_m1": 112, "gpv_m2": 3383.7, "trx_m2": 68, "gpv_m3": 13894.9, "trx_m3": 294,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000160293", "num_serie": "P3C3240701018318", "producto": "CULQIFULL", "oferta": 89, "nbr_comercial": "Turismo palomino",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 591, "trx_m0": 9, "gpv_m1": 3370, "trx_m1": 24, "gpv_m2": 4306.5, "trx_m2": 5, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000160293", "num_serie": "P3C3240701018301", "producto": "CULQIFULL", "oferta": 89, "nbr_comercial": "Turismo palomino",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 2900, "trx_m0": 23, "gpv_m1": 3437, "trx_m1": 31, "gpv_m2": 3520, "trx_m2": 29, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000160270", "num_serie": "P3C3240701002998", "producto": "CULQIFULL", "oferta": 129, "nbr_comercial": "Decoraciones Keromi",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 845, "trx_m0": 6, "gpv_m1": 1711, "trx_m1": 6, "gpv_m2": 477, "trx_m2": 3, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX26622137", "assignedTo": "DAILYM PRATO MALDONADO", "mesa": "MESA 1", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX26622137", "assignedTo": "DAILYM PRATO MALDONADO", "mesa": "MESA 1", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_26622137"
     },
     {
       "id_merchant": "200000000160293", "num_serie": "P3C3240701018315", "producto": "CULQIFULL", "oferta": 89, "nbr_comercial": "Turismo palomino",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 4800, "trx_m0": 35, "gpv_m1": 5880, "trx_m1": 42, "gpv_m2": 5570, "trx_m2": 14, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000160293", "num_serie": "P3C3240701018319", "producto": "CULQIFULL", "oferta": 89, "nbr_comercial": "Turismo palomino",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 2018, "trx_m0": 16, "gpv_m1": 1212, "trx_m1": 8, "gpv_m2": 522, "trx_m2": 8, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000160293", "num_serie": "P3C3240701017706", "producto": "CULQIFULL", "oferta": 89, "nbr_comercial": "Turismo palomino",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 940, "trx_m0": 8, "gpv_m1": 900, "trx_m1": 6, "gpv_m2": 480, "trx_m2": 3, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000160293", "num_serie": "P3C3240701018305", "producto": "CULQIFULL", "oferta": 89, "nbr_comercial": "Turismo palomino",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 850, "trx_m0": 6, "gpv_m1": 2935, "trx_m1": 20, "gpv_m2": 3675.5, "trx_m2": 1, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000160335", "num_serie": "P3C3240701015243", "producto": "CULQIFULL", "oferta": 129, "nbr_comercial": "Inversiones Adalcarmona E.I.R.L.",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 1001, "trx_m0": 5, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX16597144", "assignedTo": "MARCO ANTONIO GALVEZ AGURTO", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_16597144"
     },
     {
       "id_merchant": "200000000160291", "num_serie": "P3C3240701008790", "producto": "CULQIFULL", "oferta": 99, "nbr_comercial": "Lunatic Training",
       "saleDate": "2025-07-01T10:00:00Z", "gpv_m0": 1088, "trx_m0": 5, "gpv_m1": 3022.5, "trx_m1": 10, "gpv_m2": 1031.45, "trx_m2": 7, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX40189325", "assignedTo": "DANIEL LEANDRO RAMÍREZ MONTOYA", "mesa": "MESA 1", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX40189325", "assignedTo": "DANIEL LEANDRO RAMÍREZ MONTOYA", "mesa": "MESA 1", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_40189325"
     },
     {
       "id_merchant": "200000000166688", "num_serie": "P3C3240701001486", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "PET SHOP EMPATADOS",
       "saleDate": "2025-08-01T10:00:00Z", "gpv_m0": 1300, "trx_m0": 10, "gpv_m1": 186.3, "trx_m1": 4, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX40368414", "assignedTo": "JEAN PIERRE RAÚL GUILLÉN CANDÍA", "mesa": "MESA 2", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX40368414", "assignedTo": "JEAN PIERRE RAÚL GUILLÉN CANDÍA", "mesa": "MESA 2", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_40368414"
     },
     {
       "id_merchant": "200000000166636", "num_serie": "P3C3240701005652", "producto": "CULQIFULL", "oferta": 149, "nbr_comercial": "MYN ATELIER",
       "saleDate": "2025-08-01T10:00:00Z", "gpv_m0": 3160, "trx_m0": 5, "gpv_m1": 620, "trx_m1": 2, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX40189325", "assignedTo": "DANIEL LEANDRO RAMÍREZ MONTOYA", "mesa": "MESA 1", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX40189325", "assignedTo": "DANIEL LEANDRO RAMÍREZ MONTOYA", "mesa": "MESA 1", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_40189325"
     },
     {
       "id_merchant": "200000000166619", "num_serie": "P3C3240701005278", "producto": "CULQIFULL", "oferta": 149, "nbr_comercial": "OPTICA LUIS",
       "saleDate": "2025-08-01T10:00:00Z", "gpv_m0": 1500, "trx_m0": 10, "gpv_m1": 500, "trx_m1": 2, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX47883287", "assignedTo": "JESÚS EDUARDO SALAZAR NEYRA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_47883287"
     },
     {
       "id_merchant": "200000000173319", "num_serie": "P3C3240701003296", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "IMPERIO D Y E",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 1926.11, "trx_m0": 28, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX77334195", "assignedTo": "JOSE ALEJANDRO PELAEZ CHECA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX77334195", "assignedTo": "JOSE ALEJANDRO PELAEZ CHECA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_77334195"
     },
     {
       "id_merchant": "200000000173370", "num_serie": "P3C3240701008171", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "BODEGA ALESSANDRA",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 8056.7, "trx_m0": 839, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX46369175", "assignedTo": "JUAN JHONATHAN LINDO TORRES", "mesa": "MESA 1", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX46369175", "assignedTo": "JUAN JHONATHAN LINDO TORRES", "mesa": "MESA 1", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_46369175"
     },
     {
       "id_merchant": "200000000173370", "num_serie": "P3C3240701008148", "producto": "CULQIFULL", "oferta": 79, "nbr_comercial": "BODEGA ALESSANDRA",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 26550.51, "trx_m0": 1630, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX46369175", "assignedTo": "JUAN JHONATHAN LINDO TORRES", "mesa": "MESA 1", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX46369175", "assignedTo": "JUAN JHONATHAN LINDO TORRES", "mesa": "MESA 1", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_46369175"
     },
     {
       "id_merchant": "200000000173447", "num_serie": "P3C3240701003307", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "PRIVILEGE",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 2884, "trx_m0": 50, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX77334195", "assignedTo": "JOSE ALEJANDRO PELAEZ CHECA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX77334195", "assignedTo": "JOSE ALEJANDRO PELAEZ CHECA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_77334195"
     },
     {
       "id_merchant": "10419079530", "num_serie": "P3C3240701018314", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "VILLANUEVA ALFARO MARLENI",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 20, "trx_m0": 1, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX41907953", "assignedTo": "MARLENI ELIZABETH VILLANUEVA ALFARO", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX41907953", "assignedTo": "MARLENI ELIZABETH VILLANUEVA ALFARO", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_41907953"
     },
     {
       "id_merchant": "10749854661", "num_serie": "P3C3240701017709", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "ZAPATA TELLO NAOMI NICOLE",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 105.9, "trx_m0": 3, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX74985466", "assignedTo": "NAOMI NICOLE ZAPATA TELLO", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX74985466", "assignedTo": "NAOMI NICOLE ZAPATA TELLO", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_74985466"
     },
     {
       "id_merchant": "10773341958", "num_serie": "P3C3240701005663", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "PELAEZ CHECA JOSE ALEJANDRO",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 12, "trx_m0": 1, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX77334195", "assignedTo": "JOSE ALEJANDRO PELAEZ CHECA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX77334195", "assignedTo": "JOSE ALEJANDRO PELAEZ CHECA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_77334195"
     },
     {
       "id_merchant": "10755428190", "num_serie": "P3C3240701006509", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "CERNA BORJA SMITH",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 10, "trx_m0": 1, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX75542819", "assignedTo": "SMITH CERNA BORJA", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX75542819", "assignedTo": "SMITH CERNA BORJA", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_75542819"
     },
     {
       "id_merchant": "10708529691", "num_serie": "P3C3240701006501", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "VASQUEZ VASQUEZ ALEXIS VLADIMIR",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 20, "trx_m0": 1, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX70852969", "assignedTo": "ALEXIS VLADIMIR VÁSQUEZ VÁSQUEZ", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX70852969", "assignedTo": "ALEXIS VLADIMIR VÁSQUEZ VÁSQUEZ", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_70852969"
     },
     {
       "id_merchant": "10715934371", "num_serie": "P3C3240701006519", "producto": "CULQIFULL", "oferta": 139, "nbr_comercial": "PAZ SUPO JANIER CARLOMAN",
       "saleDate": "2025-09-01T10:00:00Z", "gpv_m0": 10, "trx_m0": 1, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
-      "cod_vendedor": "DEAX71593437", "assignedTo": "JANIER CARLOMAN PAZ SUPO", "mesa": "MESA 3", "assignmentStatus": "Accepted"
+      "cod_vendedor": "DEAX71593437", "assignedTo": "JANIER CARLOMAN PAZ SUPO", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_71593437"
     },
-    // New devices for assignment
     {
       id_merchant: "unassigned-1", num_serie: "P3C3240801001001", producto: "CULQIMINI", oferta: 59.00, nbr_comercial: "",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'Unassigned', mesa: "MESA 1"
+      assignmentStatus: 'Unassigned', mesa: "Lima", possessedBy: undefined
     },
     {
       id_merchant: "unassigned-2", num_serie: "P3C3240801001002", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'Unassigned', mesa: "MESA 2"
+      assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_222222222", assignmentDate: "2025-08-20T10:00:00Z"
     },
      {
       id_merchant: "unassigned-3", num_serie: "P3C3240801001003", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'Unassigned', mesa: "MESA 3"
+      assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_26622137", assignmentDate: "2025-07-15T10:00:00Z"
     }
 ];
-
-
-export const allPosDevices: PosDevice[] = posDevices;
 
 export const leads: Lead[] = [
     {
@@ -486,5 +483,6 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
     
 
     
+
 
 

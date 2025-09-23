@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -20,6 +21,7 @@ import {
   UploadCloud,
   UserSearch,
   HandCoins,
+  CheckCheck,
 } from 'lucide-react';
 
 import {
@@ -36,11 +38,11 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/sales/new', '/sales/reports', '/inventory', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Coordinator: ['/dashboard', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Administrator: ['/dashboard', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Coordinator: ['/dashboard', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
     Supervisor: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/hr/attendance', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    HR: ['/hr/attendance', '/hr/users', '/profile', '/settings', '/logout'],
+    HR: ['/hr/attendance', '/hr/users', '/profile', '/settings', '/logout', '/inventory/assign-supervisor'],
 };
 
 // Defines all possible navigation items in the app
@@ -55,8 +57,9 @@ const allNavItems = [
   { href: '/sales/reports', icon: UploadCloud, label: 'Importar Reporte', group: 'sales' },
   
   // Inventory Group
-  { href: '/inventory', icon: Briefcase, label: 'Mi Inventario', group: 'inventory' },
-  { href: '/inventory/assign', icon: HandCoins, label: 'Asignar POS', group: 'inventory' },
+  { href: '/inventory', icon: Briefcase, label: 'Inventario', group: 'inventory' },
+  { href: '/inventory/assign', icon: HandCoins, label: 'Asignar a Ejecutivo', group: 'inventory' },
+  { href: '/inventory/assign-supervisor', icon: CheckCheck, label: 'Asignar a Supervisor', group: 'inventory' },
   
   // HR / Team Group
   { href: '/hr/attendance', icon: Users, label: 'Asistencia Equipo', group: 'hr' },
