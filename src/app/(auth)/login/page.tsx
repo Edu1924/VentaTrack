@@ -75,7 +75,7 @@ export default function LoginPage() {
     return (
         <Card className="w-full max-w-md">
             <CardHeader className="text-center space-y-4">
-                 <Image src="/logo.svg" alt="VentaTrack Logo" width={80} height={80} className="mx-auto" data-ai-hint="logo" />
+                 <Image src="/logo.svg" alt="Evang Logo" width={160} height={48} className="mx-auto" data-ai-hint="logo company" />
                 <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack</CardTitle>
                 <CardDescription>Ingresa tus credenciales para acceder a tu panel de control.</CardDescription>
             </CardHeader>
