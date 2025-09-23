@@ -24,6 +24,9 @@ export const allMesas: Mesa[] = [
     { id: 'mesa_arequipa', name: 'Arequipa', status: 'active' },
     { id: 'mesa_chiclayo', name: 'Chiclayo', status: 'active' },
     { id: 'mesa_tarapoto', name: 'Tarapoto', status: 'inactive' },
+    { id: 'MESA 1', name: 'MESA 1', status: 'active' },
+    { id: 'MESA 2', name: 'MESA 2', status: 'active' },
+    { id: 'MESA 3', name: 'MESA 3', status: 'active' },
 ];
 
 export const allUsers: User[] = [
@@ -38,7 +41,7 @@ export const allUsers: User[] = [
     // COORDINATOR LIMA (manages supervisor Maria Rodriguez)
     { 
       id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'coordinator@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', 
+      avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'MESA 1', 
       team: ['usr_4'], // Manages supervisor Maria Rodriguez by ID
       deaxCode: 'DEAX_COORD_1',
       status: 'active',
@@ -47,56 +50,12 @@ export const allUsers: User[] = [
     // SUPERVISOR LIMA (managed by Claudia Jimenez)
     { 
       id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'supervisor.lima@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', 
+      avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'MESA 1', 
       supervisorId: 'usr_coord_1',
       deaxCode: 'DEAX_SUP_LIMA_1',
       status: 'active',
       dni: '11223344', phone: '998877665', address: 'Calle Las Begonias 789, San Isidro, Lima', startDate: '2022-05-10T00:00:00Z'
     },
-    // EXECUTIVES LIMA (managed by Maria Rodriguez)
-    { 
-      id: 'usr_2', name: 'Ana García (Ejec.)', email: 'executive.ana@example.com', password: 'password122',
-      avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
-      supervisorId: 'usr_4',
-      deaxCode: 'DEAX40368414',
-      dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20T00:00:00Z'
-    },
-    { 
-      id: 'usr_3', name: 'Carlos Ray (Ejec.)', email: 'executive.carlos@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima', status: 'inactive',
-      supervisorId: 'usr_4',
-      deaxCode: 'DEAX40189325', 
-      dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
-    },
-     { 
-      id: 'usr_new_1', name: 'CESAR HUAPAYA', email: 'cesar.huapaya@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/11/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
-      supervisorId: 'usr_4', // Reports to Maria Rodriguez
-      deaxCode: 'DEAX47883287',
-      dni: '10203040', phone: '987654321', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
-     { 
-      id: 'usr_new_2', name: 'VANESA TARRILLO', email: 'vanesa.tarrillo@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/12/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
-      supervisorId: 'usr_4', // Reports to Maria Rodriguez
-      deaxCode: 'DEAX47883287', // Note: Same DEAX as Cesar in the provided data
-      dni: '20304050', phone: '987654322', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
-     { 
-      id: 'usr_new_3', name: 'EVELING QUISPE', email: 'eveling.quispe@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/13/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
-      supervisorId: 'usr_4', // Reports to Maria Rodriguez
-      deaxCode: 'DEAX26622137',
-      dni: '30405060', phone: '987654323', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
-    { 
-      id: 'usr_new_4', name: 'JUAN JHONATHAN LINDO TORRES', email: 'juan.lindo@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/14/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
-      supervisorId: 'usr_4', // Reports to Maria Rodriguez
-      deaxCode: 'DEAX46369175',
-      dni: '40506070', phone: '987654324', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
-
     // SUPERVISOR AREQUIPA
     { 
       id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'supervisor.arequipa@example.com', password: 'password123',
@@ -105,20 +64,55 @@ export const allUsers: User[] = [
       status: 'active',
       dni: '44556677', phone: '944556677', address: 'Calle Mercaderes 303, Arequipa', startDate: '2022-08-01T00:00:00Z'
     },
-    // EXECUTIVE AREQUIPA (managed by Andrés Iniesta)
+    // --- EXECUTIVES FROM CSV ---
     { 
-      id: 'usr_5', name: 'Carlos Bendezu', email: 'carlos.bendezu@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa', status: 'active',
+      id: 'usr_evang', name: 'EVANG', email: 'evang@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
+      deaxCode: 'DEAX16597144',
+      supervisorId: 'usr_4', // Example supervisor
+      dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
+    },
+     { 
+      id: 'usr_cesar_h', name: 'CESAR HUAPAYA', email: 'cesar.huapaya@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/11/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+      supervisorId: 'usr_4',
+      deaxCode: 'DEAX47883287',
+      dni: '10203040', phone: '987654321', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    { 
+      id: 'usr_vanesa_t', name: 'VANESA TARRILLO', email: 'vanesa.tarrillo@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/12/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+      supervisorId: 'usr_4',
+      deaxCode: 'DEAX47883287', // Shared DEAX code
+      dni: '20304050', phone: '987654322', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    { 
+      id: 'usr_eveling_q', name: 'EVELING QUISPE', email: 'eveling.quispe@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/13/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+      supervisorId: 'usr_4',
+      deaxCode: 'DEAX26622137',
+      dni: '30405060', phone: '987654323', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    { 
+      id: 'usr_juan_l', name: 'JUAN JHONATHAN LINDO TORRES', email: 'juan.lindo@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/14/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+      supervisorId: 'usr_4',
+      deaxCode: 'DEAX46369175',
+      dni: '40506070', phone: '987654324', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    { 
+      id: 'usr_carlos_g', name: 'CESAR GARAY', email: 'cesar.garay@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'MESA 1', status: 'inactive',
+      supervisorId: 'usr_4',
+      deaxCode: 'DEAX40189325', 
+      dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
+    },
+    { 
+      id: 'usr_carlos_b', name: 'Carlos Bendezu', email: 'carlos.bendezu@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'MESA 3', status: 'active',
       supervisorId: 'usr_sup_2',
       deaxCode: 'DEAX77334195',
       dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10T00:00:00Z'
-    },
-    // UNASSIGNED EXECUTIVE / OTHER MESA
-    { 
-      id: 'usr_8', name: 'EVANG', email: 'evang@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo', status: 'active',
-      deaxCode: 'DEAX16597144',
-      dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
 ];
 
@@ -140,142 +134,125 @@ export function getCurrentUser(): User {
     return user;
 }
 
-// Current date: ~September 2025 for mock data context
+// Data sourced directly from the user-provided CSV example
 export const posDevices: PosDevice[] = [
-  // --- Ventas de AGOSTO 2025 (M0=Aug, M1=Sep) -> Elegible para Comisión Venta en liquidación de Sep (fin M1) ---
-  {
-    id_merchant: '104354', // RUC 10CN
-    num_serie: 'P3C3240301004680',
-    producto: 'CULQIMINI',
-    oferta: 29,
-    nbr_comercial: 'LA BODEGA DE PEPE',
-    saleDate: '2025-08-20T10:00:00Z',
-    gpv_m0: 1500.50, // Ago (M0) -> Califica para comisión de venta RUC 10CN
-    trx_m0: 30,
-    gpv_m1: 950.0,   // Sep (M1)
-    trx_m1: 25,
-    gpv_m2: 0.0,     // Oct (M2)
-    trx_m2: 0,
-    gpv_m3: 0.0,     // Nov (M3)
-    trx_m3: 0,
-    assignedTo: 'Ana García (Ejec.)',
-    cod_vendedor: 'DEAX40368414',
-    assignmentStatus: 'Accepted',
-    mesa: 'Lima',
-  },
-  // --- Ventas de JULIO 2025 (M0=Jul, M1=Aug, M2=Sep) -> Elegible para Comisión GPV M0+M1 en liquidación de Sep (fin M2) ---
-  {
-    id_merchant: '20456789012', // RUC 20
-    num_serie: 'P3C3240301004681',
-    producto: 'CULQIFULL',
-    oferta: 59,
-    nbr_comercial: 'FASHION BOUTIQUE',
-    saleDate: '2025-07-10T10:00:00Z', 
-    gpv_m0: 2500.00, // Jul (M0)
-    trx_m0: 50,
-    gpv_m1: 3000.00, // Ago (M1) -> Total M0+M1 = 5500
-    trx_m1: 60,
-    gpv_m2: 2800.00, // Sep (M2) -> Activo (>400), NO hay reversión
-    trx_m2: 55,
-    gpv_m3: 0.0,     // Oct (M3)
-    trx_m3: 0,
-    assignedTo: 'Carlos Bendezu',
-    cod_vendedor: 'DEAX77334195',
-    assignmentStatus: 'Accepted',
-    mesa: 'Arequipa',
-  },
-   {
-    id_merchant: '204353',
-    num_serie: 'P3C3240301004679',
-    producto: 'CULQIFULL',
-    oferta: 49,
-    nbr_comercial: 'MV AGUSTA',
-    saleDate: '2025-07-15T10:00:00Z', 
-    gpv_m0: 1500.0, // Jul (M0)
-    trx_m0: 20.0,
-    gpv_m1: 1800.0, // Ago (M1) -> Total M0+M1 = 3300. Califica para comisión M0+M1
-    trx_m1: 25.0,
-    gpv_m2: 350.0,  // Sep (M2) -> Inactivo (< 400), causará reversión del 80%
-    trx_m2: 4.0,
-    gpv_m3: 0.0,    // Oct (M3)
-    trx_m3: 0.0,
-    assignedTo: 'Ana García (Ejec.)',
-    cod_vendedor: 'DEAX40368414',
-    assignmentStatus: 'Pending Acceptance',
-    mesa: 'Lima',
-  },
-  // --- Ventas de JUNIO 2025 (M0=Jun, M1=Jul, M2=Ago, M3=Sep) -> Elegible para Comisión GPV M2 en liquidación de Sep (fin M3) ---
-  {
-    id_merchant: '204357',
-    num_serie: 'P3C3240301004683',
-    producto: 'CULQIMINI',
-    oferta: 29,
-    nbr_comercial: 'ZAPATERÍA EL PASO',
-    saleDate: '2025-06-18T10:00:00Z',
-    gpv_m0: 800.00,  // Jun (M0)
-    trx_m0: 25,
-    gpv_m1: 750.00,  // Jul (M1)
-    trx_m1: 22,
-    gpv_m2: 4500.00, // Ago (M2) -> Califica para comisión GPV M2
-    trx_m2: 30,
-    gpv_m3: 1100.00, // Sep (M3)
-    trx_m3: 35,
-    assignedTo: 'EVANG',
-    cod_vendedor: 'DEAX16597144',
-    assignmentStatus: 'Accepted',
-    mesa: 'Chiclayo',
-  },
-  // --- Venta de SEPTIEMBRE 2025 (M0=Sep) -> No genera comisiones en liquidación de Sep (aún no cierra el mes) ---
-  {
-    id_merchant: '200000000000950',
-    num_serie: 'P3C3240301022558',
-    producto: 'CULQIFULL',
-    oferta: 59,
-    nbr_comercial: 'YUPI INDOOR PLAYGROUND SAC',
-    saleDate: '2025-09-05T10:00:00Z', 
-    gpv_m0: 300.0, // Sep (M0) -> No califica para comisión de venta
-    trx_m0: 5,
-    gpv_m1: 0.0, // Oct (M1)
-    trx_m1: 0,
-    gpv_m2: 0.0, // Nov (M2)
-    trx_m2: 0,
-    gpv_m3: 0.0, // Dec (M3)
-    trx_m3: 0,
-    assignedTo: 'Carlos Ray (Ejec.)',
-    cod_vendedor: 'DEAX40189325',
-    assignmentStatus: 'Accepted',
-    mesa: 'Lima',
-  },
-  // --- Dispositivos Sin Asignar ---
-  {
-    id_merchant: '',
-    num_serie: 'P3C3240301004684',
-    producto: 'CULQIMINI',
-    oferta: 29,
-    nbr_comercial: '',
-    saleDate: undefined,
-    gpv_m0: 0, trx_m0: 0,
-    gpv_m1: 0, trx_m1: 0,
-    gpv_m2: 0, trx_m2: 0,
-    gpv_m3: 0, trx_m3: 0,
-    assignmentStatus: 'Unassigned',
-    mesa: 'Lima',
-  },
-  {
-    id_merchant: '',
-    num_serie: 'P3C3240301004685',
-    producto: 'CULQIFULL',
-    oferta: 49,
-    nbr_comercial: '',
-    saleDate: undefined,
-    gpv_m0: 0, trx_m0: 0,
-    gpv_m1: 0, trx_m1: 0,
-    gpv_m2: 0, trx_m2: 0,
-    gpv_m3: 0, trx_m3: 0,
-    assignmentStatus: 'Unassigned',
-    mesa: 'Lima',
-  }
+    {
+      id_merchant: "200000000149152", num_serie: "P3C3240701014832", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN OLMOS",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 7461.00, trx_m0: 158.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 898.50, trx_m2: 16.00, gpv_m3: 1273.50, trx_m3: 33.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000149150", num_serie: "P3C3240701014828", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN EL DORADO",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 30260.80, trx_m0: 337.00, gpv_m1: 142.00, trx_m1: 2.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000149150", num_serie: "P3C3240701014823", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN EL DORADO",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 21922.00, trx_m0: 246.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000149151", num_serie: "P3C3240701017326", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN REAL PLAZA",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 9970.00, trx_m0: 217.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 2133.90, trx_m2: 47.00, gpv_m3: 11832.70, trx_m3: 247.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000149151", num_serie: "P3C3240701017325", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN REAL PLAZA",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 9710.40, trx_m0: 197.00, gpv_m1: 3756.30, trx_m1: 70.00, gpv_m2: 2566.70, trx_m2: 54.00, gpv_m3: 10622.00, trx_m3: 226.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000149152", num_serie: "P3C3240701014831", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN OLMOS",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 11013.50, trx_m0: 258.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 585.00, trx_m2: 18.00, gpv_m3: 675.00, trx_m3: 19.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000149151", num_serie: "P3C3240701017725", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "CAMPOS CHICKEN REAL PLAZA",
+      saleDate: "2025-06-01T10:00:00Z", gpv_m0: 11786.50, trx_m0: 244.00, gpv_m1: 6229.00, trx_m1: 112.00, gpv_m2: 3383.70, trx_m2: 68.00, gpv_m3: 13894.90, trx_m3: 294.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160293", num_serie: "P3C3240701018318", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 591.00, trx_m0: 9.00, gpv_m1: 3370.00, trx_m1: 24.00, gpv_m2: 4306.50, trx_m2: 5.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX47883287", assignedTo: "CESAR HUAPAYA", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160293", num_serie: "P3C3240701018301", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 2900.00, trx_m0: 23.00, gpv_m1: 3437.00, trx_m1: 31.00, gpv_m2: 3520.00, trx_m2: 29.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160270", num_serie: "P3C3240701002998", producto: "CULQIFULL", oferta: 129.00, nbr_comercial: "Decoraciones Keromi",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 845.00, trx_m0: 6.00, gpv_m1: 1711.00, trx_m1: 6.00, gpv_m2: 477.00, trx_m2: 3.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX26622137", assignedTo: "EVELING QUISPE", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160293", num_serie: "P3C3240701018315", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 4800.00, trx_m0: 35.00, gpv_m1: 5880.00, trx_m1: 42.00, gpv_m2: 5570.00, trx_m2: 14.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160293", num_serie: "P3C3240701018319", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 2018.00, trx_m0: 16.00, gpv_m1: 1212.00, trx_m1: 8.00, gpv_m2: 522.00, trx_m2: 8.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160293", num_serie: "P3C3240701017706", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 940.00, trx_m0: 8.00, gpv_m1: 900.00, trx_m1: 6.00, gpv_m2: 480.00, trx_m2: 3.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160293", num_serie: "P3C3240701018305", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 850.00, trx_m0: 6.00, gpv_m1: 2935.00, trx_m1: 20.00, gpv_m2: 3675.50, trx_m2: 1.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160335", num_serie: "P3C3240701015243", producto: "CULQIFULL", oferta: 129.00, nbr_comercial: "Inversiones Adalcarmona E.I.R.L.",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 1001.00, trx_m0: 5.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX16597144", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000160291", num_serie: "P3C3240701008790", producto: "CULQIFULL", oferta: 99.00, nbr_comercial: "Lunatic Training",
+      saleDate: "2025-07-01T10:00:00Z", gpv_m0: 1088.00, trx_m0: 5.00, gpv_m1: 3022.50, trx_m1: 10.00, gpv_m2: 1031.45, trx_m2: 7.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX40189325", assignedTo: "CESAR GARAY", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000166688", num_serie: "P3C3240701001486", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "PET SHOP EMPATADOS",
+      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 10.00, trx_m0: 1.00, gpv_m1: 186.30, trx_m1: 4.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX40368414", assignedTo: "EVANG", mesa: "MESA 2", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000166636", num_serie: "P3C3240701005652", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "MYN ATELIER",
+      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 3160.00, trx_m0: 5.00, gpv_m1: 620.00, trx_m1: 2.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX40189325", assignedTo: "CESAR GARAY", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000166619", num_serie: "P3C3240701005278", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "OPTICA LUIS",
+      saleDate: "2025-08-01T10:00:00Z", gpv_m0: 100.00, trx_m0: 1.00, gpv_m1: 500.00, trx_m1: 2.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX40189325", assignedTo: "CESAR ANTONIO HUAPAYA", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000173319", num_serie: "P3C3240701003296", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "IMPERIO D Y E",
+      saleDate: "2025-09-01T10:00:00Z", gpv_m0: 1926.11, trx_m0: 28.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX77334195", assignedTo: "Carlos Bendezu", mesa: "MESA 3", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000173370", num_serie: "P3C3240701008171", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "BODEGA ALESSANDRA",
+      saleDate: "2025-09-01T10:00:00Z", gpv_m0: 8056.70, trx_m0: 839.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX46369175", assignedTo: "JUAN JHONATHAN LINDO TORRES", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000173370", num_serie: "P3C3240701008148", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "BODEGA ALESSANDRA",
+      saleDate: "2025-09-01T10:00:00Z", gpv_m0: 26550.51, trx_m0: 1630.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX46369175", assignedTo: "JUAN JHONATHAN LINDO TORRES", mesa: "MESA 1", assignmentStatus: 'Accepted'
+    },
+    {
+      id_merchant: "200000000173447", num_serie: "P3C3240701003307", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "PRIVILEGE",
+      saleDate: "2025-09-01T10:00:00Z", gpv_m0: 2884.00, trx_m0: 50.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
+      cod_vendedor: "DEAX77334195", assignedTo: "Carlos Bendezu", mesa: "MESA 3", assignmentStatus: 'Accepted'
+    }
 ];
+
 
 export const allPosDevices: PosDevice[] = posDevices;
 
@@ -342,7 +319,3 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
         { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara (Ejec.)' },
     ]
 };
-
-    
-
-    

@@ -42,11 +42,11 @@ export default function DashboardPage() {
         myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
     } else if (user.role === 'Coordinator') {
         const mySupervisors = allUsers.filter(u => user.team?.includes(u.id!));
-        mySupervisors.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
-        for (const supervisor of mySupervisors) {
-            const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
-            supervisorExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
-        }
+        mySupervisors.forEach(u => {
+          if (u.deaxCode) teamDeaxCodes.push(u.deaxCode);
+          const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
+          supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
+        });
     }
     
     return teamDeaxCodes;
