@@ -109,24 +109,11 @@ export default function AssignPosToExecutivePage() {
                             <Label>Dispositivos en tu Posesión ({devicesInPossession.length})</Label>
                              <Combobox
                                 options={deviceOptions}
-                                value={selectedDevices.join(', ')}
-                                onSelect={(value) => {
-                                    // This is a simplified multi-select. A real one would be better.
-                                    const isSelected = selectedDevices.includes(value);
-                                    if (isSelected) {
-                                        setSelectedDevices(selectedDevices.filter(d => d !== value));
-                                    } else {
-                                        setSelectedDevices([...selectedDevices, value]);
-                                    }
-                                }}
+                                selectedValues={selectedDevices}
+                                onSelectedValuesChange={setSelectedDevices}
                                 placeholder="Busca y selecciona dispositivos..."
                                 noResultsText="No tienes dispositivos para asignar."
                             />
-                             <div className="flex flex-wrap gap-1 pt-2">
-                                {selectedDevices.map(serie => (
-                                    <span key={serie} className="bg-muted text-muted-foreground text-xs font-medium px-2 py-1 rounded-full">{serie}</span>
-                                ))}
-                             </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="executive-select">Ejecutivos del Equipo</Label>

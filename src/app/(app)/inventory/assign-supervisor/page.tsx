@@ -105,23 +105,11 @@ export default function AssignPosToSupervisorPage() {
                             <Label>Dispositivos en Almacén ({unassignedDevices.length})</Label>
                             <Combobox
                                 options={unassignedDevices}
-                                value={selectedDevices.join(', ')}
-                                onSelect={(value) => {
-                                    const isSelected = selectedDevices.includes(value);
-                                    if (isSelected) {
-                                        setSelectedDevices(selectedDevices.filter(d => d !== value));
-                                    } else {
-                                        setSelectedDevices([...selectedDevices, value]);
-                                    }
-                                }}
+                                selectedValues={selectedDevices}
+                                onSelectedValuesChange={setSelectedDevices}
                                 placeholder="Busca y selecciona dispositivos..."
                                 noResultsText="No hay dispositivos en almacén."
                             />
-                             <div className="flex flex-wrap gap-1 pt-2">
-                                {selectedDevices.map(serie => (
-                                    <span key={serie} className="bg-muted text-muted-foreground text-xs font-medium px-2 py-1 rounded-full">{serie}</span>
-                                ))}
-                             </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="supervisor-select">Supervisores</Label>
