@@ -15,7 +15,7 @@ import { Calculator, Info } from 'lucide-react';
 import type { User, UserRole, PosDevice } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { differenceInCalendarMonths, parseISO } from 'date-fns';
+import { differenceInCalendarMonths, parseISO, format } from 'date-fns';
 
 type CommissionPeriod = 'pay_m1' | 'pay_m2' | 'pay_m3';
 
@@ -316,6 +316,7 @@ export default function CommissionsPage() {
                                                         <TableRow>
                                                             <TableHead>Tipo de Comisión</TableHead>
                                                             <TableHead>Dispositivo (Serie)</TableHead>
+                                                            <TableHead>Fecha Venta</TableHead>
                                                             <TableHead>Detalle</TableHead>
                                                             <TableHead className="text-right">Monto</TableHead>
                                                         </TableRow>
@@ -327,6 +328,9 @@ export default function CommissionsPage() {
                                                                     <span className={`font-medium ${detail.type === 'Reversión GPV' ? 'text-destructive' : ''}`}>{detail.type}</span>
                                                                 </TableCell>
                                                                 <TableCell className="text-muted-foreground">{detail.device.num_serie}</TableCell>
+                                                                <TableCell className="text-sm text-muted-foreground">
+                                                                    {detail.device.saleDate ? format(parseISO(detail.device.saleDate), 'dd/MM/yyyy') : 'N/A'}
+                                                                </TableCell>
                                                                 <TableCell className="text-xs">{detail.description}</TableCell>
                                                                 <TableCell className={`text-right font-mono ${detail.amount < 0 ? 'text-destructive' : ''}`}>S/ {detail.amount.toFixed(2)}</TableCell>
                                                             </TableRow>
@@ -350,4 +354,5 @@ export default function CommissionsPage() {
     );
 }
 
+    
     
