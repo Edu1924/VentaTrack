@@ -110,7 +110,7 @@ export function Nav() {
     <SidebarMenu className='flex-1'>
       {mainNavItems.map((item) => (
         <SidebarMenuItem key={item.href}>
-          <Link href={item.href} passHref legacyBehavior>
+          <Link href={item.href}>
             <SidebarMenuButton
               isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
               tooltip={item.label}
@@ -133,7 +133,7 @@ export function Nav() {
               <SidebarGroupContent>
                 {groupItems.map((item) => (
                   <SidebarMenuItem key={item.href}>
-                     <Link href={item.href} passHref legacyBehavior>
+                     <Link href={item.href}>
                       <SidebarMenuButton
                         isActive={pathname.startsWith(item.href)}
                         tooltip={item.label}
@@ -154,7 +154,7 @@ export function Nav() {
     <SidebarMenu>
         {userNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-               <Link href={item.href} passHref legacyBehavior onClick={item.onClick}>
+               <Link href={item.href} onClick={item.onClick}>
                 <SidebarMenuButton
                   isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
