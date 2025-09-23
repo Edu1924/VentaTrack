@@ -1,5 +1,6 @@
 
 'use client';
+import * as React from 'react';
 import { Header } from '@/components/layout/header';
 import { allPosDevices } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
@@ -7,9 +8,9 @@ import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { HandCoins, PlusCircle, UserCheck, Warehouse, Users, ShoppingCart, Briefcase, List } from 'lucide-react';
-import { useMemo, useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { PosDevice, User, UserRole } from '@/lib/types';
+import { useMemo, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import type { User } from '@/lib/types';
 import { allUsers } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
@@ -58,7 +59,11 @@ export default function InventoryPage() {
     
     return allPosDevices.filter(d => {
         const isPossessedByTeam = d.possessedBy && teamIDs.includes(d.possessedBy);
-        const isSoldByTeam = d.cod_vendedor && allUsers.find(u => u.deaxCode === d.cod_vendedor && teamIDs.includes(u.id));
+        // Find the user who sold the device by their deaxCode
+        const sellingUser = allUsers.find(u => u.deaxCode === d.cod_vendedor);
+        // Check if that user is part of the team
+        const isSoldByTeam = sellingUser && teamIDs.includes(sellingUser.id);
+        
         return isPossessedByTeam || isSoldByTeam;
     });
 
@@ -76,6 +81,7 @@ export default function InventoryPage() {
             } else if (possessor?.role === 'Executive') {
                 acc.executives++;
             } else {
+                // If possessor is unknown or another role, count it as warehouse/unassigned for stats
                 acc.warehouse++;
             }
         } else if (device.assignmentStatus === 'Accepted') {
