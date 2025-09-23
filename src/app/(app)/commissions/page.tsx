@@ -70,18 +70,6 @@ export default function CommissionsPage() {
         return filteredUsers;
     }, [user, selectedMesa]);
 
-    const getDeviceGpvForMonth = (device: PosDevice, monthLifecycle: 0 | 1 | 2 | 3): number => {
-        // Correctly maps a device's lifecycle month (e.g., M0, M1) to its corresponding data field.
-        // M0 is always gpv_m0, M1 is always gpv_m1, etc., regardless of the current date.
-        switch (monthLifecycle) {
-            case 0: return device.gpv_m0;
-            case 1: return device.gpv_m1;
-            case 2: return device.gpv_m2;
-            case 3: return device.gpv_m3;
-            default: return 0;
-        }
-    };
-    
     const calculateCommissionsForExecutive = (executive: User): ExecutiveCommissionDetails => {
         const devices = posDevices.filter(d => d.assignedTo === executive.name && d.saleDate);
         let details: CommissionDetail[] = [];
@@ -97,7 +85,7 @@ export default function CommissionsPage() {
             // --- PAY AT END OF M1 (Sale Commission) ---
             // This is paid at the end of the month *after* the sale month (monthsSinceSale === 1)
             if (selectedPeriod === 'pay_m1' && monthsSinceSale === 1) {
-                const gpvTotalM0 = device.gpv_m0_15d || getDeviceGpvForMonth(device, 0);
+                const gpvTotalM0 = device.gpv_m0_15d || device.gpv_m0;
 
                 if (gpvTotalM0 > 1200) {
                      if (rucType === 'RUC20') {
@@ -115,9 +103,9 @@ export default function CommissionsPage() {
             // --- PAY AT END OF M2 (GPV M0+M1 Commission) ---
             // This is paid at the end of the 2nd month *after* the sale month (monthsSinceSale === 2)
             if (selectedPeriod === 'pay_m2' && monthsSinceSale === 2) {
-                const gpvM0 = getDeviceGpvForMonth(device, 0);
-                const gpvM1 = getDeviceGpvForMonth(device, 1);
-                const gpvM2 = getDeviceGpvForMonth(device, 2);
+                const gpvM0 = device.gpv_m0;
+                const gpvM1 = device.gpv_m1;
+                const gpvM2 = device.gpv_m2;
                 const gpvM0M1 = gpvM0 + gpvM1;
                 
                 const m0m1CommissionTier = GPV_COMMISSIONS_M0_M1.find(tier => gpvM0M1 >= tier.min && gpvM0M1 <= tier.max);
@@ -141,7 +129,7 @@ export default function CommissionsPage() {
             // --- PAY AT END OF M3 (GPV M2 Commission) ---
             // This is paid at the end of the 3rd month *after* the sale month (monthsSinceSale === 3)
             if (selectedPeriod === 'pay_m3' && monthsSinceSale === 3) {
-                 const gpvM2 = getDeviceGpvForMonth(device, 2);
+                 const gpvM2 = device.gpv_m2;
 
                 if (gpvM2 >= 400) {
                     const m2CommissionTier = GPV_COMMISSIONS_M2.find(tier => gpvM2 >= tier.min && gpvM2 <= tier.max);
@@ -364,5 +352,3 @@ export default function CommissionsPage() {
         </div>
     );
 }
-
-    
