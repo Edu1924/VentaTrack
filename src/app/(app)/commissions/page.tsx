@@ -70,11 +70,10 @@ export default function CommissionsPage() {
         return filteredUsers;
     }, [user, selectedMesa]);
 
-    const calculateCommissionsForExecutive = (executive: User): ExecutiveCommissionDetails => {
+    const calculateCommissionsForExecutive = (executive: User, calculationTime: Date): ExecutiveCommissionDetails => {
         const devices = posDevices.filter(d => d.assignedTo === executive.name && d.saleDate);
         let details: CommissionDetail[] = [];
         let total = 0;
-        const calculationTime = calculationDate || new Date();
 
         devices.forEach(device => {
             const saleDate = parseISO(device.saleDate!);
@@ -83,9 +82,10 @@ export default function CommissionsPage() {
             const rucType = device.id_merchant.startsWith('20') ? 'RUC20' : 'RUC10CN';
             
             // --- PAY AT END OF M1 (Sale Commission) ---
-            // This is paid at the end of the month *after* the sale month (monthsSinceSale === 1)
+            // This is paid at the end of the month *after* the sale month.
+            // Example: Sale in August -> M0 is August -> Paid at End of September -> monthsSinceSale should be 1.
             if (selectedPeriod === 'pay_m1' && monthsSinceSale === 1) {
-                const gpvTotalM0 = device.gpv_m0_15d || device.gpv_m0;
+                const gpvTotalM0 = device.gpv_m0;
 
                 if (gpvTotalM0 > 1200) {
                      if (rucType === 'RUC20') {
@@ -101,7 +101,8 @@ export default function CommissionsPage() {
             }
 
             // --- PAY AT END OF M2 (GPV M0+M1 Commission) ---
-            // This is paid at the end of the 2nd month *after* the sale month (monthsSinceSale === 2)
+            // This is paid at the end of the 2nd month *after* the sale month.
+            // Example: Sale in August -> M0/M1 are Aug/Sep -> Paid at End of October -> monthsSinceSale should be 2.
             if (selectedPeriod === 'pay_m2' && monthsSinceSale === 2) {
                 const gpvM0 = device.gpv_m0;
                 const gpvM1 = device.gpv_m1;
@@ -117,7 +118,7 @@ export default function CommissionsPage() {
                     details.push({ type: 'GPV M0+M1', device, amount: commission, description });
                     total += commission; // Add base commission first
                     
-                    // The reversion applies if the device is inactive IN M2. The GPV to check is gpv_m2.
+                    // Reversion applies if the device is inactive IN M2. The GPV to check is gpv_m2.
                     if (gpvM2 < 400) {
                         const reversion = commission * 0.8;
                         details.push({ type: 'Reversión GPV', device, amount: -reversion, description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}` });
@@ -127,7 +128,8 @@ export default function CommissionsPage() {
             }
             
             // --- PAY AT END OF M3 (GPV M2 Commission) ---
-            // This is paid at the end of the 3rd month *after* the sale month (monthsSinceSale === 3)
+            // This is paid at the end of the 3rd month *after* the sale month.
+            // Example: Sale in August -> M2 is October -> Paid at End of November -> monthsSinceSale should be 3.
             if (selectedPeriod === 'pay_m3' && monthsSinceSale === 3) {
                  const gpvM2 = device.gpv_m2;
 
@@ -158,14 +160,14 @@ export default function CommissionsPage() {
             if (selectedExecutiveId !== 'all') {
                 const executive = allUsers.find(u => u.id === selectedExecutiveId);
                 if (!executive) return;
-                const { details, total } = calculateCommissionsForExecutive(executive);
+                const { details, total } = calculateCommissionsForExecutive(executive, now);
                 const finalDetails = { executiveName: executive.name, total, details };
                 setAllExecutivesDetails([finalDetails]);
                 setTotalCommission(total);
             } else {
                 let grandTotal = 0;
                 const allDetails = executives.map(exec => {
-                    const executiveData = calculateCommissionsForExecutive(exec);
+                    const executiveData = calculateCommissionsForExecutive(exec, now);
                     grandTotal += executiveData.total;
                     return executiveData;
                 });
@@ -352,3 +354,5 @@ export default function CommissionsPage() {
         </div>
     );
 }
+
+    
