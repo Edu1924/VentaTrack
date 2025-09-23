@@ -98,14 +98,14 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         devicesForUser = devices; // Admins and HR see all devices
         break;
       case 'Executive':
-        devicesForUser = devices.filter(device => device.possessedBy === user.id || device.assignedTo === user.name);
+        devicesForUser = devices.filter(device => device.possessedBy === user.id || (device.assignedTo && device.assignedTo === user.name));
         break;
       case 'Supervisor':
       case 'Coordinator':
         const teamIDs = getTeamMemberIDs(user);
         devicesForUser = devices.filter(device => 
           (device.possessedBy && teamIDs.includes(device.possessedBy)) || 
-          (device.assignedTo && allUsers.find(u => u.name === device.assignedTo && teamIDs.includes(u.id)))
+          (device.assignedTo && allUsers.some(u => u.name === device.assignedTo && teamIDs.includes(u.id)))
         );
         break;
       default:
