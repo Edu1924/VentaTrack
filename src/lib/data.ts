@@ -105,14 +105,14 @@ export function getCurrentUser(): User {
 
 // Current date: ~September 2024 for mock data context
 export const posDevices: PosDevice[] = [
-  // Device for Pedro Pascal (Arequipa) - Sold in JULY (M2) -> Eligible for M0+M1 commission in Sept, and M2 commission in Oct.
+  // Device for Pedro Pascal (Arequipa) - Sold in JULY 2024 (M2) -> Eligible for M0+M1 commission in Sept, and M2 commission in Oct.
   {
     id_merchant: '10456789012',
     num_serie: 'P3C3240301004681',
     producto: 'CULQIFULL',
     oferta: 59,
     nbr_comercial: 'FASHION BOUTIQUE',
-    saleDate: '2024-07-01T10:00:00Z', 
+    saleDate: '2024-07-10T10:00:00Z', 
     gpv_m0: 2500.00, // July (M0)
     trx_m0: 50,
     gpv_m1: 3000.00, // August (M1) -> Total M0+M1 = 5500
@@ -125,7 +125,7 @@ export const posDevices: PosDevice[] = [
     assignmentStatus: 'Accepted',
     mesa: 'Arequipa',
   },
-  // Device for Ana Garcia (Lima) - Sold in AUGUST (M1) -> Eligible for Sale commission in Sept.
+  // Device for Ana Garcia (Lima) - Sold in AUGUST 2024 (M1) -> Eligible for Sale commission in Sept.
   {
     id_merchant: '104354',
     num_serie: 'P3C3240301004680',
@@ -145,7 +145,7 @@ export const posDevices: PosDevice[] = [
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
-  // Device for Sofia Vergara (Chiclayo) - Sold in JUNE (M3) -> Eligible for M2 commission in Sept.
+  // Device for Sofia Vergara (Chiclayo) - Sold in JUNE 2024 (M3) -> Eligible for M2 commission in Sept.
   {
     id_merchant: '204357',
     num_serie: 'P3C3240301004683',
@@ -165,7 +165,7 @@ export const posDevices: PosDevice[] = [
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
   },
-  // Device for Carlos Ray (Lima) - Sold in SEPTEMBER (M0) -> Inactive, no commissions yet.
+  // Device for Carlos Ray (Lima) - Sold in SEPTEMBER 2024 (M0) -> Inactive, no commissions yet.
   {
     id_merchant: '200000000000950',
     num_serie: 'P3C3240301022558',
@@ -185,7 +185,7 @@ export const posDevices: PosDevice[] = [
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
-  // Device for Ana Garcia (Lima) - Sold in JULY (M2) -> M2 inactive, will cause reversion
+  // Device for Ana Garcia (Lima) - Sold in JULY 2024 (M2) -> M2 inactive, will cause reversion
    {
     id_merchant: '204353',
     num_serie: 'P3C3240301004679',
@@ -301,3 +301,5 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
         { date: new Date('2024-09-12T09:10:00'), name: 'Sofia Vergara (Ejec.)' },
     ]
 };
+
+    
