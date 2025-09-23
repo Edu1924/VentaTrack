@@ -14,6 +14,7 @@ import { useDashboard } from '@/app/(app)/layout';
 import { Calculator, Info, DollarSign, Users } from 'lucide-react';
 import type { User, UserRole, PosDevice } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 type CommissionPeriod = 'pay_m1' | 'pay_m2' | 'pay_m3';
 
@@ -22,36 +23,13 @@ interface CommissionDetail {
     device: PosDevice;
     amount: number;
     description: string;
-    executiveName?: string;
 }
 
-interface CommissionSummary {
-    totalCommission: number;
-    totalVentaRuc20: number;
-    totalVentaRuc10: number;
-    totalGpvM0M1: number;
-    totalGpvM2: number;
-    totalReversion: number;
-    executiveCount: number;
+interface ExecutiveCommissionDetails {
+    executiveName: string;
+    total: number;
+    details: CommissionDetail[];
 }
-
-const GPV_COMMISSIONS_M0_M1 = [
-    { min: 2000, max: 5000, commission: 40 },
-    { min: 5001, max: 10000, commission: 50 },
-    { min: 10001, max: 20000, commission: 70 },
-    { min: 20001, max: 30000, commission: 90 },
-    { min: 30001, max: 60000, commission: 100 },
-    { min: 60001, max: Infinity, commission: 120 },
-];
-
-const GPV_COMMISSIONS_M2 = [
-    { min: 2000, max: 5000, commission: 50 },
-    { min: 5001, max: 10000, commission: 60 },
-    { min: 10001, max: 20000, commission: 80 },
-    { min: 20001, max: 30000, commission: 100 },
-    { min: 30001, max: 60000, commission: 120 },
-    { min: 60001, max: Infinity, commission: 150 },
-];
 
 export default function CommissionsPage() {
     const router = useRouter();
@@ -60,9 +38,14 @@ export default function CommissionsPage() {
     const [selectedPeriod, setSelectedPeriod] = React.useState<CommissionPeriod>('pay_m2');
     const [selectedMesa, setSelectedMesa] = React.useState<string>('all');
     const [selectedExecutiveId, setSelectedExecutiveId] = React.useState<string>('');
+    
+    // State for single executive view
     const [commissionDetails, setCommissionDetails] = React.useState<CommissionDetail[]>([]);
+    
+    // State for "all executives" view
+    const [allExecutivesDetails, setAllExecutivesDetails] = React.useState<ExecutiveCommissionDetails[]>([]);
+    
     const [totalCommission, setTotalCommission] = React.useState(0);
-    const [commissionSummary, setCommissionSummary] = React.useState<CommissionSummary | null>(null);
     const [calculationDate, setCalculationDate] = React.useState<Date | null>(null);
 
     React.useEffect(() => {
@@ -90,7 +73,7 @@ export default function CommissionsPage() {
         return filteredUsers;
     }, [user, selectedMesa]);
 
-    const calculateCommissionsForExecutive = (executive: User) => {
+    const calculateCommissionsForExecutive = (executive: User): ExecutiveCommissionDetails => {
         const devices = posDevices.filter(d => d.assignedTo === executive.name);
         let details: CommissionDetail[] = [];
         let total = 0;
@@ -100,8 +83,9 @@ export default function CommissionsPage() {
             const gpvM0 = device.gpv_m0 || 0;
             const gpvM1 = device.gpv_m1 || 0;
             const gpvM2 = device.gpv_m2 || 0;
+            const gpvTotalM0 = device.gpv_m0_15d || gpvM0; // Use 15-day GPV if available
 
-            if (selectedPeriod === 'pay_m1' && gpvM0 > 1200) {
+            if (selectedPeriod === 'pay_m1' && gpvTotalM0 > 1200) {
                  if (rucType === 'RUC20') {
                     const commission = 30;
                     details.push({ type: 'Venta RUC 20', device, amount: commission, description: `Venta nueva a RUC 20 (GPV M0 > 1.2k)` });
@@ -142,7 +126,7 @@ export default function CommissionsPage() {
                  }
             }
         });
-        return { details, total };
+        return { executiveName: executive.name, details, total };
     };
 
     const calculateCommissions = () => {
@@ -159,34 +143,18 @@ export default function CommissionsPage() {
             const { details, total } = calculateCommissionsForExecutive(executive);
             setCommissionDetails(details);
             setTotalCommission(total);
-            setCommissionSummary(null);
+            setAllExecutivesDetails([]);
         } else {
-            let allDetails: CommissionDetail[] = [];
-            const summary: CommissionSummary = {
-                totalCommission: 0,
-                totalVentaRuc20: 0,
-                totalVentaRuc10: 0,
-                totalGpvM0M1: 0,
-                totalGpvM2: 0,
-                totalReversion: 0,
-                executiveCount: executives.length,
-            };
-
-            executives.forEach(exec => {
-                const { details } = calculateCommissionsForExecutive(exec);
-                details.forEach(d => {
-                    summary.totalCommission += d.amount;
-                    if(d.type === 'Venta RUC 20') summary.totalVentaRuc20 += d.amount;
-                    if(d.type === 'Venta RUC 10CN') summary.totalVentaRuc10 += d.amount;
-                    if(d.type === 'GPV M0+M1') summary.totalGpvM0M1 += d.amount;
-                    if(d.type === 'GPV M2') summary.totalGpvM2 += d.amount;
-                    if(d.type === 'Reversión GPV') summary.totalReversion += d.amount;
-                });
+            let grandTotal = 0;
+            const allDetails = executives.map(exec => {
+                const executiveData = calculateCommissionsForExecutive(exec);
+                grandTotal += executiveData.total;
+                return executiveData;
             });
             
+            setAllExecutivesDetails(allDetails);
+            setTotalCommission(grandTotal);
             setCommissionDetails([]);
-            setTotalCommission(summary.totalCommission);
-            setCommissionSummary(summary);
         }
     };
     
@@ -197,6 +165,25 @@ export default function CommissionsPage() {
         'pay_m2': 'Liquidación a fin de Mes 2 (Comisión GPV M0+M1)',
         'pay_m3': 'Liquidación a fin de Mes 3 (Comisión GPV M2)',
     };
+    
+    const GPV_COMMISSIONS_M0_M1 = [
+        { min: 2000, max: 5000, commission: 40 },
+        { min: 5001, max: 10000, commission: 50 },
+        { min: 10001, max: 20000, commission: 70 },
+        { min: 20001, max: 30000, commission: 90 },
+        { min: 30001, max: 60000, commission: 100 },
+        { min: 60001, max: Infinity, commission: 120 },
+    ];
+
+    const GPV_COMMISSIONS_M2 = [
+        { min: 2000, max: 5000, commission: 50 },
+        { min: 5001, max: 10000, commission: 60 },
+        { min: 10001, max: 20000, commission: 80 },
+        { min: 20001, max: 30000, commission: 100 },
+        { min: 30001, max: 60000, commission: 120 },
+        { min: 60001, max: Infinity, commission: 150 },
+    ];
+
 
     if (!user || !['Coordinator', 'Administrator'].includes(user.role)) {
         return null;
@@ -264,9 +251,9 @@ export default function CommissionsPage() {
                             <AlertTitle>Ciclos de Pago de Comisiones</AlertTitle>
                             <AlertDescription>
                                 <ul className="list-disc pl-5 text-xs">
-                                    <li><b>Fin de Mes 1:</b> Se paga la **Comisión por Venta** (basada en GPV de M0).</li>
-                                    <li><b>Fin de Mes 2:</b> Se paga la **Comisión por GPV (M0+M1)**. Se revierte el 80% si GPV en M2 &lt; S/400.</li>
-                                    <li><b>Fin de Mes 3:</b> Se paga la **Comisión por GPV (M2)**. No se paga si GPV en M2 &lt; S/400.</li>
+                                    <li><b>Pagar Fin de Mes 1:</b> Comisión por Venta (basada en GPV M0 > 1.2k).</li>
+                                    <li><b>Pagar Fin de Mes 2:</b> Comisión por GPV (M0+M1). Se revierte 80% si GPV en M2 &lt; S/400.</li>
+                                    <li><b>Pagar Fin de Mes 3:</b> Comisión por GPV (M2). No se paga si GPV en M2 &lt; S/400.</li>
                                 </ul>
                             </AlertDescription>
                         </Alert>
@@ -284,7 +271,7 @@ export default function CommissionsPage() {
                                     <CardDescription className='font-medium'>{periodDescriptions[selectedPeriod]}</CardDescription>
                                     <CardDescription>
                                         Cálculo realizado el {calculationDate.toLocaleDateString('es-PE')} a las {calculationDate.toLocaleTimeString('es-PE')}.
-                                        {isAllExecutivesSelected && ` | ${commissionSummary?.executiveCount} ejecutivos`}
+                                        {isAllExecutivesSelected && ` | ${allExecutivesDetails.length} ejecutivos`}
                                     </CardDescription>
                                 </div>
                                 <div className="mt-4 flex-col items-end text-right sm:mt-0">
@@ -294,44 +281,43 @@ export default function CommissionsPage() {
                             </div>
                         </CardHeader>
                         <CardContent>
-                            {isAllExecutivesSelected && commissionSummary ? (
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                    <Card>
-                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium">Total Ventas RUC 20</CardTitle>
-                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                        </CardHeader>
-                                        <CardContent><div className="text-2xl font-bold">S/ {commissionSummary.totalVentaRuc20.toFixed(2)}</div></CardContent>
-                                    </Card>
-                                    <Card>
-                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium">Total Ventas RUC 10</CardTitle>
-                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                        </CardHeader>
-                                        <CardContent><div className="text-2xl font-bold">S/ {commissionSummary.totalVentaRuc10.toFixed(2)}</div></CardContent>
-                                    </Card>
-                                    <Card>
-                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium">Total GPV M0+M1</CardTitle>
-                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                        </CardHeader>
-                                        <CardContent><div className="text-2xl font-bold">S/ {commissionSummary.totalGpvM0M1.toFixed(2)}</div></CardContent>
-                                    </Card>
-                                     <Card>
-                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium">Total GPV M2</CardTitle>
-                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                        </CardHeader>
-                                        <CardContent><div className="text-2xl font-bold">S/ {commissionSummary.totalGpvM2.toFixed(2)}</div></CardContent>
-                                    </Card>
-                                     <Card>
-                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium text-destructive">Total Reversiones</CardTitle>
-                                            <DollarSign className="h-4 w-4 text-destructive" />
-                                        </CardHeader>
-                                        <CardContent><div className="text-2xl font-bold text-destructive">S/ {commissionSummary.totalReversion.toFixed(2)}</div></CardContent>
-                                    </Card>
-                                </div>
+                            {isAllExecutivesSelected ? (
+                                 <Accordion type="multiple" className="w-full">
+                                    {allExecutivesDetails.filter(exec => exec.total > 0).map((exec, index) => (
+                                        <AccordionItem value={`item-${index}`} key={index}>
+                                            <AccordionTrigger>
+                                                <div className="flex w-full justify-between items-center pr-4">
+                                                    <span className="font-semibold">{exec.executiveName}</span>
+                                                    <span className="font-mono text-primary font-bold">S/ {exec.total.toFixed(2)}</span>
+                                                </div>
+                                            </AccordionTrigger>
+                                            <AccordionContent>
+                                                <Table>
+                                                    <TableHeader>
+                                                        <TableRow>
+                                                            <TableHead>Tipo de Comisión</TableHead>
+                                                            <TableHead>Dispositivo (Serie)</TableHead>
+                                                            <TableHead>Detalle</TableHead>
+                                                            <TableHead className="text-right">Monto</TableHead>
+                                                        </TableRow>
+                                                    </TableHeader>
+                                                    <TableBody>
+                                                        {exec.details.map((detail, detailIndex) => (
+                                                            <TableRow key={detailIndex} className={detail.type === 'Reversión GPV' ? 'bg-destructive/10' : ''}>
+                                                                <TableCell>
+                                                                    <span className={`font-medium ${detail.type === 'Reversión GPV' ? 'text-destructive' : ''}`}>{detail.type}</span>
+                                                                </TableCell>
+                                                                <TableCell className="text-muted-foreground">{detail.device.num_serie}</TableCell>
+                                                                <TableCell className="text-xs">{detail.description}</TableCell>
+                                                                <TableCell className={`text-right font-mono ${detail.amount < 0 ? 'text-destructive' : ''}`}>S/ {detail.amount.toFixed(2)}</TableCell>
+                                                            </TableRow>
+                                                        ))}
+                                                    </TableBody>
+                                                </Table>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    ))}
+                                </Accordion>
                             ) : (
                                 <div className="max-h-[50vh] overflow-auto">
                                     <Table>
@@ -375,5 +361,3 @@ export default function CommissionsPage() {
         </div>
     );
 }
-
-    
