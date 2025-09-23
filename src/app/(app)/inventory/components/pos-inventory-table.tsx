@@ -21,10 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 import { allUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { Search } from 'lucide-react';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
@@ -32,16 +34,29 @@ interface PosInventoryTableProps {
 
 export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   const { user } = useDashboard();
+  
+  // State for filter inputs
   const [searchTerm, setSearchTerm] = React.useState('');
   const [operationalStatusFilter, setOperationalStatusFilter] = React.useState('all');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = React.useState('all');
   
+  // State for applied filters
+  const [appliedSearchTerm, setAppliedSearchTerm] = React.useState('');
+  const [appliedOperationalStatus, setAppliedOperationalStatus] = React.useState('all');
+  const [appliedAssignmentStatus, setAppliedAssignmentStatus] = React.useState('all');
+
   const usersById = React.useMemo(() => {
     return allUsers.reduce((acc, u) => {
         if (u.id) acc[u.id] = u;
         return acc;
     }, {} as Record<string, User>);
   }, []);
+
+  const handleSearch = () => {
+    setAppliedSearchTerm(searchTerm);
+    setAppliedOperationalStatus(operationalStatusFilter);
+    setAppliedAssignmentStatus(assignmentStatusFilter);
+  };
 
   const getOperationalStatus = (device: PosDevice) => {
     if (device.gpv_m0 >= 400) {
@@ -66,17 +81,16 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         return <Badge variant="outline">En Almacén</Badge>;
     }
   };
-
+  
   const getTeamMemberDeaxCodes = React.useCallback((currentUser: User): string[] => {
     if (!currentUser) return [];
     
     let teamDeaxCodes: string[] = [];
+    if(currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
 
     if (currentUser.role === 'Supervisor') {
         const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
         myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
-        // A supervisor can also be a seller
-        if (currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
     } else if (currentUser.role === 'Coordinator') {
         const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
         mySupervisors.forEach(u => {
@@ -84,42 +98,30 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
           supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
         });
-        if (currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
-    } else if (currentUser.role === 'Executive') {
-      if (currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
     }
     
     return teamDeaxCodes;
   }, []);
 
-
   const visibleDevices = React.useMemo(() => {
-    if (!user || !devices) return [];
+    if (!user) return [];
     
-    let devicesForUser: PosDevice[];
     switch (user.role) {
       case 'Administrator':
       case 'HR':
-        devicesForUser = devices;
-        break;
+        return devices;
       case 'Coordinator':
       case 'Supervisor':
+        const teamDeaxCodes = getTeamMemberDeaxCodes(user);
+        return devices.filter(d => 
+            (d.cod_vendedor && teamDeaxCodes.includes(d.cod_vendedor)) || 
+            (d.possessedBy && usersById[d.possessedBy] && teamDeaxCodes.includes(usersById[d.possessedBy].deaxCode || ''))
+        );
       case 'Executive':
-        const teamMemberDeaxCodes = getTeamMemberDeaxCodes(user);
-        devicesForUser = devices.filter(d => {
-            const possessor = d.possessedBy ? usersById[d.possessedBy] : null;
-            const possessorDeax = possessor?.deaxCode;
-
-            // Show if sold by someone on the team OR possessed by someone on the team
-            return (d.cod_vendedor && teamMemberDeaxCodes.includes(d.cod_vendedor)) || 
-                   (possessorDeax && teamMemberDeaxCodes.includes(possessorDeax));
-        });
-        break;
+        return devices.filter(d => d.cod_vendedor === user.deaxCode || d.possessedBy === user.id);
       default:
-        devicesForUser = [];
-        break;
+        return [];
     }
-    return devicesForUser;
   }, [devices, user, getTeamMemberDeaxCodes, usersById]);
 
   const filteredDevices = React.useMemo(() => {
@@ -133,13 +135,13 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         const possessorName = device.possessedBy ? usersById[device.possessedBy]?.name : '';
 
         const matchesSearch =
-          (device.nbr_comercial && device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase())) ||
-          device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase())) ||
-          (possessorName && possessorName.toLowerCase().includes(searchTerm.toLowerCase()));
+          (device.nbr_comercial && device.nbr_comercial.toLowerCase().includes(appliedSearchTerm.toLowerCase())) ||
+          device.num_serie.toLowerCase().includes(appliedSearchTerm.toLowerCase()) ||
+          (device.assignedTo && device.assignedTo.toLowerCase().includes(appliedSearchTerm.toLowerCase())) ||
+          (possessorName && possessorName.toLowerCase().includes(appliedSearchTerm.toLowerCase()));
 
-        const matchesOperationalStatus = operationalStatusFilter === 'all' || operationalStatusLabel === operationalStatusFilter;
-        const matchesAssignmentStatus = assignmentStatusFilter === 'all' || assignmentStatusLabel === assignmentStatusFilter;
+        const matchesOperationalStatus = appliedOperationalStatus === 'all' || operationalStatusLabel === appliedOperationalStatus;
+        const matchesAssignmentStatus = appliedAssignmentStatus === 'all' || assignmentStatusLabel === appliedAssignmentStatus;
           
         return matchesSearch && matchesOperationalStatus && matchesAssignmentStatus;
       })
@@ -148,7 +150,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           const dateB = b.saleDate ? new Date(b.saleDate).getTime() : (b.assignmentDate ? new Date(b.assignmentDate).getTime() : 0);
           return dateB - dateA; // Sort by most recent date first
       });
-  }, [visibleDevices, searchTerm, operationalStatusFilter, assignmentStatusFilter, usersById]);
+  }, [visibleDevices, appliedSearchTerm, appliedOperationalStatus, appliedAssignmentStatus, usersById]);
   
   const deviceCounts = (visibleDevices || []).reduce((acc, device) => {
     const status = getOperationalStatus(device).label;
@@ -170,7 +172,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="mb-4 flex flex-wrap items-center gap-4">
+        <div className="mb-4 flex flex-col items-stretch gap-4 sm:flex-row sm:items-end">
           <Input
             placeholder="Buscar por serie, comercio, poseedor..."
             value={searchTerm}
@@ -200,6 +202,10 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
               <SelectItem value="accepted">Vendido/Aceptado</SelectItem>
             </SelectContent>
           </Select>
+          <Button onClick={handleSearch} className="w-full sm:w-auto">
+              <Search />
+              Buscar
+          </Button>
         </div>
         <div className="max-h-[60vh] overflow-auto">
           <Table>
