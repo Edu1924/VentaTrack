@@ -69,12 +69,14 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
 
   const getTeamMemberDeaxCodes = React.useCallback((currentUser: User): string[] => {
     if (!currentUser) return [];
-    const teamDeaxCodes: string[] = [];
-    if(currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
+    
+    let teamDeaxCodes: string[] = [];
 
     if (currentUser.role === 'Supervisor') {
         const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
         myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
+        // A supervisor can also be a seller
+        if (currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
     } else if (currentUser.role === 'Coordinator') {
         const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
         mySupervisors.forEach(u => {
@@ -82,6 +84,9 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
           supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
         });
+        if (currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
+    } else if (currentUser.role === 'Executive') {
+      if (currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
     }
     
     return teamDeaxCodes;
@@ -89,7 +94,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
 
 
   const visibleDevices = React.useMemo(() => {
-    if (!user) return [];
+    if (!user || !devices) return [];
     
     let devicesForUser: PosDevice[];
     switch (user.role) {
@@ -99,21 +104,26 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         break;
       case 'Coordinator':
       case 'Supervisor':
-        const teamMemberDeaxCodes = getTeamMemberDeaxCodes(user);
-        devicesForUser = devices.filter(d => d.cod_vendedor && teamMemberDeaxCodes.includes(d.cod_vendedor));
-        break;
       case 'Executive':
-        devicesForUser = devices.filter(device => device.cod_vendedor === user.deaxCode);
+        const teamMemberDeaxCodes = getTeamMemberDeaxCodes(user);
+        devicesForUser = devices.filter(d => {
+            const possessor = d.possessedBy ? usersById[d.possessedBy] : null;
+            const possessorDeax = possessor?.deaxCode;
+
+            // Show if sold by someone on the team OR possessed by someone on the team
+            return (d.cod_vendedor && teamMemberDeaxCodes.includes(d.cod_vendedor)) || 
+                   (possessorDeax && teamMemberDeaxCodes.includes(possessorDeax));
+        });
         break;
       default:
         devicesForUser = [];
         break;
     }
     return devicesForUser;
-  }, [devices, user, getTeamMemberDeaxCodes]);
+  }, [devices, user, getTeamMemberDeaxCodes, usersById]);
 
   const filteredDevices = React.useMemo(() => {
-    if (!visibleDevices || visibleDevices.length === 0) return [];
+    if (!visibleDevices) return [];
     return visibleDevices
       .filter((device) => {
         const operationalStatusInfo = getOperationalStatus(device);
@@ -134,9 +144,9 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         return matchesSearch && matchesOperationalStatus && matchesAssignmentStatus;
       })
       .sort((a, b) => {
-          const dateA = a.saleDate ? new Date(a.saleDate).getTime() : 0;
-          const dateB = b.saleDate ? new Date(b.saleDate).getTime() : 0;
-          return dateB - dateA; // Sort by most recent sale date first
+          const dateA = a.saleDate ? new Date(a.saleDate).getTime() : (a.assignmentDate ? new Date(a.assignmentDate).getTime() : 0);
+          const dateB = b.saleDate ? new Date(b.saleDate).getTime() : (b.assignmentDate ? new Date(b.assignmentDate).getTime() : 0);
+          return dateB - dateA; // Sort by most recent date first
       });
   }, [visibleDevices, searchTerm, operationalStatusFilter, assignmentStatusFilter, usersById]);
   
@@ -151,7 +161,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">Inventario de POS</CardTitle>
+        <CardTitle className="font-headline">Detalle de Inventario</CardTitle>
         <CardDescription>
           Lista de dispositivos POS vendidos y en posesión de tu equipo. Total: {deviceCounts.total} | 
           Activos: <span className="text-green-600 font-medium">{deviceCounts.active}</span> | 
@@ -168,7 +178,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
             className="max-w-sm"
           />
           <Select value={operationalStatusFilter} onValueChange={setOperationalStatusFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Estado Operativo" />
             </SelectTrigger>
             <SelectContent>
@@ -179,7 +189,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
             </SelectContent>
           </Select>
           <Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}>
-            <SelectTrigger className="w-[220px]">
+            <SelectTrigger className="w-full sm:w-[220px]">
               <SelectValue placeholder="Estado de Asignación" />
             </SelectTrigger>
             <SelectContent>
@@ -205,42 +215,50 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredDevices && filteredDevices.map((device) => {
-                  const status = getOperationalStatus(device);
-                  const possessor = device.possessedBy ? usersById[device.possessedBy] : null;
-                  const timeInPossession = device.assignmentDate 
-                    ? formatDistanceToNow(new Date(device.assignmentDate), { addSuffix: false, locale: es }) 
-                    : '-';
-                  
-                  // Highlight old devices in possession
-                  const isOld = device.assignmentStatus === 'In Possession' && device.assignmentDate && (new Date().getTime() - new Date(device.assignmentDate).getTime()) > 30 * 24 * 60 * 60 * 1000;
+              {filteredDevices && filteredDevices.length > 0 ? (
+                filteredDevices.map((device) => {
+                    const status = getOperationalStatus(device);
+                    const possessor = device.possessedBy ? usersById[device.possessedBy] : null;
+                    const timeInPossession = device.assignmentDate 
+                      ? formatDistanceToNow(new Date(device.assignmentDate), { addSuffix: false, locale: es }) 
+                      : '-';
+                    
+                    // Highlight old devices in possession
+                    const isOld = device.assignmentStatus === 'In Possession' && device.assignmentDate && (new Date().getTime() - new Date(device.assignmentDate).getTime()) > 30 * 24 * 60 * 60 * 1000;
 
-                  return (
-                    <TableRow key={device.num_serie} className={isOld ? 'bg-amber-50' : ''}>
-                        <TableCell className="font-medium text-muted-foreground">{device.num_serie}</TableCell>
-                        <TableCell>
-                          {possessor ? (
-                            <Badge variant="outline">{possessor.name}</Badge>
-                          ) : (
-                            <span className="text-muted-foreground/50">Nadie</span>
-                          )}
-                        </TableCell>
-                         <TableCell className={isOld ? 'font-bold text-amber-700' : ''}>
-                           {device.assignmentStatus === 'In Possession' ? timeInPossession : '-'}
-                        </TableCell>
-                        <TableCell>
-                            {getAssignmentStatusBadge(device.assignmentStatus)}
-                        </TableCell>
-                        <TableCell>{device.nbr_comercial || <span className="text-muted-foreground/50">N/A</span>}</TableCell>
-                        <TableCell>
-                            <Badge variant={status.variant as any} className={status.className}>
-                                {status.label}
-                            </Badge>
-                        </TableCell>
-                        <TableCell className="text-right font-mono">S/ {device.gpv_m0.toFixed(2)}</TableCell>
-                    </TableRow>
-                  )
-              })}
+                    return (
+                      <TableRow key={device.num_serie} className={isOld ? 'bg-amber-50' : ''}>
+                          <TableCell className="font-medium text-muted-foreground">{device.num_serie}</TableCell>
+                          <TableCell>
+                            {possessor ? (
+                              <Badge variant="outline">{possessor.name}</Badge>
+                            ) : (
+                              <span className="text-muted-foreground/50">Nadie</span>
+                            )}
+                          </TableCell>
+                           <TableCell className={isOld ? 'font-bold text-amber-700' : ''}>
+                             {device.assignmentStatus === 'In Possession' ? timeInPossession : '-'}
+                          </TableCell>
+                          <TableCell>
+                              {getAssignmentStatusBadge(device.assignmentStatus)}
+                          </TableCell>
+                          <TableCell>{device.nbr_comercial || <span className="text-muted-foreground/50">N/A</span>}</TableCell>
+                          <TableCell>
+                              <Badge variant={status.variant as any} className={status.className}>
+                                  {status.label}
+                              </Badge>
+                          </TableCell>
+                          <TableCell className="text-right font-mono">S/ {device.gpv_m0.toFixed(2)}</TableCell>
+                      </TableRow>
+                    )
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="h-24 text-center">
+                    No se encontraron dispositivos con los filtros actuales.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>

@@ -1,153 +1,114 @@
 
-
 'use client';
 import { Header } from '@/components/layout/header';
-import { posDevices as initialPosDevices } from '@/lib/data';
+import { allPosDevices } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { CheckCheck, Bell, HandCoins, Camera, AlertCircle, Loader2, PlusCircle, UserCheck } from 'lucide-react';
-import { useMemo, useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import type { PosDevice } from '@/lib/types';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { HandCoins, PlusCircle, UserCheck, Warehouse, Users, ShoppingCart, Briefcase } from 'lucide-react';
+import { useMemo, useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import type { PosDevice, User } from '@/lib/types';
+import { allUsers } from '@/lib/data';
 
 
 export default function InventoryPage() {
-  const { toast } = useToast();
   const { user } = useDashboard();
-  const [devices, setDevices] = useState<PosDevice[]>(initialPosDevices);
-  const [isCameraOpen, setIsCameraOpen] = useState(false);
-  const [selectedDevice, setSelectedDevice] = useState<PosDevice | null>(null);
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean|null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  
   const canAssignToExecutive = useMemo(() => user && ['Supervisor', 'Coordinator', 'Administrator'].includes(user.role), [user]);
   const canAssignToSupervisor = useMemo(() => user && ['Coordinator', 'Administrator', 'HR'].includes(user.role), [user]);
   const canRegisterNew = useMemo(() => user && user.role === 'Administrator', [user]);
-  
-  const pendingDevices = useMemo(() => {
-    if (user && user.role === 'Executive') {
-      return devices.filter(d => d.assignedTo === user.name && d.assignmentStatus === 'Pending Acceptance');
-    }
-    return [];
-  }, [devices, user]);
 
-  useEffect(() => {
-    let stream: MediaStream | null = null;
-    if (isCameraOpen) {
-      const getCameraPermission = async () => {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-          setHasCameraPermission(true);
-  
-          if (videoRef.current) {
-            videoRef.current.srcObject = stream;
+  const usersById = useMemo(() => {
+    return allUsers.reduce((acc, u) => {
+      if (u.id) acc[u.id] = u;
+      return acc;
+    }, {} as Record<string, User>);
+  }, []);
+
+  const inventoryStats = useMemo(() => {
+    if (!user) return { warehouse: 0, supervisors: 0, executives: 0, sold: 0, total: 0 };
+    
+    // Admins and HR see everything
+    const relevantDevices = (user.role === 'Administrator' || user.role === 'HR') 
+      ? allPosDevices 
+      : allPosDevices.filter(d => {
+          const possessor = d.possessedBy ? usersById[d.possessedBy] : null;
+          const seller = d.assignedTo ? allUsers.find(u => u.name === d.assignedTo) : null;
+
+          if (user.role === 'Coordinator') {
+            const teamSupervisorIds = user.team || [];
+            return (possessor && (teamSupervisorIds.includes(possessor.supervisorId || '') || teamSupervisorIds.includes(possessor.id))) || 
+                   (seller && teamSupervisorIds.includes(seller.supervisorId || ''));
           }
-        } catch (error) {
-          console.error('Error al acceder a la cámara:', error);
-          setHasCameraPermission(false);
-          toast({
-            variant: 'destructive',
-            title: 'Acceso a cámara denegado',
-            description: 'Por favor, habilita los permisos de cámara para continuar.',
-          });
-          setIsCameraOpen(false);
+          if (user.role === 'Supervisor') {
+            return (possessor && (possessor.supervisorId === user.id || possessor.id === user.id)) || 
+                   (seller && seller.supervisorId === user.id);
+          }
+          if (user.role === 'Executive') {
+            return (possessor && possessor.id === user.id) || (seller && seller.id === user.id);
+          }
+          return false;
+      });
+
+    return relevantDevices.reduce((acc, device) => {
+        acc.total++;
+        if (device.assignmentStatus === 'Unassigned') {
+            acc.warehouse++;
+        } else if (device.assignmentStatus === 'In Possession') {
+            const possessor = device.possessedBy ? usersById[device.possessedBy] : null;
+            if (possessor?.role === 'Supervisor' || possessor?.role === 'Coordinator') {
+                acc.supervisors++;
+            } else if (possessor?.role === 'Executive') {
+                acc.executives++;
+            } else {
+                // Could be admin or HR, count as warehouse/central for simplicity
+                acc.warehouse++;
+            }
+        } else if (device.assignmentStatus === 'Accepted') {
+            acc.sold++;
         }
-      };
-      getCameraPermission();
-    }
-  
-    return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-      }
-      if (videoRef.current) {
-          videoRef.current.srcObject = null;
-      }
-    };
-  }, [isCameraOpen, toast]);
+        return acc;
+    }, { warehouse: 0, supervisors: 0, executives: 0, sold: 0, total: 0 });
 
-  const handleOpenAcceptance = (device: PosDevice) => {
-    setSelectedDevice(device);
-    setIsCameraOpen(true);
-  };
+  }, [user, usersById]);
 
-  const handleConfirmAcceptance = () => {
-    if (!selectedDevice) return;
-    setIsProcessing(true);
-
-    if (videoRef.current && canvasRef.current) {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const context = canvas.getContext('2d');
-        if (context) {
-            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-            const photoDataUrl = canvas.toDataURL('image/jpeg');
-            console.log('Photo taken for acceptance:', photoDataUrl.substring(0, 50) + '...');
-        }
-    }
-
-    setTimeout(() => {
-        setDevices(currentDevices => 
-            currentDevices.map(d => 
-                d.num_serie === selectedDevice.num_serie ? { ...d, assignmentStatus: 'Accepted' } : d
-            )
-        );
-
-        toast({
-            title: "¡Dispositivo Aceptado!",
-            description: `Has confirmado la recepción del dispositivo ${selectedDevice.num_serie}.`,
-        });
-
-        setIsProcessing(false);
-        setIsCameraOpen(false);
-        setSelectedDevice(null);
-    }, 500);
-  };
+  const statCards = [
+    { title: "Stock en Almacén", value: inventoryStats.warehouse, icon: Warehouse, color: 'text-gray-500' },
+    { title: "En Posesión (Supervisores)", value: inventoryStats.supervisors, icon: Briefcase, color: 'text-blue-500' },
+    { title: "En Campo (Ejecutivos)", value: inventoryStats.executives, icon: Users, color: 'text-orange-500' },
+    { title: "Dispositivos Vendidos", value: inventoryStats.sold, icon: ShoppingCart, color: 'text-green-500' }
+  ];
 
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Inventario de POS" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
-        {user?.role === 'Executive' && pendingDevices.length > 0 && (
-            <Card className="border-primary bg-primary/5">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 font-headline">
-                        <Bell className="animate-bounce" />
-                        Aceptación de POS Pendiente
-                    </CardTitle>
-                    <CardDescription>
-                        Tienes dispositivos asignados que requieren tu confirmación de recepción con una foto.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {pendingDevices.map(device => (
-                        <div key={device.num_serie} className="flex items-center justify-between rounded-lg border bg-card p-3 shadow-sm">
-                            <div>
-                                <p className="font-semibold">{device.producto}</p>
-                                <p className="text-sm text-muted-foreground">{device.num_serie}</p>
-                            </div>
-                            <Button size="sm" onClick={() => handleOpenAcceptance(device)}>
-                                <HandCoins />
-                                Aceptar Recepción
-                            </Button>
-                        </div>
-                    ))}
-                </CardContent>
-            </Card>
-        )}
+        
+        <Card>
+            <CardHeader>
+                <CardTitle className='font-headline'>Resumen de Stock</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {statCards.map(stat => (
+                    <Card key={stat.title}>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                           <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                           <stat.icon className={`h-4 w-4 text-muted-foreground ${stat.color}`} />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{stat.value}</div>
+                            <p className="text-xs text-muted-foreground">dispositivos</p>
+                        </CardContent>
+                    </Card>
+                ))}
+            </CardContent>
+        </Card>
 
         {(canAssignToExecutive || canAssignToSupervisor || canRegisterNew) && (
-            <div className='flex justify-end gap-4'>
+            <div className='flex flex-col sm:flex-row justify-end gap-2'>
                 {canRegisterNew && (
                     <Button asChild variant="outline">
                         <Link href="/inventory/new">
@@ -174,39 +135,8 @@ export default function InventoryPage() {
                 )}
             </div>
         )}
-        <PosInventoryTable devices={devices} />
+        <PosInventoryTable devices={allPosDevices} />
       </main>
-
-      <Dialog open={isCameraOpen} onOpenChange={(isOpen) => { if (!isOpen) setSelectedDevice(null); setIsCameraOpen(isOpen); }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirmar Recepción de POS</DialogTitle>
-            <DialogDescription>
-              Tómate una foto con el dispositivo para confirmar que lo has recibido.
-              El POS <span className="font-bold">{selectedDevice?.num_serie}</span> será marcado como aceptado.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className='relative'>
-                <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted scale-x-[-1]" autoPlay muted playsInline />
-                <canvas ref={canvasRef} className="hidden" />
-                {hasCameraPermission === false && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 rounded-md">
-                        <AlertCircle className="h-12 w-12 text-destructive" />
-                        <p className="text-white mt-2">Permiso de cámara denegado.</p>
-                    </div>
-                )}
-            </div>
-            </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => { setIsCameraOpen(false); setSelectedDevice(null); }}>Cancelar</Button>
-            <Button onClick={handleConfirmAcceptance} disabled={isProcessing || hasCameraPermission === false}>
-                {isProcessing ? <Loader2 className="animate-spin" /> : <Camera />}
-                Confirmar y Tomar Foto
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
