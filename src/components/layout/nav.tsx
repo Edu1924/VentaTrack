@@ -111,16 +111,16 @@ export function Nav() {
     <SidebarMenu className='flex-1'>
       {mainNavItems.map((item) => (
         <SidebarMenuItem key={item.href}>
-          <SidebarMenuButton
-            asChild
-            isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
-            tooltip={item.label}
-          >
-            <Link href={item.href}>
+          <Link href={item.href} passHref>
+            <SidebarMenuButton
+              isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
+              tooltip={item.label}
+              as="a"
+            >
               <item.icon />
               <span>{item.label}</span>
-            </Link>
-          </SidebarMenuButton>
+            </SidebarMenuButton>
+          </Link>
         </SidebarMenuItem>
       ))}
 
@@ -134,16 +134,16 @@ export function Nav() {
               <SidebarGroupContent>
                 {groupItems.map((item) => (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname.startsWith(item.href)}
-                      tooltip={item.label}
-                    >
-                      <Link href={item.href}>
+                     <Link href={item.href} passHref>
+                      <SidebarMenuButton
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                        as="a"
+                      >
                         <item.icon />
                         <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
+                      </SidebarMenuButton>
+                    </Link>
                   </SidebarMenuItem>
                 ))}
               </SidebarGroupContent>
@@ -155,16 +155,16 @@ export function Nav() {
     <SidebarMenu>
         {userNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
+               <Link href={item.href} passHref onClick={item.onClick}>
                 <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith(item.href)}
-                tooltip={item.label}
+                  isActive={pathname.startsWith(item.href)}
+                  tooltip={item.label}
+                  as="a"
                 >
-                <Link href={item.href} onClick={item.onClick}>
                     <item.icon />
                     <span>{item.label}</span>
-                </Link>
                 </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
         ))}
     </SidebarMenu>

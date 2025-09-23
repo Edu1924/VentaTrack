@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -462,6 +463,7 @@ const sidebarMenuButtonVariants = cva(
 const SidebarMenuButton = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<"button"> & {
+    as?: string | React.ElementType,
     asChild?: boolean
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
@@ -469,7 +471,8 @@ const SidebarMenuButton = React.forwardRef<
 >(
   (
     {
-      asChild = false,
+      as: Comp = "button",
+      asChild,
       isActive = false,
       variant = "default",
       size = "default",
@@ -480,8 +483,11 @@ const SidebarMenuButton = React.forwardRef<
     },
     ref
   ) => {
-    const Comp = asChild ? Slot : "button"
     const { isMobile, state } = useSidebar()
+    
+    if (asChild) {
+      Comp = Slot;
+    }
 
     const buttonContent = (
       <Comp
@@ -496,12 +502,9 @@ const SidebarMenuButton = React.forwardRef<
         {...props}
       >
         {children}
-        <span className={cn(state === "collapsed" && "sr-only")}>
-          {typeof children === 'string' ? children : ''}
-        </span>
       </Comp>
     );
-
+    
     if (state === 'expanded' || isMobile) {
       return buttonContent;
     }
