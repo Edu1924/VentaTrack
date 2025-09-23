@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -10,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import { posDevices, allUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
-import { Calculator, UserSearch, FileDown, AlertTriangle, Info } from 'lucide-react';
+import { Calculator, Info } from 'lucide-react';
 import type { User, UserRole, PosDevice } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -83,12 +84,13 @@ export default function CommissionsPage() {
         let total = 0;
 
         devices.forEach(device => {
-            // Assume rucType is part of device data for this calculation
             const rucType = device.id_merchant.startsWith('20') ? 'RUC20' : 'RUC10CN';
+            const gpvM0 = device.gpv_m0 || 0;
+            const gpvM1 = device.gpv_m1 || 0;
+            const gpvM2 = device.gpv_m2 || 0;
 
-            // 1. Venta Commission (M0+15 days -> paid end of M1)
-            // This simulation assumes M0 is the current month for calculation simplicity
-            if (device.gpv_m0 > 1200) {
+            // Simplified gpv_m0_15d logic for demonstration, assuming gpv_m0 represents this.
+            if (gpvM0 > 1200) {
                  if (rucType === 'RUC20') {
                     const commission = 30;
                     details.push({
@@ -98,7 +100,7 @@ export default function CommissionsPage() {
                         description: `Venta nueva a RUC 20 (GPV M0 > 1.2k)`,
                     });
                     total += commission;
-                } else { // RUC 10CN
+                } else { // RUC10CN
                     const commission = 10;
                     details.push({
                         type: 'Venta RUC 10CN',
@@ -110,16 +112,14 @@ export default function CommissionsPage() {
                 }
             }
 
-            // 2. GPV Commission (M0+M1 -> paid end of M2)
-            const gpvM0M1 = device.gpv_m0 + device.gpv_m1;
+            const gpvM0M1 = gpvM0 + gpvM1;
             const m0m1CommissionTier = GPV_COMMISSIONS_M0_M1.find(tier => gpvM0M1 >= tier.min && gpvM0M1 <= tier.max);
             
             if (m0m1CommissionTier) {
                 let commission = m0m1CommissionTier.commission;
                 let description = `GPV M0+M1 S/${gpvM0M1.toFixed(2)} - Rango [${m0m1CommissionTier.min}-${m0m1CommissionTier.max}]`;
-                
-                // Check M2 condition
-                if (device.gpv_m2 < 400) {
+                 
+                if (gpvM2 < 400) {
                     const reversion = commission * 0.8;
                     details.push({
                         type: 'Reversión GPV',
@@ -128,9 +128,10 @@ export default function CommissionsPage() {
                         description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}`,
                     });
                     total -= reversion;
-                    commission = 0; // No M2 payment either
+                    commission = commission * 0.2; // Keep 20%
                 }
-                 details.push({
+
+                details.push({
                     type: 'GPV M0+M1',
                     device,
                     amount: commission,
@@ -139,17 +140,15 @@ export default function CommissionsPage() {
                 total += commission;
             }
             
-            // 3. GPV Commission (M2 -> paid end of M3)
-            // Only pay if POS was active in M2
-            if (device.gpv_m2 >= 400) {
-                 const m2CommissionTier = GPV_COMMISSIONS_M2.find(tier => device.gpv_m2 >= tier.min && device.gpv_m2 <= tier.max);
+            if (gpvM2 >= 400) {
+                 const m2CommissionTier = GPV_COMMISSIONS_M2.find(tier => gpvM2 >= tier.min && gpvM2 <= tier.max);
                  if (m2CommissionTier) {
                      const commission = m2CommissionTier.commission;
                      details.push({
                          type: 'GPV M2',
                          device,
                          amount: commission,
-                         description: `GPV M2 S/${device.gpv_m2.toFixed(2)} - Rango [${m2CommissionTier.min}-${m2CommissionTier.max}]`,
+                         description: `GPV M2 S/${gpvM2.toFixed(2)} - Rango [${m2CommissionTier.min}-${m2CommissionTier.max}]`,
                      });
                      total += commission;
                  }
@@ -164,7 +163,7 @@ export default function CommissionsPage() {
     const selectedExecutiveName = allUsers.find(u => u.id === selectedExecutiveId)?.name;
 
     if (!user || !['Coordinator', 'Administrator'].includes(user.role)) {
-        return null; // or a loading skeleton while redirecting
+        return null;
     }
 
     return (
@@ -203,9 +202,9 @@ export default function CommissionsPage() {
                             <AlertTitle>¿Cómo funciona el cálculo?</AlertTitle>
                             <AlertDescription>
                                 <ul className="list-disc pl-5 text-xs">
-                                    <li><b>Comisión por Venta:</b> Se paga a fin de M1 si el GPV en M0 > S/1,200.</li>
-                                    <li><b>Comisión GPV (M0+M1):</b> Se paga a fin de M2. Se revierte el 80% si el GPV en M2 < S/400.</li>
-                                    <li><b>Comisión GPV (M2):</b> Se paga a fin de M3. No se paga si el GPV en M2 < S/400.</li>
+                                    <li><b>Comisión por Venta:</b> Se paga a fin de M1 si el GPV en M0 es > S/1,200.</li>
+                                    <li><b>Comisión GPV (M0+M1):</b> Se paga a fin de M2. Se revierte el 80% si el GPV en M2 &lt; S/400.</li>
+                                    <li><b>Comisión GPV (M2):</b> Se paga a fin de M3. No se paga si el GPV en M2 &lt; S/400.</li>
                                 </ul>
                             </AlertDescription>
                         </Alert>
@@ -272,3 +271,5 @@ export default function CommissionsPage() {
         </div>
     );
 }
+
+    

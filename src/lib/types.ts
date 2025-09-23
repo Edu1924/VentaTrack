@@ -38,6 +38,7 @@ export type PosDevice = {
   trx_m2: number;
   gpv_m3: number;
   trx_m3: number;
+  gpv_m0_15d?: number; // Optional field for initial 15-day GPV
   assignedTo?: string;
   assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted';
   mesa?: Mesa['name'];
@@ -83,3 +84,5 @@ export type Sale = {
   adendaTasaUrl?: any;
   adendaCostoCeroUrl?: any;
 };
+
+    
