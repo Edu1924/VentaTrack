@@ -32,23 +32,24 @@ export default function DashboardPage() {
     localStorage.setItem(POPUP_STORAGE_KEY, new Date().toDateString());
   }, []);
 
-  const getTeamMemberNames = useCallback((): string[] => {
+  const getTeamMemberDeaxCodes = useCallback((): string[] => {
     if (!user) return [];
-    const team: string[] = [user.name];
+    const teamDeaxCodes: string[] = [];
+    if(user.deaxCode) teamDeaxCodes.push(user.deaxCode);
 
     if (user.role === 'Supervisor') {
         const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
-        team.push(...myExecutives.map(u => u.name));
+        myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
     } else if (user.role === 'Coordinator') {
         const mySupervisors = allUsers.filter(u => user.team?.includes(u.id!));
-        team.push(...mySupervisors.map(u => u.name));
+        mySupervisors.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
         for (const supervisor of mySupervisors) {
             const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
-            team.push(...supervisorExecutives.map(u => u.name));
+            supervisorExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
         }
     }
     
-    return team;
+    return teamDeaxCodes;
   }, [user]);
 
   const posDevices = useMemo(() => {
@@ -57,19 +58,17 @@ export default function DashboardPage() {
       case 'Administrator':
         return allPosDevices;
       case 'Coordinator':
-        const teamMemberNames = getTeamMemberNames();
-        return allPosDevices.filter(d => d.assignedTo && teamMemberNames.includes(d.assignedTo));
       case 'Supervisor':
-        // A Supervisor sees all devices in their "mesa"
-        return allPosDevices.filter(d => d.mesa === user.mesa);
+        const teamMemberDeaxCodes = getTeamMemberDeaxCodes();
+        return allPosDevices.filter(d => d.cod_vendedor && teamMemberDeaxCodes.includes(d.cod_vendedor));
       case 'Executive':
-        return allPosDevices.filter(d => d.assignedTo === user.name);
+        return allPosDevices.filter(d => d.cod_vendedor === user.deaxCode);
       case 'HR':
         return [];
       default:
         return [];
     }
-  }, [user, getTeamMemberNames]);
+  }, [user, getTeamMemberDeaxCodes]);
 
   useEffect(() => {
     const lastShown = localStorage.getItem(POPUP_STORAGE_KEY);

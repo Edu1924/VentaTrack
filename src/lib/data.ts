@@ -12,6 +12,7 @@ const adminUser: User = {
   role: 'Administrator',
   status: 'active',
   mesa: 'Lima',
+  deaxCode: 'DEAX_ADMIN',
   dni: '12345678',
   phone: '987654321',
   address: 'Av. Principal 123, San Borja, Lima',
@@ -39,6 +40,7 @@ export const allUsers: User[] = [
       id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'coordinator@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'Lima', 
       team: ['usr_4'], // Manages supervisor Maria Rodriguez by ID
+      deaxCode: 'DEAX_COORD_1',
       status: 'active',
       dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Miraflores, Lima', startDate: '2022-03-01T00:00:00Z'
     },
@@ -47,6 +49,7 @@ export const allUsers: User[] = [
       id: 'usr_4', name: 'Maria Rodriguez (Sup.)', email: 'supervisor.lima@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/4/100/100', role: 'Supervisor', mesa: 'Lima', 
       supervisorId: 'usr_coord_1',
+      deaxCode: 'DEAX_SUP_LIMA_1',
       status: 'active',
       dni: '11223344', phone: '998877665', address: 'Calle Las Begonias 789, San Isidro, Lima', startDate: '2022-05-10T00:00:00Z'
     },
@@ -55,18 +58,21 @@ export const allUsers: User[] = [
       id: 'usr_2', name: 'Ana García (Ejec.)', email: 'executive.ana@example.com', password: 'password122',
       avatarUrl: 'https://picsum.photos/seed/2/100/100', role: 'Executive', mesa: 'Lima', status: 'active',
       supervisorId: 'usr_4',
+      deaxCode: 'DEAX40368414', // Example DEAX
       dni: '22334455', phone: '911223344', address: 'Jr. de la Unión 101, Cercado de Lima, Lima', startDate: '2023-01-20T00:00:00Z'
     },
     { 
       id: 'usr_3', name: 'Carlos Ray (Ejec.)', email: 'executive.carlos@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'Lima', status: 'inactive',
       supervisorId: 'usr_4',
+      deaxCode: 'DEAX40189325', // Example DEAX
       dni: '33445566', phone: '955667788', address: 'Av. Angamos 202, Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
     },
     // SUPERVISOR AREQUIPA
     { 
       id: 'usr_sup_2', name: 'Andrés Iniesta (Sup.)', email: 'supervisor.arequipa@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/7/100/100', role: 'Supervisor', mesa: 'Arequipa', 
+      deaxCode: 'DEAX_SUP_AQP_1',
       status: 'active',
       dni: '44556677', phone: '944556677', address: 'Calle Mercaderes 303, Arequipa', startDate: '2022-08-01T00:00:00Z'
     },
@@ -75,12 +81,14 @@ export const allUsers: User[] = [
       id: 'usr_5', name: 'Pedro Pascal (Ejec.)', email: 'executive.pedro@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'Arequipa', status: 'active',
       supervisorId: 'usr_sup_2',
+      deaxCode: 'DEAX77334195', // Example DEAX for Carlos Bendezu in sheet
       dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10T00:00:00Z'
     },
     // UNASSIGNED EXECUTIVE
     { 
       id: 'usr_8', name: 'Sofia Vergara (Ejec.)', email: 'executive.sofia@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'Chiclayo', status: 'active',
+      deaxCode: 'DEAX16597144', // Example DEAX for EVANG
       dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
 ];
@@ -122,6 +130,7 @@ export const posDevices: PosDevice[] = [
     gpv_m3: 0.0,     // Nov (M3)
     trx_m3: 0,
     assignedTo: 'Ana García (Ejec.)',
+    cod_vendedor: 'DEAX40368414',
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },
@@ -141,7 +150,8 @@ export const posDevices: PosDevice[] = [
     trx_m2: 55,
     gpv_m3: 0.0,     // Oct (M3)
     trx_m3: 0,
-    assignedTo: 'Pedro Pascal (Ejec.)', 
+    assignedTo: 'Pedro Pascal (Ejec.)',
+    cod_vendedor: 'DEAX77334195',
     assignmentStatus: 'Accepted',
     mesa: 'Arequipa',
   },
@@ -161,6 +171,7 @@ export const posDevices: PosDevice[] = [
     gpv_m3: 0.0,    // Oct (M3)
     trx_m3: 0.0,
     assignedTo: 'Ana García (Ejec.)',
+    cod_vendedor: 'DEAX40368414',
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Lima',
   },
@@ -180,7 +191,8 @@ export const posDevices: PosDevice[] = [
     trx_m2: 30,
     gpv_m3: 1100.00, // Sep (M3)
     trx_m3: 35,
-    assignedTo: 'Sofia Vergara (Ejec.)', 
+    assignedTo: 'Sofia Vergara (Ejec.)',
+    cod_vendedor: 'DEAX16597144',
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
   },
@@ -200,7 +212,8 @@ export const posDevices: PosDevice[] = [
     trx_m2: 0,
     gpv_m3: 0.0, // Dec (M3)
     trx_m3: 0,
-    assignedTo: 'Carlos Ray (Ejec.)', 
+    assignedTo: 'Carlos Ray (Ejec.)',
+    cod_vendedor: 'DEAX40189325',
     assignmentStatus: 'Accepted',
     mesa: 'Lima',
   },

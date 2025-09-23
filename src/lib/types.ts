@@ -18,6 +18,7 @@ export type User = {
   mesa?: Mesa['name'];
   team?: string[]; // Kept for coordinators managing supervisors
   supervisorId?: string; // For executives managed by supervisors/coordinators
+  deaxCode?: string; // Unique vendor code from the sales report
   dni?: string;
   phone?: string;
   address?: string;
@@ -41,6 +42,7 @@ export type PosDevice = {
   trx_m3: number;
   gpv_m0_15d?: number; // Optional field for initial 15-day GPV
   assignedTo?: string;
+  cod_vendedor?: string; // DEAX code from the report
   assignmentStatus?: 'Unassigned' | 'Pending Acceptance' | 'Accepted';
   mesa?: Mesa['name'];
 };
