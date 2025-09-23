@@ -9,11 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { posDevices, allUsers } from '@/lib/data';
+import { posDevices, allUsers, allMesas } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { Calculator, Info } from 'lucide-react';
 import type { User, UserRole, PosDevice } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+type CommissionPeriod = 'pay_m1' | 'pay_m2' | 'pay_m3';
 
 interface CommissionDetail {
     type: 'Venta RUC 20' | 'Venta RUC 10CN' | 'GPV M0+M1' | 'GPV M2' | 'Reversión GPV';
@@ -44,6 +46,8 @@ export default function CommissionsPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useDashboard();
+    const [selectedPeriod, setSelectedPeriod] = React.useState<CommissionPeriod>('pay_m2');
+    const [selectedMesa, setSelectedMesa] = React.useState<string>('all');
     const [selectedExecutiveId, setSelectedExecutiveId] = React.useState<string>('');
     const [commissionDetails, setCommissionDetails] = React.useState<CommissionDetail[]>([]);
     const [totalCommission, setTotalCommission] = React.useState(0);
@@ -60,15 +64,19 @@ export default function CommissionsPage() {
 
     const executives = React.useMemo(() => {
         if (!user) return [];
-        if (user.role === 'Administrator') {
-            return allUsers.filter(u => u.role === 'Executive');
+        let filteredUsers = allUsers.filter(u => u.role === 'Executive');
+
+        if (selectedMesa !== 'all') {
+            filteredUsers = filteredUsers.filter(u => u.mesa === selectedMesa);
         }
+
         if (user.role === 'Coordinator') {
             const managedSupervisorIds = user.team || [];
-            return allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
+            return filteredUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         }
-        return [];
-    }, [user]);
+        
+        return filteredUsers;
+    }, [user, selectedMesa]);
 
     const calculateCommissions = () => {
         if (!selectedExecutiveId) {
@@ -89,67 +97,46 @@ export default function CommissionsPage() {
             const gpvM1 = device.gpv_m1 || 0;
             const gpvM2 = device.gpv_m2 || 0;
 
-            // Simplified gpv_m0_15d logic for demonstration, assuming gpv_m0 represents this.
-            if (gpvM0 > 1200) {
+            // Comisión por Venta (Pagada a fin de M1)
+            if (selectedPeriod === 'pay_m1' && gpvM0 > 1200) {
                  if (rucType === 'RUC20') {
                     const commission = 30;
-                    details.push({
-                        type: 'Venta RUC 20',
-                        device,
-                        amount: commission,
-                        description: `Venta nueva a RUC 20 (GPV M0 > 1.2k)`,
-                    });
+                    details.push({ type: 'Venta RUC 20', device, amount: commission, description: `Venta nueva a RUC 20 (GPV M0 > 1.2k)` });
                     total += commission;
                 } else { // RUC10CN
                     const commission = 10;
-                    details.push({
-                        type: 'Venta RUC 10CN',
-                        device,
-                        amount: commission,
-                        description: `Venta nueva a RUC 10CN (GPV M0 > 1.2k)`,
-                    });
+                    details.push({ type: 'Venta RUC 10CN', device, amount: commission, description: `Venta nueva a RUC 10CN (GPV M0 > 1.2k)` });
                     total += commission;
                 }
             }
 
-            const gpvM0M1 = gpvM0 + gpvM1;
-            const m0m1CommissionTier = GPV_COMMISSIONS_M0_M1.find(tier => gpvM0M1 >= tier.min && gpvM0M1 <= tier.max);
-            
-            if (m0m1CommissionTier) {
-                let commission = m0m1CommissionTier.commission;
-                let description = `GPV M0+M1 S/${gpvM0M1.toFixed(2)} - Rango [${m0m1CommissionTier.min}-${m0m1CommissionTier.max}]`;
-                 
-                if (gpvM2 < 400) {
-                    const reversion = commission * 0.8;
-                    details.push({
-                        type: 'Reversión GPV',
-                        device,
-                        amount: -reversion,
-                        description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}`,
-                    });
-                    total -= reversion;
-                    commission = commission * 0.2; // Keep 20%
-                }
+            // Comisión por GPV M0+M1 (Pagada a fin de M2)
+            if (selectedPeriod === 'pay_m2') {
+                const gpvM0M1 = gpvM0 + gpvM1;
+                const m0m1CommissionTier = GPV_COMMISSIONS_M0_M1.find(tier => gpvM0M1 >= tier.min && gpvM0M1 <= tier.max);
+                
+                if (m0m1CommissionTier) {
+                    let commission = m0m1CommissionTier.commission;
+                    let description = `GPV M0+M1 S/${gpvM0M1.toFixed(2)} - Rango [${m0m1CommissionTier.min}-${m0m1CommissionTier.max}]`;
+                    
+                    if (gpvM2 < 400) {
+                        const reversion = commission * 0.8;
+                        details.push({ type: 'Reversión GPV', device, amount: -reversion, description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}` });
+                        total -= reversion;
+                        commission = commission * 0.2; // Keep 20%
+                    }
 
-                details.push({
-                    type: 'GPV M0+M1',
-                    device,
-                    amount: commission,
-                    description,
-                });
-                total += commission;
+                    details.push({ type: 'GPV M0+M1', device, amount: commission, description });
+                    total += commission;
+                }
             }
             
-            if (gpvM2 >= 400) {
+            // Comisión por GPV M2 (Pagada a fin de M3)
+            if (selectedPeriod === 'pay_m3' && gpvM2 >= 400) {
                  const m2CommissionTier = GPV_COMMISSIONS_M2.find(tier => gpvM2 >= tier.min && gpvM2 <= tier.max);
                  if (m2CommissionTier) {
                      const commission = m2CommissionTier.commission;
-                     details.push({
-                         type: 'GPV M2',
-                         device,
-                         amount: commission,
-                         description: `GPV M2 S/${gpvM2.toFixed(2)} - Rango [${m2CommissionTier.min}-${m2CommissionTier.max}]`,
-                     });
+                     details.push({ type: 'GPV M2', device, amount: commission, description: `GPV M2 S/${gpvM2.toFixed(2)} - Rango [${m2CommissionTier.min}-${m2CommissionTier.max}]` });
                      total += commission;
                  }
             }
@@ -161,6 +148,12 @@ export default function CommissionsPage() {
     };
 
     const selectedExecutiveName = allUsers.find(u => u.id === selectedExecutiveId)?.name;
+    const periodDescriptions: Record<CommissionPeriod, string> = {
+        'pay_m1': 'Liquidación a fin de Mes 1 (Comisión por Venta)',
+        'pay_m2': 'Liquidación a fin de Mes 2 (Comisión GPV M0+M1)',
+        'pay_m3': 'Liquidación a fin de Mes 3 (Comisión GPV M2)',
+    };
+
 
     if (!user || !['Coordinator', 'Administrator'].includes(user.role)) {
         return null;
@@ -174,12 +167,37 @@ export default function CommissionsPage() {
                     <CardHeader>
                         <CardTitle className="font-headline">Panel de Cálculo de Comisiones</CardTitle>
                         <CardDescription>
-                            Selecciona un ejecutivo para calcular las comisiones a pagar según las reglas de negocio.
+                            Selecciona un período de pago, un equipo y un ejecutivo para calcular las comisiones a pagar.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                            <div className="flex-1 space-y-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+                            <div className="space-y-2 lg:col-span-1">
+                                <label htmlFor="period-select" className="text-sm font-medium">Período de Liquidación</label>
+                                <Select value={selectedPeriod} onValueChange={(v) => setSelectedPeriod(v as CommissionPeriod)}>
+                                    <SelectTrigger id="period-select">
+                                        <SelectValue placeholder="Selecciona un período..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="pay_m1">Pagar Fin de Mes 1 (Venta)</SelectItem>
+                                        <SelectItem value="pay_m2">Pagar Fin de Mes 2 (GPV M0+M1)</SelectItem>
+                                        <SelectItem value="pay_m3">Pagar Fin de Mes 3 (GPV M2)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="space-y-2 lg:col-span-1">
+                                <label htmlFor="mesa-select" className="text-sm font-medium">Mesa de Trabajo</label>
+                                <Select value={selectedMesa} onValueChange={setSelectedMesa}>
+                                    <SelectTrigger id="mesa-select">
+                                        <SelectValue placeholder="Filtrar por mesa..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">Todas las mesas</SelectItem>
+                                        {allMesas.map(m => <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2 lg:col-span-1">
                                 <label htmlFor="executive-select" className="text-sm font-medium">Ejecutivo</label>
                                 <Select value={selectedExecutiveId} onValueChange={setSelectedExecutiveId}>
                                     <SelectTrigger id="executive-select">
@@ -192,19 +210,19 @@ export default function CommissionsPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Button onClick={calculateCommissions} disabled={!selectedExecutiveId}>
+                            <Button onClick={calculateCommissions} disabled={!selectedExecutiveId} className="w-full lg:w-auto">
                                 <Calculator />
                                 Calcular
                             </Button>
                         </div>
                          <Alert>
                             <Info className="h-4 w-4" />
-                            <AlertTitle>¿Cómo funciona el cálculo?</AlertTitle>
+                            <AlertTitle>Ciclos de Pago de Comisiones</AlertTitle>
                             <AlertDescription>
                                 <ul className="list-disc pl-5 text-xs">
-                                    <li><b>Comisión por Venta:</b> Se paga a fin de M1 si el GPV en M0 es > S/1,200.</li>
-                                    <li><b>Comisión GPV (M0+M1):</b> Se paga a fin de M2. Se revierte el 80% si el GPV en M2 &lt; S/400.</li>
-                                    <li><b>Comisión GPV (M2):</b> Se paga a fin de M3. No se paga si el GPV en M2 &lt; S/400.</li>
+                                    <li><b>Fin de Mes 1:</b> Se paga la **Comisión por Venta** (basada en GPV de M0).</li>
+                                    <li><b>Fin de Mes 2:</b> Se paga la **Comisión por GPV (M0+M1)**. Se revierte el 80% si GPV en M2 &lt; S/400.</li>
+                                    <li><b>Fin de Mes 3:</b> Se paga la **Comisión por GPV (M2)**. No se paga si GPV en M2 &lt; S/400.</li>
                                 </ul>
                             </AlertDescription>
                         </Alert>
@@ -219,12 +237,13 @@ export default function CommissionsPage() {
                                     <CardTitle className="font-headline">
                                         Resultado para: <span className="text-primary">{selectedExecutiveName}</span>
                                     </CardTitle>
+                                    <CardDescription className='font-medium'>{periodDescriptions[selectedPeriod]}</CardDescription>
                                     <CardDescription>
                                         Cálculo realizado el {calculationDate.toLocaleDateString('es-PE')} a las {calculationDate.toLocaleTimeString('es-PE')}.
                                     </CardDescription>
                                 </div>
                                 <div className="mt-4 flex-col items-end text-right sm:mt-0">
-                                     <p className="text-sm text-muted-foreground">Total a Pagar</p>
+                                     <p className="text-sm text-muted-foreground">Total a Pagar en este Período</p>
                                      <p className="font-headline text-3xl font-bold">S/ {totalCommission.toFixed(2)}</p>
                                 </div>
                             </div>
@@ -257,7 +276,7 @@ export default function CommissionsPage() {
                                         )) : (
                                             <TableRow>
                                                 <TableCell colSpan={4} className="text-center text-muted-foreground">
-                                                    No se generaron comisiones para este ejecutivo con los datos actuales.
+                                                    No se generaron comisiones para este período y ejecutivo.
                                                 </TableCell>
                                             </TableRow>
                                         )}
@@ -271,5 +290,3 @@ export default function CommissionsPage() {
         </div>
     );
 }
-
-    
