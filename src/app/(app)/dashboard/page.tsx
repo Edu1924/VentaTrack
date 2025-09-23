@@ -1,5 +1,6 @@
 
 
+
 'use client';
 
 import { allPosDevices, allUsers, user } from '@/lib/data';
@@ -105,17 +106,10 @@ export default function DashboardPage() {
       }
       try {
         setLoading(true);
-        // Supervisors don't need a personal motivational phrase, they get the alert.
-        if (user.role !== 'Supervisor') {
-            const phraseResponse = await generateMotivationalPhrase();
-            setMotivationalPhrase(phraseResponse.phrase);
-        } else {
-            setMotivationalPhrase("¡Revisa el rendimiento de tu equipo y llévalos al siguiente nivel!");
-        }
+        const phraseResponse = await generateMotivationalPhrase();
+        setMotivationalPhrase(phraseResponse.phrase);
         
-        const relevantDevices = posDevices; // Supervisors already have devices filtered by mesa
-
-        const inactiveDevicesCount = relevantDevices.filter(
+        const inactiveDevicesCount = posDevices.filter(
             d => (d.gpv_m0 < 400 || d.trx_m0 < 3)
         ).length;
 
@@ -213,7 +207,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="flex flex-col gap-6">
                         <CommissionDetails totalGpvForBonus={totalGpvForBonus} />
-                        { user.role !== 'Supervisor' && <SalesReport /> }
+                        { (user.role === 'Administrator' || user.role === 'Coordinator') && <SalesReport /> }
                     </div>
                 </div>
                 <PosTrackingTable devices={posDevices} />

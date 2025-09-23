@@ -108,7 +108,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                     return;
                 }
 
-                const newUsers: User[] = (results.data as any[]).map(row => {
+                const newUsers: User[] = (results.data as any[]).map((row: any) => {
                     let supervisorId: string | undefined;
                     if (row.supervisorEmail) {
                         const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
@@ -118,7 +118,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                     }
 
                     const newUser: User = {
-                        id: `usr_${Date.now()}_${Math.random()}`,
+                        id: `usr_${row.deaxCode || Date.now()}`,
                         name: row.name,
                         email: row.email,
                         password: 'password123', // Default password
