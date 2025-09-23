@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PlusCircle, ShoppingCart, Contact, CheckCircle2 } from 'lucide-react';
+import { PlusCircle, ShoppingCart, Contact, CheckCircle2, UserPlus, Briefcase, HandCoins } from 'lucide-react';
 import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole } from '@/lib/types';
 
@@ -27,18 +27,21 @@ export interface HeaderProps {
 const quickActionsConfig: { [key in UserRole | 'default']?: { href: string, label: string, icon: React.ElementType }[] } = {
     Administrator: [
         { href: '/sales/new', label: 'Nueva Venta', icon: ShoppingCart },
-        { href: '/hr/users', label: 'Nuevo Usuario', icon: PlusCircle },
-        { href: '/inventory/new', label: 'Nuevo Inventario', icon: PlusCircle },
+        { href: '/hr/users', label: 'Nuevo Usuario', icon: UserPlus },
+        { href: '/inventory/new', label: 'Registrar POS', icon: Briefcase },
+        { href: '/inventory/assign-supervisor', label: 'Asignar a Supervisor', icon: HandCoins},
     ],
     Coordinator: [
         { href: '/sales/new', label: 'Nueva Venta', icon: ShoppingCart },
         { href: '/leads', label: 'Añadir Prospecto', icon: Contact },
-        { href: '/inventory/assign', label: 'Asignar POS', icon: PlusCircle },
+        { href: '/inventory/assign', label: 'Asignar a Ejecutivo', icon: HandCoins },
+        { href: '/inventory/assign-supervisor', label: 'Asignar a Supervisor', icon: HandCoins},
     ],
     Supervisor: [
         { href: '/sales/new', label: 'Nueva Venta', icon: ShoppingCart },
         { href: '/leads', label: 'Añadir Prospecto', icon: Contact },
         { href: '/attendance', label: 'Marcar Asistencia', icon: CheckCircle2 },
+        { href: '/inventory/assign', label: 'Asignar a Ejecutivo', icon: HandCoins },
     ],
     Executive: [
         { href: '/sales/new', label: 'Nueva Venta', icon: ShoppingCart },
@@ -46,14 +49,14 @@ const quickActionsConfig: { [key in UserRole | 'default']?: { href: string, labe
         { href: '/attendance', label: 'Marcar Asistencia', icon: CheckCircle2 },
     ],
     HR: [
-        { href: '/hr/users', label: 'Añadir Usuario', icon: PlusCircle },
+        { href: '/hr/users', label: 'Añadir Usuario', icon: UserPlus },
+        { href: '/inventory/assign-supervisor', label: 'Asignar a Supervisor', icon: HandCoins},
     ],
     default: []
 };
 
 
 export function Header({ title, actions }: HeaderProps) {
-  const pathname = usePathname();
   const { user } = useDashboard();
   
   const userActions = user ? (quickActionsConfig[user.role] || quickActionsConfig.default) : [];
@@ -69,34 +72,31 @@ export function Header({ title, actions }: HeaderProps) {
         </h1>
       </div>
       <div className="flex items-center gap-2">
-            {/* Render custom actions for specific pages, like the dashboard bell */}
-            {actions}
-            
-            {/* Quick Actions Menu - Corrected to render only once */}
-            {userActions && userActions.length > 0 && (
-                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button>
-                            <PlusCircle />
-                            <span className="hidden sm:inline-block">Acciones Rápidas</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Crear Nuevo</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        {userActions.map((action) => (
-                             <DropdownMenuItem key={action.href} asChild>
-                                <Link href={action.href}>
-                                    <action.icon />
-                                    {action.label}
-                                </Link>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )}
+        {actions}
+        
+        {userActions && userActions.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button>
+                        <PlusCircle />
+                        <span className="hidden sm:inline-block">Acciones Rápidas</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Crear Nuevo</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {userActions.map((action) => (
+                          <DropdownMenuItem key={action.href} asChild>
+                            <Link href={action.href}>
+                                <action.icon />
+                                {action.label}
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        )}
       </div>
     </header>
   );
 }
-

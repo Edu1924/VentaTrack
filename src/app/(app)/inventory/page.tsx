@@ -20,10 +20,6 @@ export default function InventoryPage() {
   
   const [activeFilter, setActiveFilter] = useState<'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold'>('all');
 
-  const canAssignToExecutive = useMemo(() => user && ['Supervisor', 'Coordinator', 'Administrator'].includes(user.role), [user]);
-  const canAssignToSupervisor = useMemo(() => user && ['Coordinator', 'Administrator', 'HR'].includes(user.role), [user]);
-  const canRegisterNew = useMemo(() => user && user.role === 'Administrator', [user]);
-
   const usersById = useMemo(() => {
     return allUsers.reduce((acc, u) => {
       if (u.id) acc[u.id] = u;
@@ -133,35 +129,6 @@ export default function InventoryPage() {
                 ))}
             </CardContent>
         </Card>
-
-        {(canAssignToExecutive || canAssignToSupervisor || canRegisterNew) && (
-            <div className='flex flex-col sm:flex-row justify-end gap-2'>
-                {canRegisterNew && (
-                    <Button asChild variant="outline">
-                        <Link href="/inventory/new">
-                            <PlusCircle />
-                            Registrar Nuevo POS
-                        </Link>
-                    </Button>
-                )}
-                 {canAssignToSupervisor && (
-                    <Button asChild>
-                        <Link href="/inventory/assign-supervisor">
-                            <UserCheck />
-                            Asignar a Supervisor
-                        </Link>
-                    </Button>
-                )}
-                {canAssignToExecutive && (
-                    <Button asChild>
-                        <Link href="/inventory/assign">
-                            <HandCoins />
-                            Asignar a Ejecutivo
-                        </Link>
-                    </Button>
-                )}
-            </div>
-        )}
         <PosInventoryTable devices={visibleDevices} summaryFilter={activeFilter} />
       </main>
     </div>
