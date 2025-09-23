@@ -31,17 +31,15 @@ export const allMesas: Mesa[] = [
 
 export const allUsers: User[] = [
     adminUser,
-    // HR
     { 
       id: 'usr_hr', name: 'Laura Martinez (RRHH)', email: 'hr@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/6/100/100', role: 'HR', mesa: 'Lima', status: 'active',
       dni: '66778899', phone: '922334455', address: 'Av. La Marina 505, San Miguel, Lima', startDate: '2021-11-01T00:00:00Z'
     },
-    // --- MANAGEMENT ---
     { 
       id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'coordinator@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/10/100/100', role: 'Coordinator', mesa: 'MESA 1', 
-      team: ['usr_sup_1'], // Manages supervisor Maria Rodriguez by ID
+      team: ['usr_sup_1'],
       deaxCode: 'DEAX_COORD_1',
       status: 'active',
       dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Miraflores, Lima', startDate: '2022-03-01T00:00:00Z'
@@ -61,64 +59,68 @@ export const allUsers: User[] = [
       status: 'active',
       dni: '44556677', phone: '944556677', address: 'Calle Mercaderes 303, Arequipa', startDate: '2022-08-01T00:00:00Z'
     },
-    // --- EXECUTIVES BASED ON UNIQUE DEAX CODES FROM SALES REPORT ---
+    // --- Vendedores del Reporte ---
     { 
-      id: 'usr_deax_16597144', name: 'EVANG', email: 'evang@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
-      deaxCode: 'DEAX16597144', 
-      supervisorId: 'usr_sup_1',
-      dni: '77889900', phone: '911223344', address: 'Chiclayo, Peru', startDate: '2023-05-01T00:00:00Z'
+        id: 'usr_deax_16597144', name: 'EVANG', email: 'evang@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
+        deaxCode: 'DEAX16597144', supervisorId: 'usr_sup_1',
+        dni: '77889900', phone: '911223344', address: 'Chiclayo, Peru', startDate: '2023-05-01T00:00:00Z'
     },
     { 
-      id: 'usr_deax_47883287', name: 'Vendedor DEAX47883287', email: 'vendedor.47883287@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/11/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
-      supervisorId: 'usr_sup_1',
-      deaxCode: 'DEAX47883287',
-      dni: '10203040', phone: '987654321', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+        id: 'usr_deax_47883287', name: 'Vendedor DEAX47883287', email: 'vendedor.47883287@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/11/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+        deaxCode: 'DEAX47883287', supervisorId: 'usr_sup_1',
+        dni: '10203040', phone: '987654321', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
     { 
-      id: 'usr_deax_26622137', name: 'EVELING QUISPE', email: 'eveling.quispe@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/13/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
-      supervisorId: 'usr_sup_1',
-      deaxCode: 'DEAX26622137',
-      dni: '30405060', phone: '987654323', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+        id: 'usr_deax_26622137', name: 'EVELING QUISPE', email: 'eveling.quispe@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/13/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+        deaxCode: 'DEAX26622137', supervisorId: 'usr_sup_1',
+        dni: '30405060', phone: '987654323', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
     { 
-      id: 'usr_deax_46369175', name: 'JUAN J. LINDO TORRES', email: 'juan.lindo@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/14/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
-      supervisorId: 'usr_sup_1',
-      deaxCode: 'DEAX46369175',
-      dni: '40506070', phone: '987654324', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+        id: 'usr_deax_46369175', name: 'JUAN J. LINDO TORRES', email: 'juan.lindo@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/14/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+        deaxCode: 'DEAX46369175', supervisorId: 'usr_sup_1',
+        dni: '40506070', phone: '987654324', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
     { 
-      id: 'usr_deax_40189325', name: 'Vendedor DEAX40189325', email: 'vendedor.40189325@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'MESA 1', status: 'inactive',
-      supervisorId: 'usr_sup_1',
-      deaxCode: 'DEAX40189325', 
-      dni: '33445566', phone: '955667788', address: 'Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
+        id: 'usr_deax_40189325', name: 'CESAR GARAY', email: 'cesar.garay@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/3/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+        deaxCode: 'DEAX40189325', supervisorId: 'usr_sup_1',
+        dni: '33445566', phone: '955667788', address: 'Surquillo, Lima', startDate: '2023-02-15T00:00:00Z'
     },
     { 
-      id: 'usr_deax_77334195', name: 'Carlos Bendezu', email: 'carlos.bendezu@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'MESA 3', status: 'active',
-      supervisorId: 'usr_sup_2',
-      deaxCode: 'DEAX77334195',
-      dni: '55667788', phone: '933445566', address: 'Arequipa, Peru', startDate: '2023-03-10T00:00:00Z'
+        id: 'usr_deax_77334195', name: 'Carlos Bendezu', email: 'carlos.bendezu@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/5/100/100', role: 'Executive', mesa: 'MESA 3', status: 'active',
+        deaxCode: 'DEAX77334195', supervisorId: 'usr_sup_2',
+        dni: '55667788', phone: '933445566', address: 'Arequipa, Peru', startDate: '2023-03-10T00:00:00Z'
     },
     { 
-      id: 'usr_deax_99998888', name: 'Jean Pierre Guzman', email: 'jean.pierre@example.com', password: 'password123',
+        id: 'usr_deax_40368414', name: 'Vendedor PET SHOP', email: 'petshop.seller@example.com', password: 'password123',
+        avatarUrl: 'https://picsum.photos/seed/17/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
+        deaxCode: 'DEAX40368414', supervisorId: 'usr_sup_1',
+        dni: '80900010', phone: '987654327', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    {
+      id: 'usr_deax_99998888', name: 'Jean Pierre Raúl Guzman', email: 'jean.pierre@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/16/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
-      supervisorId: 'usr_sup_2',
-      deaxCode: 'DEAX99998888',
+      deaxCode: 'DEAX99998888', supervisorId: 'usr_sup_2',
       dni: '70809000', phone: '987654326', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
     },
-    { 
-      id: 'usr_deax_40368414', name: 'Vendedor PET SHOP', email: 'petshop.seller@example.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/17/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
-      deaxCode: 'DEAX40368414', 
-      supervisorId: 'usr_sup_1',
-      dni: '80900010', phone: '987654327', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
+    // -- Nuevos usuarios para llegar a 37+ --
+    ...Array.from({ length: 24 }, (_, i) => {
+        const id = 1000 + i;
+        const deax = `DEAXUSER${id}`;
+        return {
+            id: `usr_deax_${id}`, name: `Vendedor ${id}`, email: `vendedor.${id}@example.com`, password: 'password123',
+            avatarUrl: `https://picsum.photos/seed/${id}/100/100`, role: 'Executive' as const, mesa: i % 2 === 0 ? 'MESA 1' : 'MESA 2', status: 'active' as const,
+            deaxCode: deax, supervisorId: i % 2 === 0 ? 'usr_sup_1' : 'usr_sup_2',
+            dni: `${id}0000`, phone: `9${id}000000`, address: 'Dirección de Ejemplo', startDate: '2023-04-01T00:00:00Z'
+        };
+    })
 ];
+
 
 // Main user for the session
 // We can't determine the user on the server, so we'll have a function to get it on the client.
@@ -178,12 +180,12 @@ export const posDevices: PosDevice[] = [
     {
       id_merchant: "200000000160293", num_serie: "P3C3240701018318", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
       saleDate: "2025-07-01T10:00:00Z", gpv_m0: 591.00, trx_m0: 9.00, gpv_m1: 3370.00, trx_m1: 24.00, gpv_m2: 4306.50, trx_m2: 5.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX47883287", assignedTo: "CESAR HUAPAYA", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000160293", num_serie: "P3C3240701018301", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
       saleDate: "2025-07-01T10:00:00Z", gpv_m0: 2900.00, trx_m0: 23.00, gpv_m1: 3437.00, trx_m1: 31.00, gpv_m2: 3520.00, trx_m2: 29.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000160270", num_serie: "P3C3240701002998", producto: "CULQIFULL", oferta: 129.00, nbr_comercial: "Decoraciones Keromi",
@@ -193,22 +195,22 @@ export const posDevices: PosDevice[] = [
     {
       id_merchant: "200000000160293", num_serie: "P3C3240701018315", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
       saleDate: "2025-07-01T10:00:00Z", gpv_m0: 4800.00, trx_m0: 35.00, gpv_m1: 5880.00, trx_m1: 42.00, gpv_m2: 5570.00, trx_m2: 14.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000160293", num_serie: "P3C3240701018319", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
       saleDate: "2025-07-01T10:00:00Z", gpv_m0: 2018.00, trx_m0: 16.00, gpv_m1: 1212.00, trx_m1: 8.00, gpv_m2: 522.00, trx_m2: 8.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000160293", num_serie: "P3C3240701017706", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
       saleDate: "2025-07-01T10:00:00Z", gpv_m0: 940.00, trx_m0: 8.00, gpv_m1: 900.00, trx_m1: 6.00, gpv_m2: 480.00, trx_m2: 3.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000160293", num_serie: "P3C3240701018305", producto: "CULQIFULL", oferta: 89.00, nbr_comercial: "Turismo palomino",
       saleDate: "2025-07-01T10:00:00Z", gpv_m0: 850.00, trx_m0: 6.00, gpv_m1: 2935.00, trx_m1: 20.00, gpv_m2: 3675.50, trx_m2: 1.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX47883287", assignedTo: "VANESA TARRILLO", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000160335", num_serie: "P3C3240701015243", producto: "CULQIFULL", oferta: 129.00, nbr_comercial: "Inversiones Adalcarmona E.I.R.L.",
@@ -233,7 +235,7 @@ export const posDevices: PosDevice[] = [
     {
       id_merchant: "200000000166619", num_serie: "P3C3240701005278", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "OPTICA LUIS",
       saleDate: "2025-08-01T10:00:00Z", gpv_m0: 1500.00, trx_m0: 10.00, gpv_m1: 500.00, trx_m1: 2.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX40189325", assignedTo: "CESAR ANTONIO HUAPAYA", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX47883287", assignedTo: "Vendedor DEAX47883287", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000173319", num_serie: "P3C3240701003296", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "IMPERIO D Y E",
@@ -243,12 +245,12 @@ export const posDevices: PosDevice[] = [
     {
       id_merchant: "200000000173370", num_serie: "P3C3240701008171", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "BODEGA ALESSANDRA",
       saleDate: "2025-09-01T10:00:00Z", gpv_m0: 8056.70, trx_m0: 839.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX46369175", assignedTo: "JUAN JHONATHAN LINDO TORRES", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX46369175", assignedTo: "JUAN J. LINDO TORRES", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000173370", num_serie: "P3C3240701008148", producto: "CULQIFULL", oferta: 79.00, nbr_comercial: "BODEGA ALESSANDRA",
       saleDate: "2025-09-01T10:00:00Z", gpv_m0: 26550.51, trx_m0: 1630.00, gpv_m1: 0.00, trx_m1: 0.00, gpv_m2: 0.00, trx_m2: 0.00, gpv_m3: 0.00, trx_m3: 0.00,
-      cod_vendedor: "DEAX46369175", assignedTo: "JUAN JHONATHAN LINDO TORRES", mesa: "MESA 1", assignmentStatus: 'Accepted'
+      cod_vendedor: "DEAX46369175", assignedTo: "JUAN J. LINDO TORRES", mesa: "MESA 1", assignmentStatus: 'Accepted'
     },
     {
       id_merchant: "200000000173447", num_serie: "P3C3240701003307", producto: "CULQIFULL", oferta: 139.00, nbr_comercial: "PRIVILEGE",
