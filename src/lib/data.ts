@@ -415,6 +415,11 @@ export const allPosDevices: PosDevice[] = [
       assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_26622137", assignmentDate: "2025-07-15T10:00:00Z"
     },
     {
+      id_merchant: "unassigned-4", num_serie: "P3C3-TEST-DANIEL-1", producto: "CULQIMINI", oferta: 99.00, nbr_comercial: "",
+      gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
+      assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_40189325", assignmentDate: "2025-08-01T10:00:00Z"
+    },
+    {
       "id_merchant": "demo-sale-carlos", "num_serie": "P3C3-CARLOS-001", "producto": "CULQIFULL", "oferta": 149, "nbr_comercial": "Bodega de Carlos",
       "saleDate": "2025-09-10T10:00:00Z", "gpv_m0": 1250, "trx_m0": 25, "gpv_m1": 0, "trx_m1": 0, "gpv_m2": 0, "trx_m2": 0, "gpv_m3": 0, "trx_m3": 0,
       "cod_vendedor": "DEAX100000001", "assignedTo": "CARLOS ENRIQUE BENDEZU ADRIAN", "mesa": "MESA 3", "assignmentStatus": "Accepted", "possessedBy": "usr_deax_100000001"
@@ -493,6 +498,7 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
     
 
     
+
 
 
 

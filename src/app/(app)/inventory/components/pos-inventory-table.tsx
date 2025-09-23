@@ -68,7 +68,6 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   };
 
   const getTeamMemberIDs = React.useCallback((currentUser: User): string[] => {
-    if (!currentUser) return [];
     const teamIDs: string[] = [currentUser.id];
 
     if (currentUser.role === 'Supervisor') {
@@ -117,7 +116,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   }, [devices, user, getTeamMemberIDs, usersById]);
 
   const filteredDevices = React.useMemo(() => {
-    if (!visibleDevices) return [];
+    if (!visibleDevices || visibleDevices.length === 0) return [];
     return visibleDevices
       .filter((device) => {
         const operationalStatusInfo = getOperationalStatus(device);
@@ -209,7 +208,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredDevices.map((device) => {
+              {filteredDevices && filteredDevices.map((device) => {
                   const status = getOperationalStatus(device);
                   const possessor = device.possessedBy ? usersById[device.possessedBy] : null;
                   const timeInPossession = device.assignmentDate 
