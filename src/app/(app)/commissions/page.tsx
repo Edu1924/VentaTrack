@@ -70,20 +70,10 @@ export default function CommissionsPage() {
         return filteredUsers;
     }, [user, selectedMesa]);
 
-    const getDeviceGpvForMonth = (device: PosDevice, monthIndex: number): number => {
-        // This function maps the relative month index (0, 1, 2) to the correct gpv field (gpv_m0, gpv_m1, etc.)
-        // based on the device's saleDate.
-        if (!device.saleDate) return 0;
-        const calculationTime = calculationDate || new Date();
-        const saleDate = parseISO(device.saleDate);
-        const monthsSinceSale = differenceInCalendarMonths(calculationTime, saleDate);
-        
-        // The gpv field index we need to read from the device object.
-        const fieldIndex = monthsSinceSale - monthIndex;
-
-        if (fieldIndex < 0 || fieldIndex > 3) return 0; // Data not available for this period
-
-        switch (fieldIndex) {
+    const getDeviceGpvForMonth = (device: PosDevice, monthLifecycle: 0 | 1 | 2 | 3): number => {
+        // Correctly maps a device's lifecycle month (e.g., M0, M1) to its corresponding data field.
+        // M0 is always gpv_m0, M1 is always gpv_m1, etc., regardless of the current date.
+        switch (monthLifecycle) {
             case 0: return device.gpv_m0;
             case 1: return device.gpv_m1;
             case 2: return device.gpv_m2;
@@ -139,6 +129,7 @@ export default function CommissionsPage() {
                     details.push({ type: 'GPV M0+M1', device, amount: commission, description });
                     total += commission; // Add base commission first
                     
+                    // The reversion applies if the device is inactive IN M2. The GPV to check is gpv_m2.
                     if (gpvM2 < 400) {
                         const reversion = commission * 0.8;
                         details.push({ type: 'Reversión GPV', device, amount: -reversion, description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}` });
@@ -373,3 +364,5 @@ export default function CommissionsPage() {
         </div>
     );
 }
+
+    
