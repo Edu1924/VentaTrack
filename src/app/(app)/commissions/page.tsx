@@ -85,45 +85,53 @@ export default function CommissionsPage() {
             const gpvM2 = device.gpv_m2 || 0;
             const gpvTotalM0 = device.gpv_m0_15d || gpvM0; // Use 15-day GPV if available
 
-            if (selectedPeriod === 'pay_m1' && gpvTotalM0 > 1200) {
-                 if (rucType === 'RUC20') {
-                    const commission = 30;
-                    details.push({ type: 'Venta RUC 20', device, amount: commission, description: `Venta nueva a RUC 20 (GPV M0 > 1.2k)` });
-                    total += commission;
-                } else {
-                    const commission = 10;
-                    details.push({ type: 'Venta RUC 10CN', device, amount: commission, description: `Venta nueva a RUC 10CN (GPV M0 > 1.2k)` });
-                    total += commission;
+            // --- PAY AT END OF M1 (Sale Commission) ---
+            if (selectedPeriod === 'pay_m1') {
+                if (gpvTotalM0 > 1200) {
+                     if (rucType === 'RUC20') {
+                        const commission = 30;
+                        details.push({ type: 'Venta RUC 20', device, amount: commission, description: `Venta nueva a RUC 20 (GPV M0 > 1.2k)` });
+                        total += commission;
+                    } else {
+                        const commission = 10;
+                        details.push({ type: 'Venta RUC 10CN', device, amount: commission, description: `Venta nueva a RUC 10CN (GPV M0 > 1.2k)` });
+                        total += commission;
+                    }
                 }
             }
 
+            // --- PAY AT END OF M2 (GPV M0+M1 Commission) ---
             if (selectedPeriod === 'pay_m2') {
                 const gpvM0M1 = gpvM0 + gpvM1;
                 const m0m1CommissionTier = GPV_COMMISSIONS_M0_M1.find(tier => gpvM0M1 >= tier.min && gpvM0M1 <= tier.max);
                 
                 if (m0m1CommissionTier) {
                     let commission = m0m1CommissionTier.commission;
+                    let originalCommission = commission;
                     let description = `GPV M0+M1 S/${gpvM0M1.toFixed(2)} - Rango [${m0m1CommissionTier.min}-${m0m1CommissionTier.max}]`;
                     
+                    details.push({ type: 'GPV M0+M1', device, amount: originalCommission, description });
+                    
                     if (gpvM2 < 400) {
-                        const reversion = commission * 0.8;
-                        details.push({ type: 'Reversión GPV', device, amount: -reversion, description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}` });
+                        const reversion = originalCommission * 0.8;
+                        details.push({ type: 'Reversión GPV', device, amount: -reversion, description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${originalCommission.toFixed(2)}` });
                         total -= reversion;
-                        commission = commission * 0.2;
+                    } else {
+                        total += originalCommission;
                     }
-
-                    details.push({ type: 'GPV M0+M1', device, amount: commission, description });
-                    total += commission;
                 }
             }
             
-            if (selectedPeriod === 'pay_m3' && gpvM2 >= 400) {
-                 const m2CommissionTier = GPV_COMMISSIONS_M2.find(tier => gpvM2 >= tier.min && gpvM2 <= tier.max);
-                 if (m2CommissionTier) {
-                     const commission = m2CommissionTier.commission;
-                     details.push({ type: 'GPV M2', device, amount: commission, description: `GPV M2 S/${gpvM2.toFixed(2)} - Rango [${m2CommissionTier.min}-${m2CommissionTier.max}]` });
-                     total += commission;
-                 }
+            // --- PAY AT END OF M3 (GPV M2 Commission) ---
+            if (selectedPeriod === 'pay_m3') {
+                if (gpvM2 >= 400) {
+                    const m2CommissionTier = GPV_COMMISSIONS_M2.find(tier => gpvM2 >= tier.min && gpvM2 <= tier.max);
+                    if (m2CommissionTier) {
+                        const commission = m2CommissionTier.commission;
+                        details.push({ type: 'GPV M2', device, amount: commission, description: `GPV M2 S/${gpvM2.toFixed(2)} - Rango [${m2CommissionTier.min}-${m2CommissionTier.max}]` });
+                        total += commission;
+                    }
+                }
             }
         });
         return { executiveName: executive.name, details, total };
@@ -283,7 +291,7 @@ export default function CommissionsPage() {
                         <CardContent>
                             {isAllExecutivesSelected ? (
                                  <Accordion type="multiple" className="w-full">
-                                    {allExecutivesDetails.filter(exec => exec.total > 0).map((exec, index) => (
+                                    {allExecutivesDetails.filter(exec => exec.total !== 0).map((exec, index) => (
                                         <AccordionItem value={`item-${index}`} key={index}>
                                             <AccordionTrigger>
                                                 <div className="flex w-full justify-between items-center pr-4">
@@ -361,3 +369,5 @@ export default function CommissionsPage() {
         </div>
     );
 }
+
+    
