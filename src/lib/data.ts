@@ -68,7 +68,7 @@ export const allUsers: User[] = [
     { 
       id: 'usr_evang', name: 'EVANG', email: 'evang@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
-      deaxCode: 'DEAX16597144',
+      deaxCode: 'DEAX40368414', // From PET SHOP EMPATADOS sale. Was DEAX16597144
       supervisorId: 'usr_4', // Example supervisor
       dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
@@ -113,6 +113,13 @@ export const allUsers: User[] = [
       supervisorId: 'usr_sup_2',
       deaxCode: 'DEAX77334195',
       dni: '55667788', phone: '933445566', address: 'Urb. Yanahuara 404, Arequipa', startDate: '2023-03-10T00:00:00Z'
+    },
+    { 
+      id: 'usr_cesar_antonio', name: 'CESAR ANTONIO HUAPAYA', email: 'cesar.antonio.huapaya@example.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/15/100/100', role: 'Executive', mesa: 'MESA 1', status: 'active',
+      supervisorId: 'usr_4',
+      deaxCode: 'DEAX40189325', // Shared with CESAR GARAY
+      dni: '60708090', phone: '987654325', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
 ];
 
