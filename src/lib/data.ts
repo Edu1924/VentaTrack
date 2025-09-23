@@ -42,7 +42,8 @@ export const allUsers: User[] = [
       team: ['usr_deax_222222222'],
       deaxCode: 'DEAX_COORD_1',
       status: 'active',
-      dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Miraflores, Lima', startDate: '2022-03-01T00:00:00Z'
+      dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Miraflores, Lima', startDate: '2022-03-01T00:00:00Z',
+      supervisorId: 'usr_admin',
     },
     {
       id: 'usr_deax_222222222', name: 'JORGE ALBERTO CHUNG SOTELO', email: 'jorge.chung@evangcorp.com', password: 'password123',
@@ -180,14 +181,14 @@ export const allUsers: User[] = [
       dni: '99999999', phone: '999999999', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
     {
+      id: 'usr_deax_99999998', name: 'JULIO ELISBAN BARCO MITA', email: 'julio.barco@evangcorp.com', password: 'password123',
+      avatarUrl: 'https://picsum.photos/seed/DEAX99999998/100/100', role: 'Executive', mesa: 'MESA 3', status: 'active', deaxCode: 'DEAX99999998', supervisorId: 'usr_deax_222222222',
+      dni: '99999998', phone: '999999999', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
+    },
+    {
       id: 'usr_deax_41763155', name: 'WENDY HEREDIA ALEMAN', email: 'wendy.heredia@evangcorp.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/DEAX41763155/100/100', role: 'Executive', mesa: 'MESA 3', status: 'active', deaxCode: 'DEAX41763155', supervisorId: 'usr_deax_222222222',
       dni: '41763155', phone: '999999999', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
-    {
-      id: 'usr_deax_99999999_2', name: 'JULIO ELISBAN BARCO MITA', email: 'julio.barco@evangcorp.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/DEAX99999999_2/100/100', role: 'Executive', mesa: 'MESA 3', status: 'active', deaxCode: 'DEAX99999999', supervisorId: 'usr_deax_222222222',
-      dni: '99999998', phone: '999999999', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
     {
       id: 'usr_deax_100000000', name: 'ANGELA PASTORA MACEDO CHIRINOS', email: 'angela.macedo@evangcorp.com', password: 'password123',
@@ -451,5 +452,7 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
         { date: new Date('2024-09-12T09:10:00'), name: 'DANIEL LEANDRO RAMÍREZ MONTOYA' },
     ]
 };
+
+    
 
     
