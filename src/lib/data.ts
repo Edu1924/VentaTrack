@@ -35,6 +35,7 @@ export const allUsers: User[] = [
     { 
       id: 'usr_hr', name: 'Laura Martinez (RRHH)', email: 'hr@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/hr/100/100', role: 'HR', mesa: 'Lima', status: 'active',
+      deaxCode: 'DEAX_HR',
       dni: '66778899', phone: '922334455', address: 'Av. La Marina 505, San Miguel, Lima', startDate: '2021-11-01T00:00:00Z'
     },
     { 
@@ -48,7 +49,7 @@ export const allUsers: User[] = [
     },
     {
       id: 'usr_deax_222222222', name: 'JORGE ALBERTO CHUNG SOTELO', email: 'jorge.chung@evangcorp.com', password: 'password123',
-      avatarUrl: 'https://picsum.photos/seed/deax222222222/100/100', role: 'Supervisor', mesa: 'MESA 1', status: 'active', deaxCode: 'deax222222222', supervisorId: 'usr_coord_1',
+      avatarUrl: 'https://picsum.photos/seed/deax222222222/100/100', role: 'Supervisor', mesa: 'MESA 1', status: 'active', deaxCode: 'DEAX222222222', supervisorId: 'usr_coord_1',
       dni: '22222222', phone: '999999999', address: 'Lima, Peru', startDate: '2023-01-01T00:00:00Z'
     },
     {
@@ -402,22 +403,22 @@ export const allPosDevices: PosDevice[] = [
     {
       id_merchant: "unassigned-1", num_serie: "P3C3240801001001", producto: "CULQIMINI", oferta: 59.00, nbr_comercial: "",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'Unassigned', mesa: "Lima", possessedBy: undefined
+      cod_vendedor: undefined, assignmentStatus: 'Unassigned', mesa: "Lima", possessedBy: undefined
     },
     {
       id_merchant: "unassigned-2", num_serie: "P3C3240801001002", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_222222222", assignmentDate: "2025-08-20T10:00:00Z"
+      cod_vendedor: "DEAX222222222", assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_222222222", assignmentDate: "2025-08-20T10:00:00Z"
     },
      {
       id_merchant: "unassigned-3", num_serie: "P3C3240801001003", producto: "CULQIFULL", oferta: 149.00, nbr_comercial: "",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_26622137", assignmentDate: "2025-07-15T10:00:00Z"
+      cod_vendedor: "DEAX26622137", assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_26622137", assignmentDate: "2025-07-15T10:00:00Z"
     },
     {
-      id_merchant: "unassigned-4", num_serie: "P3C3-TEST-DANIEL-1", producto: "CULQIMINI", oferta: 99.00, nbr_comercial: "",
+      id_merchant: "unassigned-4", num_serie: "P3C3-TEST-DANIEL-1", producto: "CULQIMINI", oferta: 99.00, nbr_comercial: "POS para Pruebas",
       gpv_m0: 0, trx_m0: 0, gpv_m1: 0, trx_m1: 0, gpv_m2: 0, trx_m2: 0, gpv_m3: 0, trx_m3: 0,
-      assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_40189325", assignmentDate: "2025-08-01T10:00:00Z"
+      cod_vendedor: "DEAX40189325", assignmentStatus: 'In Possession', mesa: "MESA 1", possessedBy: "usr_deax_40189325", assignmentDate: "2025-08-01T10:00:00Z"
     },
     {
       "id_merchant": "demo-sale-carlos", "num_serie": "P3C3-CARLOS-001", "producto": "CULQIFULL", "oferta": 149, "nbr_comercial": "Bodega de Carlos",
@@ -498,6 +499,7 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
     
 
     
+
 
 
 

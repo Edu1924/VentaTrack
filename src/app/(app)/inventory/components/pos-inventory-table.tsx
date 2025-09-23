@@ -67,23 +67,24 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     }
   };
 
-  const getTeamMemberIDs = React.useCallback((currentUser: User): string[] => {
-    const teamIDs: string[] = [currentUser.id];
+  const getTeamMemberDeaxCodes = React.useCallback((currentUser: User): string[] => {
+    if (!currentUser) return [];
+    const teamDeaxCodes: string[] = [];
+    if(currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
 
     if (currentUser.role === 'Supervisor') {
         const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
-        teamIDs.push(...myExecutives.map(u => u.id));
+        myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
     } else if (currentUser.role === 'Coordinator') {
-        const mySupervisorIds = currentUser.team || [];
-        const mySupervisors = allUsers.filter(u => mySupervisorIds.includes(u.id!));
-        teamIDs.push(...mySupervisors.map(u => u.id));
-        for (const supervisor of mySupervisors) {
-            const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
-            teamIDs.push(...supervisorExecutives.map(u => u.id));
-        }
+        const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
+        mySupervisors.forEach(u => {
+          if (u.deaxCode) teamDeaxCodes.push(u.deaxCode);
+          const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
+          supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
+        });
     }
     
-    return teamIDs;
+    return teamDeaxCodes;
   }, []);
 
 
@@ -96,24 +97,20 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
       case 'HR':
         devicesForUser = devices;
         break;
-      case 'Executive':
-        devicesForUser = devices.filter(device => device.possessedBy === user.id || device.assignedTo === user.name);
-        break;
-      case 'Supervisor':
       case 'Coordinator':
-        const teamIDs = getTeamMemberIDs(user);
-        const teamNames = teamIDs.map(id => usersById[id]?.name).filter(Boolean);
-        devicesForUser = devices.filter(device => 
-          (device.possessedBy && teamIDs.includes(device.possessedBy)) || 
-          (device.assignedTo && teamNames.includes(device.assignedTo))
-        );
+      case 'Supervisor':
+        const teamMemberDeaxCodes = getTeamMemberDeaxCodes(user);
+        devicesForUser = devices.filter(d => d.cod_vendedor && teamMemberDeaxCodes.includes(d.cod_vendedor));
+        break;
+      case 'Executive':
+        devicesForUser = devices.filter(device => device.cod_vendedor === user.deaxCode);
         break;
       default:
         devicesForUser = [];
         break;
     }
     return devicesForUser;
-  }, [devices, user, getTeamMemberIDs, usersById]);
+  }, [devices, user, getTeamMemberDeaxCodes]);
 
   const filteredDevices = React.useMemo(() => {
     if (!visibleDevices || visibleDevices.length === 0) return [];
