@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { allPosDevices, allUsers, user } from '@/lib/data';
@@ -14,6 +15,7 @@ import { Bell } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
+import { differenceInCalendarMonths, parseISO } from 'date-fns';
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
@@ -141,6 +143,39 @@ export default function DashboardPage() {
     }
   }, [posDevices, user]);
 
+  const { totalGpv, totalTrx, activeDevices, totalGpvForBonus } = useMemo(() => {
+    if (!posDevices || posDevices.length === 0) {
+      return { totalGpv: 0, totalTrx: 0, activeDevices: 0, totalGpvForBonus: 0 };
+    }
+    
+    const now = new Date();
+    let totalGpv = 0;
+    let totalTrx = 0;
+    let activeDevices = 0;
+    let totalGpvForBonus = 0;
+
+    posDevices.forEach(d => {
+      const gpvFields = [d.gpv_m0, d.gpv_m1, d.gpv_m2, d.gpv_m3];
+      const trxFields = [d.trx_m0, d.trx_m1, d.trx_m2, d.trx_m3];
+      
+      gpvFields.forEach(gpv => totalGpv += gpv);
+      trxFields.forEach(trx => totalTrx += trx);
+      totalGpvForBonus += gpvFields.reduce((a, b) => a + b, 0);
+
+      if (d.saleDate) {
+        const saleDate = parseISO(d.saleDate);
+        const monthDiff = differenceInCalendarMonths(now, saleDate);
+        if (monthDiff === 0 && d.trx_m0 > 0) {
+            activeDevices++;
+        }
+      } else if(d.trx_m0 > 0) { // Fallback for devices without saleDate
+        activeDevices++;
+      }
+    });
+
+    return { totalGpv, totalTrx, activeDevices, totalGpvForBonus };
+  }, [posDevices]);
+
   if (!user) {
     return (
         <main className="flex-1 space-y-6 p-4 md:p-6">
@@ -169,11 +204,7 @@ export default function DashboardPage() {
                     </Card>
                 );
             }
-            const totalGpv = posDevices.reduce((sum, d) => sum + d.gpv_m0 + d.gpv_m1 + d.gpv_m2 + d.gpv_m3, 0);
-            const totalTrx = posDevices.reduce((sum, d) => sum + d.trx_m0 + d.trx_m1 + d.trx_m2 + d.trx_m3, 0);
-            const activeDevices = posDevices.filter(d => d.trx_m0 > 0).length;
-            const totalGpvForBonus = totalGpv; // Use the same 4-month total for bonus
-
+            
             return (
               <>
                 <KpiCards totalGpv={totalGpv} totalTrx={totalTrx} activeDevices={activeDevices} />

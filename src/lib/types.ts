@@ -30,6 +30,7 @@ export type PosDevice = {
   producto: string;
   oferta: number;
   nbr_comercial: string;
+  saleDate?: string; // Date of the sale
   gpv_m0: number;
   trx_m0: number;
   gpv_m1: number;

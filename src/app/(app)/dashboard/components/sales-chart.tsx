@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
@@ -16,7 +17,7 @@ import {
 } from '@/components/ui/chart';
 import type { PosDevice } from '@/lib/types';
 import { useMemo } from 'react';
-import { subMonths, format } from 'date-fns';
+import { subMonths, format, startOfMonth, differenceInCalendarMonths, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 interface SalesChartProps {
@@ -33,17 +34,36 @@ const chartConfig = {
 export function SalesChart({ devices }: SalesChartProps) {
   const chartData = useMemo(() => {
     const now = new Date();
-    const gpv_m0 = devices.reduce((sum, d) => sum + d.gpv_m0, 0);
-    const gpv_m1 = devices.reduce((sum, d) => sum + d.gpv_m1, 0);
-    const gpv_m2 = devices.reduce((sum, d) => sum + d.gpv_m2, 0);
-    const gpv_m3 = devices.reduce((sum, d) => sum + d.gpv_m3, 0);
+    const monthLabels = Array.from({ length: 4 }).map((_, i) => {
+      const date = subMonths(now, 3 - i);
+      return {
+        date: startOfMonth(date),
+        label: format(date, 'MMM', { locale: es }).replace('.', ''),
+      };
+    }).map(d => ({ ...d, label: d.label.charAt(0).toUpperCase() + d.label.slice(1) }));
 
-    return [
-      { month: format(subMonths(now, 3), 'MMM', { locale: es }), gpv: gpv_m3 },
-      { month: format(subMonths(now, 2), 'MMM', { locale: es }), gpv: gpv_m2 },
-      { month: format(subMonths(now, 1), 'MMM', { locale: es }), gpv: gpv_m1 },
-      { month: format(now, 'MMM', { locale: es }), gpv: gpv_m0 },
-    ].map(d => ({ ...d, month: d.month.charAt(0).toUpperCase() + d.month.slice(1) }));
+    const monthlyTotals = monthLabels.map(m => ({ month: m.label, gpv: 0 }));
+
+    devices.forEach(device => {
+      if (device.saleDate) {
+        const saleDate = parseISO(device.saleDate);
+        const gpvFields = [device.gpv_m0, device.gpv_m1, device.gpv_m2, device.gpv_m3];
+        
+        gpvFields.forEach((gpv, index) => {
+           const monthDiff = differenceInCalendarMonths(now, saleDate);
+           const relativeMonthIndex = monthDiff - index;
+
+            if (relativeMonthIndex >= 0 && relativeMonthIndex < 4) {
+                 const targetMonthIndex = 3 - relativeMonthIndex;
+                 if (monthlyTotals[targetMonthIndex]) {
+                    monthlyTotals[targetMonthIndex].gpv += gpv;
+                 }
+            }
+        });
+      }
+    });
+
+    return monthlyTotals;
   }, [devices]);
 
   return (

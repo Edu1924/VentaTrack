@@ -103,7 +103,7 @@ export function getCurrentUser(): User {
     return user;
 }
 
-
+// Current date: ~September 2024 for mock data context
 export const posDevices: PosDevice[] = [
   {
     id_merchant: '200000000000950',
@@ -111,6 +111,7 @@ export const posDevices: PosDevice[] = [
     producto: 'CULQIFULL',
     oferta: 59,
     nbr_comercial: 'YUPI INDOOR PLAYGROUND SAC',
+    saleDate: '2024-09-05T10:00:00Z', // M0
     gpv_m0: 1227.0,
     trx_m0: 29.0,
     gpv_m1: 0.0,
@@ -129,6 +130,7 @@ export const posDevices: PosDevice[] = [
     producto: 'CULQIFULL',
     oferta: 49,
     nbr_comercial: 'MV AGUSTA',
+    saleDate: '2024-07-15T10:00:00Z', // M2
     gpv_m0: 0.0,
     trx_m0: 0.0,
     gpv_m1: 0.0,
@@ -147,6 +149,7 @@ export const posDevices: PosDevice[] = [
     producto: 'CULQIMINI',
     oferta: 29,
     nbr_comercial: 'LA BODEGA DE PEPE',
+    saleDate: '2024-08-20T10:00:00Z', // M1
     gpv_m0: 350.50,
     trx_m0: 10,
     gpv_m1: 450.0,
@@ -160,19 +163,21 @@ export const posDevices: PosDevice[] = [
     mesa: 'Lima',
   },
   {
-    id_merchant: '214355',
+    id_merchant: '10456789012',
     num_serie: 'P3C3240301004681',
     producto: 'CULQIFULL',
     oferta: 59,
     nbr_comercial: 'FASHION BOUTIQUE',
-    gpv_m0: 2500.00,
+    saleDate: '2024-07-01T10:00:00Z', // M2
+    gpv_m0: 2500.00, // Corresponds to July
+    gpv_m0_15d: 1300,
     trx_m0: 50,
-    gpv_m1: 3000.00,
+    gpv_m1: 3000.00, // Corresponds to August
     trx_m1: 60,
-    gpv_m2: 2800.00,
+    gpv_m2: 2800.00, // Corresponds to September
     trx_m2: 55,
-    gpv_m3: 0.0,
-    trx_m3: 0.0,
+    gpv_m3: 0.0, // Corresponds to October
+    trx_m3: 0,
     assignedTo: 'Pedro Pascal (Ejec.)', 
     assignmentStatus: 'Pending Acceptance',
     mesa: 'Arequipa',
@@ -183,6 +188,7 @@ export const posDevices: PosDevice[] = [
     producto: 'CULQIFULL',
     oferta: 49,
     nbr_comercial: 'CAFÉ DEL PARQUE',
+    saleDate: '2024-09-10T10:00:00Z', // M0
     gpv_m0: 390.00,
     trx_m0: 2,
     gpv_m1: 300.00,
@@ -200,6 +206,7 @@ export const posDevices: PosDevice[] = [
     producto: 'CULQIMINI',
     oferta: 29,
     nbr_comercial: 'ZAPATERÍA EL PASO',
+    saleDate: '2024-06-18T10:00:00Z', // M3
     gpv_m0: 800.00,
     trx_m0: 25,
     gpv_m1: 750.00,
@@ -207,7 +214,7 @@ export const posDevices: PosDevice[] = [
     gpv_m2: 900.00,
     trx_m2: 30,
     gpv_m3: 0.0,
-    trx_m3: 0.0,
+    trx_m3: 0,
     assignedTo: 'Sofia Vergara (Ejec.)', 
     assignmentStatus: 'Accepted',
     mesa: 'Chiclayo',
