@@ -1,7 +1,6 @@
 
 'use client';
 
-import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import React from 'react';
@@ -20,10 +19,8 @@ import type { UserRole } from '@/lib/types';
 
 export interface HeaderProps {
   title: string;
-  actions?: React.ReactNode;
 }
 
-// Defines which quick actions are available for each role
 const quickActionsConfig: { [key in UserRole | 'default']?: { href: string, label: string, icon: React.ElementType }[] } = {
     Administrator: [
         { href: '/sales/new', label: 'Nueva Venta', icon: ShoppingCart },
@@ -55,25 +52,19 @@ const quickActionsConfig: { [key in UserRole | 'default']?: { href: string, labe
     default: []
 };
 
-
-export function Header({ title, actions }: HeaderProps) {
+export function Header({ title }: HeaderProps) {
   const { user } = useDashboard();
-  
   const userActions = user ? (quickActionsConfig[user.role] || quickActionsConfig.default) : [];
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-card px-4 md:px-6">
-      <div className="flex items-center gap-4">
-        <div className="md:hidden">
-          <SidebarTrigger />
-        </div>
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
+      <div className="flex items-center gap-2">
+        <SidebarTrigger className="md:hidden" />
         <h1 className="font-headline text-xl font-semibold md:text-2xl">
           {title}
         </h1>
       </div>
       <div className="flex items-center gap-2">
-        {actions}
-        
         {userActions && userActions.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

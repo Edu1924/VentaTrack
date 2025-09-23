@@ -1,9 +1,7 @@
 
-
-
 'use client';
 
-import { allPosDevices, allUsers, user } from '@/lib/data';
+import { allPosDevices, allUsers } from '@/lib/data';
 import { KpiCards } from './components/kpi-cards';
 import { CommissionDetails } from './components/commission-details';
 import { PosTrackingTable } from './components/pos-tracking-table';
@@ -12,16 +10,16 @@ import { MotivationalPopup } from './components/motivational-popup';
 import { SalesChart } from './components/sales-chart';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDashboard } from '../layout';
-import { Bell } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 import { differenceInCalendarMonths, parseISO } from 'date-fns';
+import { Header } from '@/components/layout/header';
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
 export default function DashboardPage() {
-  const { setHeaderProps, user } = useDashboard();
+  const { user } = useDashboard();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   
   const [motivationalPhrase, setMotivationalPhrase] = useState('');
@@ -79,23 +77,6 @@ export default function DashboardPage() {
     }
   }, [openPopup]);
   
-  useEffect(() => {
-     setHeaderProps({
-      title: "Dashboard",
-      actions: (
-        <button
-          onClick={openPopup}
-          className="p-2 rounded-full hover:bg-muted"
-          aria-label="Mostrar notificación diaria"
-        >
-          <Bell className="h-5 w-5 text-muted-foreground" />
-        </button>
-      ),
-    });
-    return () => setHeaderProps({ title: 'Dashboard', actions: null });
-  }, [setHeaderProps, openPopup]);
-
-
   useEffect(() => {
     async function fetchMotivationalData() {
       if (!user) return;
@@ -171,19 +152,23 @@ export default function DashboardPage() {
 
   if (!user) {
     return (
-        <main className="flex-1 space-y-6 p-4 md:p-6">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Cargando...</CardTitle>
-                    <CardDescription>Cargando los datos del usuario.</CardDescription>
-                </CardHeader>
-            </Card>
-        </main>
+        <div className="flex min-h-0 flex-1 flex-col">
+            <Header title="Dashboard" />
+            <main className="flex-1 space-y-6 p-4 md:p-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Cargando...</CardTitle>
+                        <CardDescription>Cargando los datos del usuario.</CardDescription>
+                    </CardHeader>
+                </Card>
+            </main>
+        </div>
     );
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <Header title={`Bienvenido, ${user.name.split(' ')[0]}`} />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         {user.role !== 'HR' ? (
           (() => {
@@ -234,5 +219,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
