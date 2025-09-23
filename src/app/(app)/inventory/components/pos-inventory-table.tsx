@@ -34,7 +34,7 @@ interface PosInventoryTableProps {
 export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   const { user } = useDashboard();
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [statusFilter, setStatusFilter] = React.useState('all');
+  const [operationalStatusFilter, setOperationalStatusFilter] = React.useState('all');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = React.useState('all');
   
   const usersById = React.useMemo(() => {
@@ -105,7 +105,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
         const teamIDs = getTeamMemberIDs(user);
         devicesForUser = devices.filter(device => 
           (device.possessedBy && teamIDs.includes(device.possessedBy)) || 
-          (device.assignedTo && allUsers.find(u => u.name === device.assignedTo && u.id && teamIDs.includes(u.id)))
+          (device.assignedTo && allUsers.find(u => u.name === device.assignedTo && teamIDs.includes(u.id)))
         );
         break;
       default:
@@ -115,24 +115,34 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     return devicesForUser;
   }, [devices, user]);
 
-  const filteredDevices = (visibleDevices || []).filter((device) => {
-    const operationalStatusInfo = getOperationalStatus(device);
-    const operationalStatusLabel = operationalStatusInfo.label.toLowerCase().replace(' ', '-');
-    const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(/\s+/g, '-');
+  const filteredDevices = React.useMemo(() => {
+    if (!visibleDevices) return [];
 
-    const possessorName = device.possessedBy ? usersById[device.possessedBy]?.name : '';
+    return visibleDevices
+      .filter((device) => {
+        const operationalStatusInfo = getOperationalStatus(device);
+        const operationalStatusLabel = operationalStatusInfo.label.toLowerCase().replace(/\s+/g, '-');
+        const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(/\s+/g, '-');
 
-    const matchesSearch =
-      (device.nbr_comercial && device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (possessorName && possessorName.toLowerCase().includes(searchTerm.toLowerCase()));
+        const possessorName = device.possessedBy ? usersById[device.possessedBy]?.name : '';
 
-    const matchesOperationalStatus = statusFilter === 'all' || operationalStatusLabel === statusFilter;
-    const matchesAssignmentStatus = assignmentStatusFilter === 'all' || assignmentStatusLabel === assignmentStatusFilter;
-      
-    return matchesSearch && matchesOperationalStatus && matchesAssignmentStatus;
-  });
+        const matchesSearch =
+          (device.nbr_comercial && device.nbr_comercial.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          device.num_serie.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (device.assignedTo && device.assignedTo.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (possessorName && possessorName.toLowerCase().includes(searchTerm.toLowerCase()));
+
+        const matchesOperationalStatus = operationalStatusFilter === 'all' || operationalStatusLabel === operationalStatusFilter;
+        const matchesAssignmentStatus = assignmentStatusFilter === 'all' || assignmentStatusLabel === assignmentStatusFilter;
+          
+        return matchesSearch && matchesOperationalStatus && matchesAssignmentStatus;
+      })
+      .sort((a, b) => {
+          const dateA = a.saleDate ? new Date(a.saleDate).getTime() : 0;
+          const dateB = b.saleDate ? new Date(b.saleDate).getTime() : 0;
+          return dateB - dateA; // Sort by most recent sale date first
+      });
+  }, [visibleDevices, searchTerm, operationalStatusFilter, assignmentStatusFilter, usersById]);
   
   const deviceCounts = (visibleDevices || []).reduce((acc, device) => {
     const status = getOperationalStatus(device).label;
@@ -161,12 +171,12 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-sm"
           />
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select value={operationalStatusFilter} onValueChange={setOperationalStatusFilter}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filtrar por estado" />
+              <SelectValue placeholder="Estado Operativo" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los Estados</SelectItem>
+              <SelectItem value="all">Todos (Operativo)</SelectItem>
               <SelectItem value="activo">Activo</SelectItem>
               <SelectItem value="baja-actividad">Baja Actividad</SelectItem>
               <SelectItem value="inactivo">Inactivo</SelectItem>
@@ -174,14 +184,14 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           </Select>
           <Select value={assignmentStatusFilter} onValueChange={setAssignmentStatusFilter}>
             <SelectTrigger className="w-[220px]">
-              <SelectValue placeholder="Filtrar por estado de asignación" />
+              <SelectValue placeholder="Estado de Asignación" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los Estados</SelectItem>
-              <SelectItem value="en-almacén">En Almacén</SelectItem>
+              <SelectItem value="all">Todos (Asignación)</SelectItem>
+              <SelectItem value="unassigned">En Almacén</SelectItem>
               <SelectItem value="in-possession">En Posesión</SelectItem>
-              <SelectItem value="vendido/aceptado">Vendido/Aceptado</SelectItem>
-              <SelectItem value="pendiente-aceptación">Pendiente Aceptación</SelectItem>
+              <SelectItem value="pending-acceptance">Pendiente Aceptación</SelectItem>
+              <SelectItem value="accepted">Vendido/Aceptado</SelectItem>
             </SelectContent>
           </Select>
         </div>
