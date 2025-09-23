@@ -14,7 +14,7 @@ interface ImportUsersFormProps {
     allCurrentUsers: User[];
 }
 
-const REQUIRED_COLUMNS = ['name', 'email', 'deaxCode', 'role', 'mesa', 'supervisorEmail'];
+const REQUIRED_COLUMNS = ['name', 'email', 'deaxCode', 'role', 'mesa'];
 
 export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUsersFormProps) {
     const { toast } = useToast();
@@ -51,7 +51,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                 deaxCode: 'DEAX12345678',
                 role: 'Executive',
                 mesa: 'MESA 1',
-                supervisorEmail: 'supervisor.lima@example.com'
+                supervisorEmail: 'supervisor.lima@example.com' // Campo Opcional
             },
             {
                 name: 'Maria Muestra',
@@ -59,7 +59,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                 deaxCode: 'DEAX87654321',
                 role: 'Executive',
                 mesa: 'Arequipa',
-                supervisorEmail: 'supervisor.arequipa@example.com'
+                supervisorEmail: '' // Puede estar vacío
             }
         ];
 
@@ -109,7 +109,14 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                 }
 
                 const newUsers: User[] = (results.data as any[]).map(row => {
-                    const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
+                    let supervisorId: string | undefined;
+                    if (row.supervisorEmail) {
+                        const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
+                        if (supervisor) {
+                            supervisorId = supervisor.id;
+                        }
+                    }
+
                     const newUser: User = {
                         id: `usr_${Date.now()}_${Math.random()}`,
                         name: row.name,
@@ -120,7 +127,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                         status: 'active',
                         mesa: row.mesa,
                         deaxCode: row.deaxCode,
-                        supervisorId: supervisor?.id,
+                        supervisorId: supervisorId,
                         startDate: new Date().toISOString(),
                     };
                     return newUser;
@@ -153,7 +160,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
             <div className="space-y-2">
                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <p className="text-sm text-muted-foreground flex-1">
-                        Asegúrate de que tu archivo CSV contenga las columnas: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">name, email, deaxCode, role, mesa, supervisorEmail</code>.
+                        Columnas requeridas: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">name, email, deaxCode, role, mesa</code>. La columna <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">supervisorEmail</code> es opcional.
                     </p>
                     <Button onClick={handleDownloadTemplate} variant="link" size="sm">
                         <Download />
