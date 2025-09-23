@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import type { PosDevice } from '@/lib/types';
+import type { PosDevice, User } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -56,34 +56,47 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     }
   };
 
+  const getTeamMemberDeaxCodes = (currentUser: User): string[] => {
+    if (!currentUser) return [];
+    const teamDeaxCodes: string[] = [];
+    if(currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
+
+    if (currentUser.role === 'Supervisor') {
+        const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
+        myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
+    } else if (currentUser.role === 'Coordinator') {
+        const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
+        mySupervisors.forEach(u => {
+          if (u.deaxCode) teamDeaxCodes.push(u.deaxCode);
+          const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
+          supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
+        });
+    }
+    
+    return teamDeaxCodes;
+  };
+
+
   const visibleDevices = React.useMemo(() => {
     if (!user) return [];
-    if (user.role === 'Supervisor') {
-        const myExecutiveNames = allUsers.filter(u => u.supervisorId === user.id).map(u => u.name);
-        // A supervisor sees their own devices, their executives' devices, and unassigned devices from their mesa
+    
+    switch (user.role) {
+      case 'Administrator':
+      case 'HR':
+        return devices; // Admins and HR see all devices
+      case 'Executive':
         return devices.filter(device => 
-            (device.assignedTo === user.name) ||
-            (device.assignedTo && myExecutiveNames.includes(device.assignedTo)) ||
-            (device.assignmentStatus === 'Unassigned' && device.mesa === user.mesa)
+            device.assignedTo === user.name || device.cod_vendedor === user.deaxCode
         );
-    }
-     if (user.role === 'Coordinator') {
-        const mySupervisorIds = user.team || [];
-        const mySupervisors = allUsers.filter(u => mySupervisorIds.includes(u.id!));
-        const mySupervisorNames = mySupervisors.map(u => u.name);
-        const myExecutiveNames = allUsers.filter(u => u.supervisorId && mySupervisorIds.includes(u.supervisorId)).map(u => u.name);
-        const teamNames = [user.name, ...mySupervisorNames, ...myExecutiveNames];
-        // A coordinator sees devices of their whole hierarchy and unassigned devices from their mesa.
-         return devices.filter(device => 
-            (device.assignedTo && teamNames.includes(device.assignedTo)) ||
-            (device.assignmentStatus === 'Unassigned' && device.mesa === user.mesa)
+      case 'Supervisor':
+      case 'Coordinator':
+        const teamDeaxCodes = getTeamMemberDeaxCodes(user);
+        return devices.filter(device => 
+          device.cod_vendedor && teamDeaxCodes.includes(device.cod_vendedor)
         );
+      default:
+        return [];
     }
-    if (user.role === 'Executive') {
-      return devices.filter(device => device.assignedTo === user.name);
-    }
-    // Admin and HR see all devices
-    return devices;
   }, [devices, user]);
 
   const filteredDevices = visibleDevices.filter((device) => {
@@ -201,5 +214,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     </Card>
   );
 }
+
+    
 
     
