@@ -42,7 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <DashboardContext.Provider value={contextValue}>
       <SidebarProvider>
-         <div className="flex min-h-screen bg-sidebar">
+         <div className="h-screen flex flex-row overflow-hidden bg-background">
             <Sidebar>
               <SidebarContent>
                 <Nav />
@@ -81,4 +81,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </DashboardContext.Provider>
   );
 }
+
 
