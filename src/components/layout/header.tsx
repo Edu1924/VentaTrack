@@ -59,7 +59,7 @@ export function Header({ title, actions }: HeaderProps) {
   const userActions = user ? quickActionsConfig[user.role] : quickActionsConfig.default;
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-card px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-sidebar px-4 text-sidebar-foreground md:px-6">
       <div className="flex items-center gap-4">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -76,7 +76,7 @@ export function Header({ title, actions }: HeaderProps) {
             {userActions && userActions.length > 0 && (
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button>
+                        <Button variant="outline" className='border-primary/50 text-primary-foreground hover:bg-primary/20'>
                             <PlusCircle />
                             <span className="hidden sm:inline-block">Acciones Rápidas</span>
                         </Button>
