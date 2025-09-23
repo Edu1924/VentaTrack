@@ -8,7 +8,7 @@ export type Mesa = {
 };
 
 export type User = {
-  id?: string;
+  id: string;
   name: string;
   email: string;
   password?: string; // Added for authentication

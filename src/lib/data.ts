@@ -39,12 +39,11 @@ export const allUsers: User[] = [
     { 
       id: 'usr_coord_1', name: 'Claudia Jimenez (Coord.)', email: 'coordinator@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/coordinator/100/100', role: 'Coordinator', mesa: 'MESA 1', 
-      team: ['usr_sup_jorge_chung'],
+      team: ['usr_deax_222222222'],
       deaxCode: 'DEAX_COORD_1',
       status: 'active',
       dni: '87654321', phone: '912345678', address: 'Av. Arequipa 456, Miraflores, Lima', startDate: '2022-03-01T00:00:00Z'
     },
-    // --- 37 USERS LIST ---
     {
       id: 'usr_deax_222222222', name: 'JORGE ALBERTO CHUNG SOTELO', email: 'jorge.chung@evangcorp.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/deax222222222/100/100', role: 'Supervisor', mesa: 'MESA 1', status: 'active', deaxCode: 'deax222222222', supervisorId: 'usr_coord_1',

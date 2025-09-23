@@ -22,6 +22,12 @@ import {
     Pencil, ShieldCheck, FileText, Award, LogIn, User as UserIcon, Briefcase
 } from 'lucide-react';
 
+export async function generateStaticParams() {
+  return allUsers.map((user) => ({
+    id: user.id,
+  }));
+}
+
 export default function UserProfilePage() {
   const router = useRouter();
   const params = useParams();
@@ -202,5 +208,7 @@ export default function UserProfilePage() {
     </div>
   );
 }
+
+    
 
     
