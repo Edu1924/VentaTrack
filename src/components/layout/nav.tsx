@@ -23,6 +23,7 @@ import {
   UserSearch,
   Mail,
   Wallet,
+  UploadCloud,
 } from 'lucide-react';
 
 import {
@@ -39,10 +40,10 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/settings', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/commissions', '/profile', '/logout', '/login'],
-    Coordinator: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/commissions', '/profile', '/logout', '/login'],
-    Supervisor: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
-    Executive: ['/dashboard', '/settings', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Administrator: ['/dashboard', '/settings', '/hr/attendance', '/hr/users', '/leads', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/inventory/new', '/offers', '/incentives', '/culqi-info', '/commissions', '/profile', '/logout', '/login'],
+    Coordinator: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/commissions', '/profile', '/logout', '/login'],
+    Supervisor: ['/dashboard', '/settings', '/attendance', '/hr/attendance', '/leads', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
+    Executive: ['/dashboard', '/settings', '/attendance', '/leads', '/sales/new', '/sales/reports', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/logout', '/login'],
     HR: ['/hr/attendance', '/hr/users', '/settings', '/profile', '/logout', '/login'],
 };
 
@@ -53,6 +54,7 @@ const allNavItems = [
   { href: '/attendance', icon: CheckCircle2, label: 'Mi Asistencia', group: 'main' },
   { href: '/leads', icon: Contact, label: 'Prospectos', group: 'main' },
   { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta', group: 'main' },
+  { href: '/sales/reports', icon: UploadCloud, label: 'Reporte de Ventas', group: 'main' },
   { href: '/inventory', icon: Briefcase, label: 'Inventario', group: 'main' },
   { href: '/offers', icon: Tags, label: 'Ofertas', group: 'main' },
   { href: '/incentives', icon: Gift, label: 'Incentivos', group: 'main' },
