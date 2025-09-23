@@ -68,8 +68,8 @@ export const allUsers: User[] = [
     { 
       id: 'usr_evang', name: 'EVANG', email: 'evang@example.com', password: 'password123',
       avatarUrl: 'https://picsum.photos/seed/8/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
-      deaxCode: 'DEAX40368414', // From PET SHOP EMPATADOS sale. Was DEAX16597144
-      supervisorId: 'usr_4', // Example supervisor
+      deaxCode: 'DEAX16597144', 
+      supervisorId: 'usr_4',
       dni: '77889900', phone: '911223344', address: 'Calle Balta 606, Chiclayo', startDate: '2023-05-01T00:00:00Z'
     },
      { 
