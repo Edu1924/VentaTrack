@@ -107,18 +107,7 @@ export const allUsers: User[] = [
       avatarUrl: 'https://picsum.photos/seed/16/100/100', role: 'Executive', mesa: 'MESA 2', status: 'active',
       deaxCode: 'DEAX99998888', supervisorId: 'usr_sup_2',
       dni: '70809000', phone: '987654326', address: 'Chiclayo, Peru', startDate: '2023-01-01T00:00:00Z'
-    },
-    // -- Nuevos usuarios para llegar a 37+ --
-    ...Array.from({ length: 24 }, (_, i) => {
-        const id = 1000 + i;
-        const deax = `DEAXUSER${id}`;
-        return {
-            id: `usr_deax_${id}`, name: `Vendedor ${id}`, email: `vendedor.${id}@example.com`, password: 'password123',
-            avatarUrl: `https://picsum.photos/seed/${id}/100/100`, role: 'Executive' as const, mesa: i % 2 === 0 ? 'MESA 1' : 'MESA 2', status: 'active' as const,
-            deaxCode: deax, supervisorId: i % 2 === 0 ? 'usr_sup_1' : 'usr_sup_2',
-            dni: `${id}0000`, phone: `9${id}000000`, address: 'Dirección de Ejemplo', startDate: '2023-04-01T00:00:00Z'
-        };
-    })
+    }
 ];
 
 
@@ -329,3 +318,4 @@ export const teamAttendance: { [key: string]: { date: Date, name: string }[] } =
     
 
     
+
