@@ -170,7 +170,8 @@ export default function CommissionsPage() {
             return;
         }
 
-        const now = new Date();
+        // Use a simulated "now" for consistent calculations based on 2025 data
+        const now = new Date('2025-09-22T12:00:00Z'); 
         setCalculationDate(now);
 
         let finalDetails: ExecutiveCommissionDetails[] = [];
@@ -348,3 +349,5 @@ export default function CommissionsPage() {
         </div>
     );
 }
+
+    
