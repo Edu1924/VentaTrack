@@ -1,6 +1,6 @@
 
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '@/components/layout/header';
@@ -17,16 +17,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { allUsers as initialUsers } from '@/lib/data';
+import { allUsers as initialUsers, allMesas } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
-import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch, Upload, Download } from 'lucide-react';
+import { MoreHorizontal, UserPlus, UserX, UserCheck, Pencil, UserSearch, Upload, Users, Filter } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { formatInTimeZone } from 'date-fns-tz';
 import { NewUserForm } from './components/new-user-form';
 import { ImportUsersForm } from './components/import-users-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
 export default function HrUsersPage() {
   const router = useRouter();
@@ -35,6 +38,11 @@ export default function HrUsersPage() {
   const [users, setUsers] = useState<User[]>(initialUsers);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
+
+  // State for filters
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [mesaFilter, setMesaFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   
   useEffect(() => {
     if (!currentUser) return;
@@ -90,6 +98,30 @@ export default function HrUsersPage() {
     setIsImportDialogOpen(false);
   };
 
+  const filteredUsers = useMemo(() => {
+    return users.filter(user => {
+      const roleMatch = roleFilter === 'all' || user.role === roleFilter;
+      const mesaMatch = mesaFilter === 'all' || user.mesa === mesaFilter;
+      const statusMatch = statusFilter === 'all' || user.status === statusFilter;
+      return roleMatch && mesaMatch && statusMatch;
+    });
+  }, [users, roleFilter, mesaFilter, statusFilter]);
+
+  const userCounts = useMemo(() => {
+    const totalUsers = users.length;
+    const totalExecutives = users.filter(u => u.role === 'Executive').length;
+    const executivesByMesa = allMesas
+        .filter(m => m.status === 'active')
+        .map(mesa => ({
+            name: mesa.name,
+            count: users.filter(u => u.role === 'Executive' && u.mesa === mesa.name).length
+        }))
+        .filter(m => m.count > 0);
+
+    return { totalUsers, totalExecutives, executivesByMesa };
+  }, [users]);
+
+
   if (!currentUser) {
     return null; // or a loading skeleton
   }
@@ -99,30 +131,99 @@ export default function HrUsersPage() {
       <Header title="Gestión de Personal" />
       <main className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Estadísticas del Equipo</CardTitle>
+                <CardDescription>Recuento general del personal y ejecutivos por mesa.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total de Usuarios</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{userCounts.totalUsers}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total de Ejecutivos</CardTitle>
+                         <Users className="h-4 w-4 text-primary" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{userCounts.totalExecutives}</div>
+                    </CardContent>
+                </Card>
+                 <Card className="sm:col-span-2 lg:col-span-2">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Ejecutivos por Mesa</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-wrap gap-x-4 gap-y-1">
+                        {userCounts.executivesByMesa.length > 0 ? userCounts.executivesByMesa.map(mesa => (
+                            <div key={mesa.name} className="text-sm text-muted-foreground">
+                                <span className="font-semibold text-foreground">{mesa.name}:</span> {mesa.count}
+                            </div>
+                        )) : <p className="text-sm text-muted-foreground">No hay ejecutivos asignados a mesas.</p>}
+                    </CardContent>
+                </Card>
+            </CardContent>
+        </Card>
+        <Card>
           <CardHeader>
              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                 <div className='mb-4 sm:mb-0'>
-                    <CardTitle className="font-headline">Lista de Personal</CardTitle>
+                    <CardTitle className="font-headline">Lista de Personal ({filteredUsers.length})</CardTitle>
                     <CardDescription>Directorio de todos los usuarios del sistema. Haz clic en un usuario para ver su perfil detallado.</CardDescription>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   { canImport && (
                       <Button onClick={() => setIsImportDialogOpen(true)} variant="outline">
                         <Upload />
-                        Importar Usuarios (CSV)
+                        Importar (CSV)
                       </Button>
                   )}
                   { canCreate && (
                       <Button onClick={() => setIsNewUserDialogOpen(true)}>
                         <UserPlus />
-                        Agregar Nuevo Usuario
+                        Agregar Usuario
                       </Button>
                   )}
                 </div>
             </div>
+             <div className="mt-6 flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4">
+                <h3 className="text-sm font-medium flex items-center gap-2"><Filter className="h-4 w-4" /> Filtros:</h3>
+                <Select value={roleFilter} onValueChange={setRoleFilter}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                        <SelectValue placeholder="Filtrar por rol..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos los Roles</SelectItem>
+                        {roles.map(role => <SelectItem key={role} value={role}>{role}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <Select value={mesaFilter} onValueChange={setMesaFilter}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                        <SelectValue placeholder="Filtrar por mesa..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todas las Mesas</SelectItem>
+                        {allMesas.map(mesa => <SelectItem key={mesa.id} value={mesa.name}>{mesa.name}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                 <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full sm:w-[180px]">
+                        <SelectValue placeholder="Filtrar por estado..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos los Estados</SelectItem>
+                        <SelectItem value="active">Activo</SelectItem>
+                        <SelectItem value="inactive">Inactivo</SelectItem>
+                    </SelectContent>
+                </Select>
+             </div>
           </CardHeader>
           <CardContent>
-            <div className="max-h-[70vh] overflow-auto">
+            <div className="max-h-[60vh] overflow-auto">
               <Table>
                 <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
                   <TableRow>
@@ -135,7 +236,7 @@ export default function HrUsersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {users.map((u) => (
+                  {filteredUsers.map((u) => (
                     <TableRow key={u.email} className={`${u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''} cursor-pointer`} onClick={() => router.push(`/hr/users/${u.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
