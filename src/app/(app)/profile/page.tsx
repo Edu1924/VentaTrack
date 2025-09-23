@@ -18,7 +18,7 @@ export default function ProfilePage() {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <Header title="Mi Perfil" />
-            <main className="flex-1 space-y-6 p-4 md:p-6">
+            <div className="flex-1 space-y-6 p-4 md:p-6">
                 <Card className="mx-auto max-w-2xl">
                     <CardHeader className="items-center text-center">
                         <Avatar className="h-24 w-24 border-2 border-primary/50">
@@ -30,7 +30,7 @@ export default function ProfilePage() {
                         </div>
                     </CardHeader>
                 </Card>
-            </main>
+            </div>
         </div>
     )
   }
@@ -38,7 +38,7 @@ export default function ProfilePage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Mi Perfil" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card className="mx-auto max-w-2xl">
           <CardHeader className="items-center text-center">
              <Avatar className="h-24 w-24 border-2 border-primary/50">
@@ -99,7 +99,7 @@ export default function ProfilePage() {
             </p>
           </CardFooter>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

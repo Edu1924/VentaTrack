@@ -140,7 +140,7 @@ export default function NewSalePage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Registrar Nueva Venta" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <Card className="mx-auto max-w-4xl">
@@ -187,7 +187,7 @@ export default function NewSalePage() {
           </Card>
           </form>
           </FormProvider>
-      </main>
+      </div>
     </div>
   );
 }

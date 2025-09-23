@@ -126,7 +126,7 @@ export default function EditUserPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Editar Usuario" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card className="mx-auto max-w-2xl">
           <CardHeader>
             <CardTitle className="font-headline">Editando a {userToEdit.name}</CardTitle>
@@ -231,7 +231,7 @@ export default function EditUserPage() {
             </Form>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

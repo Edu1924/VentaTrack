@@ -159,7 +159,7 @@ export default function LeadsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Seguimiento de Prospectos" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <Card className="lg:col-span-1">
             <CardHeader>
@@ -257,7 +257,7 @@ export default function LeadsPage() {
             </CardContent>
           </Card>
         </div>
-      </main>
+      </div>
 
        <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
         <DialogContent className="max-w-3xl">

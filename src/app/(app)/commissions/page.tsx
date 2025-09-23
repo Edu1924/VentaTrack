@@ -211,7 +211,7 @@ export default function CommissionsPage() {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <Header title="Cálculo de Comisiones" />
-            <main className="flex-1 space-y-6 p-4 md:p-6">
+            <div className="flex-1 space-y-6 p-4 md:p-6">
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">Panel de Cálculo de Comisiones</CardTitle>
@@ -349,7 +349,7 @@ export default function CommissionsPage() {
                         </CardContent>
                     </Card>
                 )}
-            </main>
+            </div>
         </div>
     );
 }

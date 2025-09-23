@@ -129,7 +129,7 @@ export default function HrUsersPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Gestión de Personal" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline">Estadísticas del Equipo</CardTitle>
@@ -297,7 +297,7 @@ export default function HrUsersPage() {
             </div>
           </CardContent>
         </Card>
-      </main>
+      </div>
       
       <Dialog open={isNewUserDialogOpen} onOpenChange={setIsNewUserDialogOpen}>
         <DialogContent className="max-w-2xl">

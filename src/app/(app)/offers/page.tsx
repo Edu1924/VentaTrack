@@ -12,7 +12,7 @@ export default function OffersPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Oferta Comercial Setiembre 2025" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Calendar className="h-4 w-4" />
             <span>Vigencia: Del 01 al 30 de Setiembre</span>
@@ -185,7 +185,7 @@ export default function OffersPage() {
             </Card>
            </AccordionItem>
         </Accordion>
-      </main>
+      </div>
     </div>
   );
 }

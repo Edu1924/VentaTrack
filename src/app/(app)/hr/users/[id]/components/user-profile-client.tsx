@@ -77,7 +77,7 @@ export default function UserProfileClientPage({ user, supervisor }: UserProfileC
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Perfil del Empleado" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Columna Izquierda - Perfil Principal */}
           <div className="lg:col-span-1 space-y-6">
@@ -189,7 +189,7 @@ export default function UserProfileClientPage({ user, supervisor }: UserProfileC
 
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

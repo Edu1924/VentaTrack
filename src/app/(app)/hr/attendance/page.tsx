@@ -155,7 +155,7 @@ export default function HrAttendancePage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Asistencia del Equipo" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
           <CardHeader>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -221,7 +221,7 @@ export default function HrAttendancePage() {
             </div>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

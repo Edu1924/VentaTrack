@@ -11,7 +11,7 @@ export default function CulqiInfoPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Información sobre Culqi" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline">Soluciones de Pago Culqi</CardTitle>
@@ -142,7 +142,7 @@ export default function CulqiInfoPage() {
                 </Accordion>
             </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

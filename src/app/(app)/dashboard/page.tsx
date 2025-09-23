@@ -169,7 +169,7 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title={`Bienvenido, ${user.name.split(' ')[0]}`} />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         {user.role !== 'HR' ? (
           (() => {
             if (!posDevices || posDevices.length === 0) {
@@ -207,7 +207,7 @@ export default function DashboardPage() {
                 </CardHeader>
             </Card>
         )}
-      </main>
+      </div>
       {!loading && motivationalPhrase && user.role !== 'HR' && (
         <MotivationalPopup 
             phrase={motivationalPhrase} 

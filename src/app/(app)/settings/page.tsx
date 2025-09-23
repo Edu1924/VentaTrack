@@ -196,13 +196,13 @@ export default function SettingsPage() {
         return (
              <div className="flex min-h-0 flex-1 flex-col">
                 <Header title="Configuración" />
-                <main className="flex-1 space-y-6 p-4 md:p-6">
+                <div className="flex-1 space-y-6 p-4 md:p-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Cargando...</CardTitle>
                         </CardHeader>
                     </Card>
-                </main>
+                </div>
             </div>
         );
     }
@@ -212,7 +212,7 @@ export default function SettingsPage() {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <Header title="Configuración" />
-            <main className="flex-1 space-y-6 p-4 md:p-6">
+            <div className="flex-1 space-y-6 p-4 md:p-6">
                 <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-2">
                     
                     {/* --- User-specific settings for everyone --- */}
@@ -229,7 +229,7 @@ export default function SettingsPage() {
                         </div>
                     )}
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

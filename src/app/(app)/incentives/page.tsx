@@ -10,7 +10,7 @@ export default function IncentivesPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Incentivos y Premios" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card className="bg-gradient-to-r from-primary/10 via-card to-card">
           <CardHeader>
             <CardTitle className="font-headline text-3xl text-center text-primary flex items-center justify-center gap-2">
@@ -91,7 +91,7 @@ export default function IncentivesPage() {
             </div>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

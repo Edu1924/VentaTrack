@@ -96,7 +96,7 @@ export default function AssignPosToExecutivePage() {
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <Header title="Asignar POS a Ejecutivo" />
-            <main className="flex-1 space-y-6 p-4 md:p-6">
+            <div className="flex-1 space-y-6 p-4 md:p-6">
                 <Card className="mx-auto max-w-lg">
                     <CardHeader>
                         <CardTitle className="font-headline">Asignar Posesión de POS a Ejecutivo</CardTitle>
@@ -140,7 +140,7 @@ export default function AssignPosToExecutivePage() {
                         </Button>
                     </CardContent>
                 </Card>
-            </main>
+            </div>
         </div>
     );
 }

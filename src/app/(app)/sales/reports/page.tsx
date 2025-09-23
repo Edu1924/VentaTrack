@@ -86,7 +86,7 @@ export default function SalesReportPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Importar Reporte de Ventas" />
-      <main className="flex-1 space-y-6 p-4 md:p-6">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         <Card>
           <CardHeader>
             <CardTitle className="font-headline">Subir Reporte de Culqi</CardTitle>
@@ -144,7 +144,7 @@ export default function SalesReportPage() {
             )}
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }
