@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import type { PosDevice, User } from '@/lib/types';
+import type { PosDevice, User, UserRole } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -30,9 +30,10 @@ import { Search } from 'lucide-react';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
+  summaryFilter: 'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold';
 }
 
-export function PosInventoryTable({ devices }: PosInventoryTableProps) {
+export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableProps) {
   const { user } = useDashboard();
   
   // State for filter inputs
@@ -82,52 +83,32 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     }
   };
   
-  const getTeamMemberDeaxCodes = React.useCallback((currentUser: User): string[] => {
-    if (!currentUser) return [];
-    
-    let teamDeaxCodes: string[] = [];
-    if(currentUser.deaxCode) teamDeaxCodes.push(currentUser.deaxCode);
-
-    if (currentUser.role === 'Supervisor') {
-        const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
-        myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
-    } else if (currentUser.role === 'Coordinator') {
-        const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
-        mySupervisors.forEach(u => {
-          if (u.deaxCode) teamDeaxCodes.push(u.deaxCode);
-          const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
-          supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
-        });
-    }
-    
-    return teamDeaxCodes;
-  }, []);
-
-  const visibleDevices = React.useMemo(() => {
-    if (!user) return [];
-    
-    switch (user.role) {
-      case 'Administrator':
-      case 'HR':
-        return devices;
-      case 'Coordinator':
-      case 'Supervisor':
-        const teamDeaxCodes = getTeamMemberDeaxCodes(user);
-        return devices.filter(d => 
-            (d.cod_vendedor && teamDeaxCodes.includes(d.cod_vendedor)) || 
-            (d.possessedBy && usersById[d.possessedBy] && teamDeaxCodes.includes(usersById[d.possessedBy].deaxCode || ''))
-        );
-      case 'Executive':
-        return devices.filter(d => d.cod_vendedor === user.deaxCode || d.possessedBy === user.id);
-      default:
-        return [];
-    }
-  }, [devices, user, getTeamMemberDeaxCodes, usersById]);
-
   const filteredDevices = React.useMemo(() => {
-    if (!visibleDevices) return [];
-    return visibleDevices
+    if (!devices) return [];
+    
+    return devices
       .filter((device) => {
+        // First, apply the summaryFilter from the parent component
+        if (summaryFilter !== 'all') {
+            switch (summaryFilter) {
+                case 'warehouse':
+                    if (device.assignmentStatus !== 'Unassigned') return false;
+                    break;
+                case 'supervisors':
+                    const possessorS = device.possessedBy ? usersById[device.possessedBy] : null;
+                    if (device.assignmentStatus !== 'In Possession' || !possessorS || (possessorS.role !== 'Supervisor' && possessorS.role !== 'Coordinator')) return false;
+                    break;
+                case 'executives':
+                    const possessorE = device.possessedBy ? usersById[device.possessedBy] : null;
+                    if (device.assignmentStatus !== 'In Possession' || !possessorE || possessorE.role !== 'Executive') return false;
+                    break;
+                case 'sold':
+                    if (device.assignmentStatus !== 'Accepted') return false;
+                    break;
+            }
+        }
+          
+        // Then, apply the detailed filters from the table controls
         const operationalStatusInfo = getOperationalStatus(device);
         const operationalStatusLabel = operationalStatusInfo.label.toLowerCase().replace(/\s+/g, '-');
         const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(/\s+/g, '-');
@@ -150,22 +131,22 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
           const dateB = b.saleDate ? new Date(b.saleDate).getTime() : (b.assignmentDate ? new Date(b.assignmentDate).getTime() : 0);
           return dateB - dateA; // Sort by most recent date first
       });
-  }, [visibleDevices, appliedSearchTerm, appliedOperationalStatus, appliedAssignmentStatus, usersById]);
+  }, [devices, summaryFilter, appliedSearchTerm, appliedOperationalStatus, appliedAssignmentStatus, usersById]);
   
-  const deviceCounts = (visibleDevices || []).reduce((acc, device) => {
+  const deviceCounts = (devices || []).reduce((acc, device) => {
     const status = getOperationalStatus(device).label;
     if(status === 'Activo') acc.active++;
     else if(status === 'Baja Actividad') acc.lowActivity++;
     else acc.inactive++;
     return acc;
-  }, { active: 0, lowActivity: 0, inactive: 0, total: (visibleDevices || []).length });
+  }, { active: 0, lowActivity: 0, inactive: 0, total: (devices || []).length });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">Detalle de Inventario</CardTitle>
+        <CardTitle className="font-headline">Detalle de Inventario ({filteredDevices.length} Mostrados)</CardTitle>
         <CardDescription>
-          Lista de dispositivos POS vendidos y en posesión de tu equipo. Total: {deviceCounts.total} | 
+          Lista de dispositivos POS filtrados. Total visible para tu rol: {deviceCounts.total} | 
           Activos: <span className="text-green-600 font-medium">{deviceCounts.active}</span> | 
           Baja Actividad: <span className="text-muted-foreground">{deviceCounts.lowActivity}</span> | 
           Inactivos: <span className="text-destructive">{deviceCounts.inactive}</span>

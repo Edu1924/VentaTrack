@@ -6,15 +6,18 @@ import { useDashboard } from '@/app/(app)/layout';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { HandCoins, PlusCircle, UserCheck, Warehouse, Users, ShoppingCart, Briefcase } from 'lucide-react';
+import { HandCoins, PlusCircle, UserCheck, Warehouse, Users, ShoppingCart, Briefcase, List } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { PosDevice, User } from '@/lib/types';
+import type { PosDevice, User, UserRole } from '@/lib/types';
 import { allUsers } from '@/lib/data';
+import { cn } from '@/lib/utils';
 
 
 export default function InventoryPage() {
   const { user } = useDashboard();
+  
+  const [activeFilter, setActiveFilter] = useState<'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold'>('all');
 
   const canAssignToExecutive = useMemo(() => user && ['Supervisor', 'Coordinator', 'Administrator'].includes(user.role), [user]);
   const canAssignToSupervisor = useMemo(() => user && ['Coordinator', 'Administrator', 'HR'].includes(user.role), [user]);
@@ -26,33 +29,43 @@ export default function InventoryPage() {
       return acc;
     }, {} as Record<string, User>);
   }, []);
+  
+  const getTeamMemberIDs = React.useCallback((currentUser: User): string[] => {
+    if (!currentUser) return [];
+    
+    let teamIDs: string[] = [currentUser.id];
+
+    if (currentUser.role === 'Supervisor') {
+        const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
+        teamIDs.push(...myExecutives.map(u => u.id));
+    } else if (currentUser.role === 'Coordinator') {
+        const mySupervisorIDs = currentUser.team || [];
+        teamIDs.push(...mySupervisorIDs);
+        const myExecutives = allUsers.filter(u => u.supervisorId && mySupervisorIDs.includes(u.supervisorId));
+        teamIDs.push(...myExecutives.map(u => u.id));
+    }
+    
+    return teamIDs;
+  }, []);
+
+  const visibleDevices = useMemo(() => {
+    if (!user) return [];
+    if (user.role === 'Administrator' || user.role === 'HR') {
+      return allPosDevices;
+    }
+    
+    const teamIDs = getTeamMemberIDs(user);
+    
+    return allPosDevices.filter(d => {
+        const isPossessedByTeam = d.possessedBy && teamIDs.includes(d.possessedBy);
+        const isSoldByTeam = d.cod_vendedor && allUsers.find(u => u.deaxCode === d.cod_vendedor && teamIDs.includes(u.id));
+        return isPossessedByTeam || isSoldByTeam;
+    });
+
+  }, [user, getTeamMemberIDs]);
 
   const inventoryStats = useMemo(() => {
-    if (!user) return { warehouse: 0, supervisors: 0, executives: 0, sold: 0, total: 0 };
-    
-    // Admins and HR see everything
-    const relevantDevices = (user.role === 'Administrator' || user.role === 'HR') 
-      ? allPosDevices 
-      : allPosDevices.filter(d => {
-          const possessor = d.possessedBy ? usersById[d.possessedBy] : null;
-          const seller = d.assignedTo ? allUsers.find(u => u.name === d.assignedTo) : null;
-
-          if (user.role === 'Coordinator') {
-            const teamSupervisorIds = user.team || [];
-            return (possessor && (teamSupervisorIds.includes(possessor.supervisorId || '') || teamSupervisorIds.includes(possessor.id))) || 
-                   (seller && teamSupervisorIds.includes(seller.supervisorId || ''));
-          }
-          if (user.role === 'Supervisor') {
-            return (possessor && (possessor.supervisorId === user.id || possessor.id === user.id)) || 
-                   (seller && seller.supervisorId === user.id);
-          }
-          if (user.role === 'Executive') {
-            return (possessor && possessor.id === user.id) || (seller && seller.id === user.id);
-          }
-          return false;
-      });
-
-    return relevantDevices.reduce((acc, device) => {
+    return (visibleDevices || []).reduce((acc, device) => {
         acc.total++;
         if (device.assignmentStatus === 'Unassigned') {
             acc.warehouse++;
@@ -63,7 +76,6 @@ export default function InventoryPage() {
             } else if (possessor?.role === 'Executive') {
                 acc.executives++;
             } else {
-                // Could be admin or HR, count as warehouse/central for simplicity
                 acc.warehouse++;
             }
         } else if (device.assignmentStatus === 'Accepted') {
@@ -72,13 +84,14 @@ export default function InventoryPage() {
         return acc;
     }, { warehouse: 0, supervisors: 0, executives: 0, sold: 0, total: 0 });
 
-  }, [user, usersById]);
+  }, [visibleDevices, usersById]);
 
   const statCards = [
-    { title: "Stock en Almacén", value: inventoryStats.warehouse, icon: Warehouse, color: 'text-gray-500' },
-    { title: "En Posesión (Supervisores)", value: inventoryStats.supervisors, icon: Briefcase, color: 'text-blue-500' },
-    { title: "En Campo (Ejecutivos)", value: inventoryStats.executives, icon: Users, color: 'text-orange-500' },
-    { title: "Dispositivos Vendidos", value: inventoryStats.sold, icon: ShoppingCart, color: 'text-green-500' }
+    { id: 'all', title: "Inventario Total", value: inventoryStats.total, icon: List, color: 'text-primary' },
+    { id: 'warehouse', title: "Stock en Almacén", value: inventoryStats.warehouse, icon: Warehouse, color: 'text-gray-500' },
+    { id: 'supervisors', title: "En Posesión (Supervisores)", value: inventoryStats.supervisors, icon: Briefcase, color: 'text-blue-500' },
+    { id: 'executives', title: "En Campo (Ejecutivos)", value: inventoryStats.executives, icon: Users, color: 'text-orange-500' },
+    { id: 'sold', title: "Dispositivos Vendidos", value: inventoryStats.sold, icon: ShoppingCart, color: 'text-green-500' }
   ];
 
 
@@ -90,10 +103,18 @@ export default function InventoryPage() {
         <Card>
             <CardHeader>
                 <CardTitle className='font-headline'>Resumen de Stock</CardTitle>
+                <CardDescription>Haz clic en una tarjeta para filtrar la tabla de detalles.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
                 {statCards.map(stat => (
-                    <Card key={stat.title}>
+                    <Card 
+                        key={stat.id}
+                        onClick={() => setActiveFilter(stat.id as any)}
+                        className={cn(
+                            "cursor-pointer transition-all hover:shadow-md hover:-translate-y-1",
+                            activeFilter === stat.id && "ring-2 ring-primary shadow-lg"
+                        )}
+                    >
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                            <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
                            <stat.icon className={`h-4 w-4 text-muted-foreground ${stat.color}`} />
@@ -135,7 +156,7 @@ export default function InventoryPage() {
                 )}
             </div>
         )}
-        <PosInventoryTable devices={allPosDevices} />
+        <PosInventoryTable devices={visibleDevices} summaryFilter={activeFilter} />
       </main>
     </div>
   );
