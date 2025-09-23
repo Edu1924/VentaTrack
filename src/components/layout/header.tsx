@@ -24,7 +24,7 @@ export interface HeaderProps {
 }
 
 // Defines which quick actions are available for each role
-const quickActionsConfig: { [key in UserRole]: { href: string, label: string, icon: React.ElementType }[] } = {
+const quickActionsConfig: { [key in UserRole | 'default']?: { href: string, label: string, icon: React.ElementType }[] } = {
     Administrator: [
         { href: '/sales/new', label: 'Nueva Venta', icon: ShoppingCart },
         { href: '/hr/users', label: 'Nuevo Usuario', icon: PlusCircle },
@@ -48,6 +48,7 @@ const quickActionsConfig: { [key in UserRole]: { href: string, label: string, ic
     HR: [
         { href: '/hr/users', label: 'Añadir Usuario', icon: PlusCircle },
     ],
+    default: []
 };
 
 
@@ -55,10 +56,10 @@ export function Header({ title, actions }: HeaderProps) {
   const pathname = usePathname();
   const { user } = useDashboard();
   
-  const userActions = user ? quickActionsConfig[user.role] : [];
+  const userActions = user ? quickActionsConfig[user.role] : quickActionsConfig['default'];
 
   return (
-    <header className="flex h-16 items-center justify-between gap-4 border-b bg-card px-4 md:px-6">
+    <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-sidebar px-4 text-sidebar-foreground md:px-6">
       <div className="flex items-center gap-4">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -72,10 +73,10 @@ export function Header({ title, actions }: HeaderProps) {
             {pathname === '/dashboard' && actions}
             
             {/* Quick Actions Menu */}
-            {userActions.length > 0 && (
+            {userActions && userActions.length > 0 && (
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button>
+                        <Button variant="secondary">
                             <PlusCircle />
                             <span className="hidden sm:inline-block">Acciones Rápidas</span>
                         </Button>
