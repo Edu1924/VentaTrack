@@ -4,6 +4,7 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Briefcase,
   CheckCircle2,
@@ -102,6 +103,11 @@ export function Nav() {
 
   return (
     <>
+    <div className="p-4">
+        <Link href="/dashboard">
+            <Image src="/logo.svg" alt="Evang Logo" width={160} height={48} className="w-32" />
+        </Link>
+    </div>
     <SidebarMenu className='flex-1'>
       {mainNavItems.map((item) => (
         <SidebarMenuItem key={item.href}>

@@ -53,7 +53,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <DashboardContext.Provider value={contextValue}>
       <SidebarProvider>
         <Sidebar>
-          <SidebarHeader className="border-b">
+          <SidebarContent>
+            <Nav />
+          </SidebarContent>
+           <SidebarSeparator />
+           <SidebarFooter>
              {user ? (
                 <div className="flex items-center gap-3">
                     <Avatar>
@@ -76,10 +80,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                      </div>
                 </div>
               )}
-          </SidebarHeader>
-          <SidebarContent>
-            <Nav />
-          </SidebarContent>
+          </SidebarFooter>
         </Sidebar>
         <SidebarInset>
             <Header {...headerProps} />
@@ -89,5 +90,3 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </DashboardContext.Provider>
   );
 }
-
-    
