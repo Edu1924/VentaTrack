@@ -56,7 +56,7 @@ export function Header({ title, actions }: HeaderProps) {
   const pathname = usePathname();
   const { user } = useDashboard();
   
-  const userActions = user ? quickActionsConfig[user.role] : quickActionsConfig.default;
+  const userActions = user ? (quickActionsConfig[user.role] || quickActionsConfig.default) : [];
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-card px-4 md:px-6">
@@ -72,7 +72,7 @@ export function Header({ title, actions }: HeaderProps) {
             {/* Render custom actions for specific pages, like the dashboard bell */}
             {actions}
             
-            {/* Quick Actions Menu */}
+            {/* Quick Actions Menu - Corrected to render only once */}
             {userActions && userActions.length > 0 && (
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -99,3 +99,4 @@ export function Header({ title, actions }: HeaderProps) {
     </header>
   );
 }
+
