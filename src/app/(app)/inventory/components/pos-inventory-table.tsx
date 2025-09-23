@@ -95,7 +95,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
     switch (user.role) {
       case 'Administrator':
       case 'HR':
-        devicesForUser = devices; // Admins and HR see all devices
+        devicesForUser = devices;
         break;
       case 'Executive':
         devicesForUser = devices.filter(device => device.possessedBy === user.id || device.assignedTo === user.name);
@@ -117,6 +117,7 @@ export function PosInventoryTable({ devices }: PosInventoryTableProps) {
   }, [devices, user, getTeamMemberIDs, usersById]);
 
   const filteredDevices = React.useMemo(() => {
+    if (!visibleDevices) return [];
     return visibleDevices
       .filter((device) => {
         const operationalStatusInfo = getOperationalStatus(device);
