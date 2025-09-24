@@ -28,7 +28,7 @@ export default function DeploymentGuidePage() {
                     <ul className="list-disc pl-8 space-y-2">
                         <li>Ve a la sección de <span className="font-semibold">App Hosting</span> en tu Consola de Firebase.</li>
                         <li>Sigue las instrucciones para conectar tu cuenta de GitHub y selecciona el repositorio de este proyecto.</li>
-                        <li>Configura la rama que activará los despliegues (usualmente `main` o `master`).</li>
+                        <li><span className='font-semibold'>Configura la Rama de Despliegue:</span> Se te pedirá que elijas qué "rama" de tu repositorio activará un despliegue. La elección estándar y recomendada es tu rama principal, que casi siempre se llama <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">main</code> o <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">master</code>.</li>
                     </ul>
                 </div>
 
@@ -48,7 +48,7 @@ export default function DeploymentGuidePage() {
                      <ul className="list-disc pl-8 space-y-2">
                         <li className="flex items-start gap-2">
                             <GitBranch className="mt-1 h-4 w-4 text-accent-foreground" />
-                            <span><span className="font-semibold">Despliegue continuo:</span> Cada vez que subas cambios a tu rama principal, Firebase App Hosting automáticamente construirá y desplegará la nueva versión por ti.</span>
+                            <span><span className="font-semibold">Despliegue continuo:</span> Cada vez que subas cambios a tu rama principal (`main` o `master`), Firebase App Hosting automáticamente construirá y desplegará la nueva versión por ti.</span>
                         </li>
                         <li className="flex items-start gap-2">
                             <CheckCircle className="mt-1 h-4 w-4 text-accent-foreground" />
