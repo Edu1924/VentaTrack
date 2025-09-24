@@ -3,6 +3,7 @@
 
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Briefcase,
   CheckCircle2,
@@ -103,7 +104,12 @@ export function Nav() {
     <>
     <div className="p-4">
         <Link href="/dashboard">
-             <h1 className="text-3xl font-bold font-headline text-sidebar-foreground">EVANG</h1>
+             <Image
+                src="https://evangcorp.com/wp-content/uploads/2023/03/cropped-evang-logo-negativo.png"
+                alt="Evang Logo"
+                width={150}
+                height={40}
+              />
         </Link>
     </div>
     <SidebarMenu className='flex-1'>

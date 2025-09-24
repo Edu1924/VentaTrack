@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail } from 'lucide-react';
 import ReCAPTCHA from 'react-google-recaptcha';
+import Image from 'next/image';
 
 // In a real app, this setting would come from a database or a global state management solution.
 // For this prototype, we'll simulate it as a simple boolean.
@@ -74,7 +75,14 @@ export default function LoginPage() {
     return (
         <Card className="w-full max-w-md">
             <CardHeader className="text-center space-y-4">
-                <h1 className="font-headline text-5xl font-bold text-primary">EVANG</h1>
+                <Image
+                  src="https://evangcorp.com/wp-content/uploads/2023/03/evang-logo.png"
+                  alt="Evang Logo"
+                  width={200}
+                  height={50}
+                  className="mx-auto"
+                  priority
+                />
                 <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack</CardTitle>
                 <CardDescription>Ingresa tus credenciales para acceder a tu panel de control.</CardDescription>
             </CardHeader>
