@@ -1,20 +1,19 @@
 
 'use client';
 
-import { allPosDevices, allUsers } from '@/lib/data';
-import { KpiCards } from './components/kpi-cards';
-import { CommissionDetails } from './components/commission-details';
-import { PosTrackingTable } from './components/pos-tracking-table';
-import { SalesReport } from './components/sales-report';
-import { MotivationalPopup } from './components/motivational-popup';
-import { SalesChart } from './components/sales-chart';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDashboard } from '../layout';
+import { Header } from '@/components/layout/header';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { MotivationalPopup } from './components/motivational-popup';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
-import { differenceInCalendarMonths, parseISO } from 'date-fns';
-import { Header } from '@/components/layout/header';
+import { allUsers, allPosDevices } from '@/lib/data';
+import type { User, PosDevice } from '@/lib/types';
+
+import { ExecutiveDashboard } from './components/executive-dashboard';
+import { SupervisorDashboard } from './components/supervisor-dashboard';
+import { AdminCoordinatorDashboard } from './components/admin-coordinator-dashboard';
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
@@ -31,64 +30,70 @@ export default function DashboardPage() {
     localStorage.setItem(POPUP_STORAGE_KEY, new Date().toDateString());
   }, []);
 
-  const getTeamMemberDeaxCodes = useCallback((): string[] => {
-    if (!user) return [];
-    const teamDeaxCodes: string[] = [];
-    if(user.deaxCode) teamDeaxCodes.push(user.deaxCode);
+  // --- Data Filtering Logic ---
+  const { teamMembers, visibleDevices, teamMemberIDs } = useMemo(() => {
+    if (!user) return { teamMembers: [], visibleDevices: [], teamMemberIDs: [] };
 
-    if (user.role === 'Supervisor') {
-        const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
-        myExecutives.forEach(u => u.deaxCode && teamDeaxCodes.push(u.deaxCode));
-    } else if (user.role === 'Coordinator') {
-        const mySupervisors = allUsers.filter(u => user.team?.includes(u.id!));
-        mySupervisors.forEach(u => {
-          if (u.deaxCode) teamDeaxCodes.push(u.deaxCode);
-          const supervisorExecutives = allUsers.filter(exec => exec.supervisorId === u.id);
-          supervisorExecutives.forEach(exec => exec.deaxCode && teamDeaxCodes.push(exec.deaxCode));
-        });
-    }
+    let members: User[] = [];
+    let memberIDs: string[] = [];
+    let devices: PosDevice[] = [];
     
-    return teamDeaxCodes;
+    switch (user.role) {
+      case 'Executive':
+        members = [user];
+        memberIDs = [user.id];
+        devices = allPosDevices.filter(d => d.cod_vendedor === user.deaxCode || d.possessedBy === user.id);
+        break;
+
+      case 'Supervisor':
+        const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
+        members = [user, ...myExecutives];
+        memberIDs = members.map(m => m.id);
+        const teamDeaxCodes = members.map(m => m.deaxCode).filter(Boolean) as string[];
+        devices = allPosDevices.filter(d => 
+            (d.cod_vendedor && teamDeaxCodes.includes(d.cod_vendedor)) ||
+            (d.possessedBy && memberIDs.includes(d.possessedBy))
+        );
+        break;
+
+      case 'Coordinator':
+        const managedSupervisorIds = user.team || [];
+        const mySupervisors = allUsers.filter(u => managedSupervisorIds.includes(u.id));
+        const coordExecutives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
+        members = [user, ...mySupervisors, ...coordExecutives];
+        memberIDs = members.map(m => m.id);
+        const coordDeaxCodes = members.map(m => m.deaxCode).filter(Boolean) as string[];
+        devices = allPosDevices.filter(d => 
+            (d.cod_vendedor && coordDeaxCodes.includes(d.cod_vendedor)) ||
+            (d.possessedBy && memberIDs.includes(d.possessedBy))
+        );
+        break;
+      
+      case 'Administrator':
+        members = allUsers;
+        memberIDs = allUsers.map(u => u.id);
+        devices = allPosDevices;
+        break;
+
+      default: // HR and others
+        break;
+    }
+    return { teamMembers: members, visibleDevices: devices, teamMemberIDs: memberIDs };
   }, [user]);
 
-  const posDevices = useMemo(() => {
-    if (!user) return [];
-    switch (user.role) {
-      case 'Administrator':
-        return allPosDevices;
-      case 'Coordinator':
-      case 'Supervisor':
-        const teamMemberDeaxCodes = getTeamMemberDeaxCodes();
-        // A supervisor should see sold devices by their team AND devices they or their team possess
-        const teamMemberIds = allUsers.filter(u => teamMemberDeaxCodes.includes(u.deaxCode!)).map(u => u.id);
-        
-        return allPosDevices.filter(d => 
-            (d.cod_vendedor && teamMemberDeaxCodes.includes(d.cod_vendedor)) ||
-            (d.possessedBy && teamMemberIds.includes(d.possessedBy))
-        );
-      case 'Executive':
-        // An executive should see their sales and devices in their possession
-        return allPosDevices.filter(d => d.cod_vendedor === user.deaxCode || d.possessedBy === user.id);
-      case 'HR':
-        return [];
-      default:
-        return [];
-    }
-  }, [user, getTeamMemberDeaxCodes]);
+  // --- End Data Filtering ---
 
   useEffect(() => {
     const lastShown = localStorage.getItem(POPUP_STORAGE_KEY);
     const today = new Date().toDateString();
-    if (lastShown !== today) {
+    if (user && user.role !== 'HR' && lastShown !== today) {
       openPopup();
     }
-  }, [openPopup]);
+  }, [user, openPopup]);
   
   useEffect(() => {
     async function fetchMotivationalData() {
-      if (!user) return;
-      // HR roles don't get these messages.
-      if (user.role === 'HR' || !posDevices || posDevices.length === 0) {
+      if (!user || user.role === 'HR' || visibleDevices.length === 0) {
         setLoading(false);
         return;
       }
@@ -97,7 +102,7 @@ export default function DashboardPage() {
         const phraseResponse = await generateMotivationalPhrase();
         setMotivationalPhrase(phraseResponse.phrase);
         
-        const inactiveDevicesCount = posDevices.filter(
+        const inactiveDevicesCount = visibleDevices.filter(
             d => d.saleDate && (d.gpv_m0 < 400 || d.trx_m0 < 3)
         ).length;
 
@@ -110,53 +115,44 @@ export default function DashboardPage() {
       } catch (error) {
         console.error("Failed to fetch motivational data:", error);
         setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
-        const inactiveDevicesCount = posDevices.filter(d => d.saleDate && d.gpv_m0 === 0 && d.trx_m0 === 0).length;
-        if (inactiveDevicesCount > 0) {
-          setInactivePosAlert(`¡Atención! Tienes ${inactiveDevicesCount} POS inactivos. ¡Contacta a tus clientes para reactivarlos!`);
-        }
       } finally {
         setLoading(false);
       }
     }
+    fetchMotivationalData();
+  }, [visibleDevices, user]);
 
-    if (user) {
-        fetchMotivationalData();
-    }
-  }, [posDevices, user]);
+  const renderDashboardByRole = () => {
+      if (!user) return null;
 
-  const { totalGpv, totalTrx, activeDevices, totalGpvForBonus } = useMemo(() => {
-    if (!posDevices || posDevices.length === 0) {
-      return { totalGpv: 0, totalTrx: 0, activeDevices: 0, totalGpvForBonus: 0 };
-    }
-    
-    const now = new Date();
-    let totalGpv = 0;
-    let totalTrx = 0;
-    let activeDevices = 0;
-    let totalGpvForBonus = 0;
-
-    posDevices.forEach(d => {
-      const gpvFields = [d.gpv_m0, d.gpv_m1, d.gpv_m2, d.gpv_m3];
-      const trxFields = [d.trx_m0, d.trx_m1, d.trx_m2, d.trx_m3];
-      
-      gpvFields.forEach(gpv => totalGpv += gpv);
-      trxFields.forEach(trx => totalTrx += trx);
-      totalGpvForBonus += gpvFields.reduce((a, b) => a + b, 0);
-
-      // Active devices are those sold in the current month with transactions
-      if (d.saleDate) {
-        const saleDate = parseISO(d.saleDate);
-        const monthDiff = differenceInCalendarMonths(now, saleDate);
-        if (monthDiff === 0 && d.trx_m0 > 0) {
-            activeDevices++;
-        }
-      } else if(d.trx_m0 > 0) { // Fallback for devices with transactions but no saleDate
-        activeDevices++;
+      switch(user.role) {
+          case 'Executive':
+              return <ExecutiveDashboard devices={visibleDevices} />;
+          case 'Supervisor':
+              return <SupervisorDashboard devices={visibleDevices} teamMembers={teamMembers} />;
+          case 'Coordinator':
+          case 'Administrator':
+              return <AdminCoordinatorDashboard devices={visibleDevices} />;
+          case 'HR':
+              return (
+                  <Card>
+                      <CardHeader>
+                          <CardTitle>Bienvenido a RR.HH.</CardTitle>
+                          <CardDescription>Utiliza el menú de la izquierda para acceder a las funciones de gestión de personal.</CardDescription>
+                      </CardHeader>
+                  </Card>
+              );
+          default:
+             return (
+                  <Card>
+                      <CardHeader>
+                          <CardTitle>Sin Datos para Mostrar</CardTitle>
+                          <CardDescription>No hay un dashboard configurado para tu rol.</CardDescription>
+                      </CardHeader>
+                  </Card>
+              );
       }
-    });
-
-    return { totalGpv, totalTrx, activeDevices, totalGpvForBonus };
-  }, [posDevices]);
+  }
 
   if (!user) {
     return (
@@ -178,43 +174,7 @@ export default function DashboardPage() {
     <div className="flex flex-col flex-1 min-h-0">
       <Header title={`Bienvenido, ${user.name.split(' ')[0]}`} />
       <div className="flex-1 p-4 space-y-6 md:p-6">
-        {user.role !== 'HR' ? (
-          (() => {
-            if (!posDevices || posDevices.length === 0) {
-                return (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Sin Datos para Mostrar</CardTitle>
-                            <CardDescription>No hay dispositivos POS para mostrar para tu rol actual.</CardDescription>
-                        </CardHeader>
-                    </Card>
-                );
-            }
-            
-            return (
-              <>
-                <KpiCards totalGpv={totalGpv} totalTrx={totalTrx} activeDevices={activeDevices} />
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    <div className="lg:col-span-2">
-                        <SalesChart devices={posDevices} />
-                    </div>
-                    <div className="flex flex-col gap-6">
-                        <CommissionDetails totalGpvForBonus={totalGpvForBonus} />
-                        { (user.role === 'Administrator' || user.role === 'Coordinator') && <SalesReport /> }
-                    </div>
-                </div>
-                <PosTrackingTable devices={posDevices} />
-              </>
-            );
-          })()
-        ) : (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Bienvenido a RR.HH.</CardTitle>
-                    <CardDescription>Utiliza el menú de la izquierda para acceder a las funciones de gestión de personal.</CardDescription>
-                </CardHeader>
-            </Card>
-        )}
+        {renderDashboardByRole()}
       </div>
       {!loading && motivationalPhrase && user.role !== 'HR' && (
         <MotivationalPopup 

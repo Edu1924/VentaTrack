@@ -5,22 +5,38 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { useDashboard } from '@/app/(app)/layout';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, Trophy, User } from 'lucide-react';
+import { TrendingUp, Trophy } from 'lucide-react';
+import type { PosDevice } from '@/lib/types';
+import { useMemo } from 'react';
 
 interface CommissionDetailsProps {
-  totalGpvForBonus: number;
+  devices: PosDevice[];
 }
 
-export function CommissionDetails({ totalGpvForBonus }: CommissionDetailsProps) {
+export function CommissionDetails({ devices }: CommissionDetailsProps) {
   const { user } = useDashboard();
+  
+  const { totalGpvForBonus } = useMemo(() => {
+    if (!devices || devices.length === 0) {
+      return { totalGpvForBonus: 0 };
+    }
+    let totalGpvForBonus = 0;
+    devices.forEach(d => {
+      const gpvFields = [d.gpv_m0, d.gpv_m1, d.gpv_m2, d.gpv_m3];
+      totalGpvForBonus += gpvFields.reduce((a, b) => a + b, 0);
+    });
+    return { totalGpvForBonus };
+  }, [devices]);
+
   const supervisorBonusThreshold = 650000;
   const supervisorBonusAmount = 700;
   const progress = Math.min((totalGpvForBonus / supervisorBonusThreshold) * 100, 100);
   const hasBonus = totalGpvForBonus >= supervisorBonusThreshold;
 
   const isExecutive = user?.role === 'Executive';
-  const isSupervisorOrCoordinator = user?.role === 'Supervisor' || user?.role === 'Coordinator';
-
+  const isSupervisor = user?.role === 'Supervisor';
+  const isCoordinator = user?.role === 'Coordinator';
+  const isAdmin = user?.role === 'Administrator';
 
   return (
     <Card className="flex h-full flex-col">
@@ -38,15 +54,15 @@ export function CommissionDetails({ totalGpvForBonus }: CommissionDetailsProps) 
           </div>
         )}
         
-        {(user?.role === 'Administrator') && (
+        {(isAdmin || isCoordinator) && (
            <div className="space-y-2">
-              <h3 className="font-semibold">Comisión (Mes Actual)</h3>
+              <h3 className="font-semibold">Comisión Global (Mes Actual)</h3>
               <p className="font-headline text-3xl font-bold text-primary">S/ 2,450.75</p>
               <p className="text-xs text-muted-foreground">Este monto es un consolidado. Usa la página de comisiones para el detalle.</p>
           </div>
         )}
         
-        {isSupervisorOrCoordinator && (
+        {isSupervisor && (
             <div className="space-y-2">
             <h3 className="font-semibold flex items-center gap-2">
                 <Trophy className="text-amber-500" />
