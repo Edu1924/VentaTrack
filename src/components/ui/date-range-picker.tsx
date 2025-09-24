@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { addDays, format } from 'date-fns';
+import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
@@ -17,19 +17,14 @@ import {
 } from '@/components/ui/popover';
 
 interface DateRangePickerProps extends React.HTMLAttributes<HTMLDivElement> {
-  onUpdate: (values: { range: DateRange }) => void;
+  onUpdate: (values: { range: DateRange | undefined }) => void;
 }
 
 export function DateRangePicker({ className, onUpdate }: DateRangePickerProps) {
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: undefined,
-    to: undefined,
-  });
+  const [date, setDate] = React.useState<DateRange | undefined>(undefined);
 
   React.useEffect(() => {
-    if (date) {
-      onUpdate({ range: date });
-    }
+    onUpdate({ range: date });
   }, [date, onUpdate]);
 
   return (

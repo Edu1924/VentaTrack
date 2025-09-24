@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import type { DateRange } from 'react-day-picker';
 
 const initialState = { summary: '' };
 
@@ -46,7 +47,7 @@ export default function SalesTrackingPage() {
   // State for selected filters
   const [mesaFilter, setMesaFilter] = React.useState<string>('all');
   const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
-  const [dateRange, setDateRange] = React.useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
+  const [dateRange, setDateRange] = React.useState<DateRange | undefined>(undefined);
 
   // AI Report State
   const [state, formAction] = useActionState(generateReportAction, initialState);
@@ -82,33 +83,31 @@ export default function SalesTrackingPage() {
     setVisibleMesas(mesas);
   }, [user]);
 
-  const visibleDevices = React.useMemo(() => {
+  const filteredData = React.useMemo(() => {
     if (!user) return [];
-    let filteredDevices: PosDevice[] = [];
-     switch (user.role) {
+
+    // 1. Get base visible devices based on user role
+    let initialVisibleDevices: PosDevice[] = [];
+    switch (user.role) {
       case 'Administrator':
-        filteredDevices = devices.filter(d => d.assignmentStatus === 'Accepted');
+        initialVisibleDevices = devices.filter(d => d.assignmentStatus === 'Accepted');
         break;
       case 'Coordinator':
         const managedSupervisorIds = user.team || [];
         const coordExecutives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
-        filteredDevices = devices.filter(d => d.cod_vendedor && coordExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        initialVisibleDevices = devices.filter(d => d.cod_vendedor && coordExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
         break;
       case 'Supervisor':
         const supExecutives = allUsers.filter(u => u.supervisorId === user.id);
-        filteredDevices = devices.filter(d => d.cod_vendedor && supExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        initialVisibleDevices = devices.filter(d => d.cod_vendedor && supExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
         break;
       case 'Executive':
-        filteredDevices = devices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
+        initialVisibleDevices = devices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
         break;
     }
-    return filteredDevices;
-  }, [user, devices]);
 
-
-  const filteredData = React.useMemo(() => {
-    let data = visibleDevices;
-
+    // 2. Apply filters to the base list
+    let data = initialVisibleDevices;
     if (mesaFilter !== 'all') {
       data = data.filter(d => d.mesa === mesaFilter);
     }
@@ -118,7 +117,7 @@ export default function SalesTrackingPage() {
             data = data.filter(d => d.cod_vendedor === executive.deaxCode);
         }
     }
-    if (dateRange.from && dateRange.to) {
+    if (dateRange?.from && dateRange?.to) {
         data = data.filter(d => {
             if (!d.saleDate) return false;
             const saleDate = new Date(d.saleDate);
@@ -127,7 +126,7 @@ export default function SalesTrackingPage() {
     }
 
     return data.sort((a, b) => new Date(b.saleDate!).getTime() - new Date(a.saleDate!).getTime());
-  }, [visibleDevices, mesaFilter, executiveFilter, dateRange]);
+  }, [user, devices, mesaFilter, executiveFilter, dateRange]);
   
   const kpiData = React.useMemo(() => {
       if (!filteredData) return { totalGpv: 0, activeDevices: 0, averageTicket: 0, reached4kGoal: 0 };
@@ -212,7 +211,7 @@ export default function SalesTrackingPage() {
 
                     <div className="flex-1 min-w-48 space-y-2">
                          <label className="text-sm font-medium">Rango de Fechas</label>
-                         <DateRangePicker onUpdate={({ range }) => setDateRange({ from: range.from, to: range.to })} />
+                         <DateRangePicker onUpdate={({ range }) => setDateRange(range)} />
                     </div>
                 </div>
             </CardContent>
