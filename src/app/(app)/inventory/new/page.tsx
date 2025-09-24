@@ -49,6 +49,21 @@ export default function NewInventoryPage() {
   });
 
   function onSubmit(values: z.infer<typeof posDeviceSchema>) {
+    
+    // Check for duplicate serial number
+    if (posDevices.some(device => device.num_serie === values.num_serie)) {
+        form.setError('num_serie', {
+            type: 'manual',
+            message: 'Este número de serie ya existe en el inventario.',
+        });
+        toast({
+            variant: 'destructive',
+            title: 'Error de Duplicado',
+            description: 'El número de serie ingresado ya está registrado.',
+        });
+        return;
+    }
+
     console.log('Registering new POS device:', values);
     
     const newDevice: PosDevice = {
