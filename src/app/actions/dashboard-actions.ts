@@ -8,6 +8,8 @@ import { allUsers } from '@/lib/data';
 
 function getTeamMemberNames(): string[] {
     const currentUser = getCurrentUser();
+    if (!currentUser) return [];
+
     const team: string[] = [currentUser.name];
 
     if (currentUser.role === 'Supervisor') {
@@ -27,6 +29,8 @@ function getTeamMemberNames(): string[] {
 
 function getVisibleDevices(): PosDevice[] {
      const currentUser = getCurrentUser();
+     if (!currentUser) return [];
+
      switch (currentUser.role) {
       case 'Administrator':
         return allPosDevices;
@@ -43,7 +47,7 @@ function getVisibleDevices(): PosDevice[] {
     }
 }
 
-function convertToCsv(data: typeof allPosDevices): string {
+function convertToCsv(data: PosDevice[]): string {
     if (data.length === 0) return '';
     const header = Object.keys(data[0]).join(',');
     const rows = data.map(row => 
@@ -56,12 +60,22 @@ function convertToCsv(data: typeof allPosDevices): string {
 
 export async function generateReportAction(prevState: { summary: string }, formData: FormData) {
     try {
-        const userVisibleDevices = getVisibleDevices();
-        if (userVisibleDevices.length === 0) {
+        const devicesCsv = formData.get('devicesCsv') as string;
+        let devices: PosDevice[];
+
+        if (devicesCsv) {
+            // If data is provided from the client, use it
+            devices = JSON.parse(devicesCsv);
+        } else {
+            // Otherwise, fall back to the user's default visible devices
+            devices = getVisibleDevices();
+        }
+
+        if (devices.length === 0) {
             return { summary: 'No hay datos de dispositivos para generar el reporte.' };
         }
         
-        const csvData = convertToCsv(userVisibleDevices);
+        const csvData = convertToCsv(devices);
         const result = await generateSalesReport({ data: csvData });
         return { summary: result.summary };
         
@@ -70,5 +84,3 @@ export async function generateReportAction(prevState: { summary: string }, formD
         return { summary: 'No se pudo generar el reporte. Inténtalo de nuevo más tarde.' };
     }
 }
-
-    

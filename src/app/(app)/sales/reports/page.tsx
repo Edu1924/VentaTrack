@@ -1,224 +1,282 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import * as React from 'react';
+import { useDashboard } from '@/app/(app)/layout';
 import { Header } from '@/components/layout/header';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, FileText, Loader2, AlertTriangle, ArrowUp, Plus, AlertCircle } from 'lucide-react';
-import Papa from 'papaparse';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { allPosDevices, allUsers, allMesas } from '@/lib/data';
+import type { PosDevice, User } from '@/lib/types';
+import { useActionState } from 'react';
+import { generateReportAction } from '@/app/actions/dashboard-actions';
+import {
+  FileText,
+  Loader2,
+  Users,
+  LineChart,
+  DollarSign,
+  Trophy,
+  Filter,
+  Rocket
+} from 'lucide-react';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-type CsvRow = { [key: string]: any; 'gpv_m0_diff'?: 'decreased' | 'increased' | 'same' };
+const initialState = { summary: '' };
 
-type ProcessingStats = {
-  added: number;
-  updated: number;
-  alerts: number;
-};
+export default function SalesTrackingPage() {
+  const { user } = useDashboard();
+  
+  // Filters
+  const [mesaFilter, setMesaFilter] = React.useState<string>('all');
+  const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
+  const [dateRange, setDateRange] = React.useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
 
-export default function SalesReportPage() {
-  const [file, setFile] = useState<File | null>(null);
-  const [fileName, setFileName] = useState<string>('');
-  const [previousData, setPreviousData] = useState<CsvRow[]>([]);
-  const [mergedData, setMergedData] = useState<CsvRow[]>([]);
-  const [headers, setHeaders] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [stats, setStats] = useState<ProcessingStats | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
+  const [state, formAction] = useActionState(generateReportAction, initialState);
+  const [isReportVisible, setIsReportVisible] = React.useState(false);
+  const [isReportLoading, setIsReportLoading] = React.useState(false);
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      if (selectedFile.type !== 'text/csv') {
-        toast({
-            variant: 'destructive',
-            title: 'Formato de archivo inválido',
-            description: 'Por favor, sube un archivo en formato CSV.'
-        });
-        return;
-      }
-      setFile(selectedFile);
-      setFileName(selectedFile.name);
-      handleParseFile(selectedFile);
+  const { visibleExecutives, visibleMesas, visibleDevices } = React.useMemo(() => {
+    if (!user) return { visibleExecutives: [], visibleMesas: [], visibleDevices: [] };
+
+    let executives: User[] = [];
+    let mesas: string[] = [];
+    let devices: PosDevice[] = [];
+
+    switch (user.role) {
+      case 'Administrator':
+        executives = allUsers.filter(u => u.role === 'Executive');
+        mesas = allMesas.map(m => m.name);
+        devices = allPosDevices.filter(d => d.assignmentStatus === 'Accepted');
+        break;
+      case 'Coordinator':
+        const managedSupervisorIds = user.team || [];
+        executives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
+        mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
+        devices = allPosDevices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        break;
+      case 'Supervisor':
+        executives = allUsers.filter(u => u.supervisorId === user.id);
+        mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
+        devices = allPosDevices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        break;
+      case 'Executive':
+        executives = [user];
+        mesas = user.mesa ? [user.mesa] : [];
+        devices = allPosDevices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
+        break;
+      default:
+        break;
     }
-  };
-  
-  const handleParseFile = (fileToParse: File) => {
-    setIsLoading(true);
-    setStats(null);
+    return { visibleExecutives: executives, visibleMesas: mesas, visibleDevices: devices };
+  }, [user]);
 
-    Papa.parse(fileToParse, {
-        header: true,
-        skipEmptyLines: true,
-        dynamicTyping: true, // Automatically convert numbers
-        complete: (results) => {
-            if (results.errors.length > 0) {
-                console.error("Errors parsing CSV:", results.errors);
-                toast({
-                    variant: 'destructive',
-                    title: 'Error al procesar el archivo',
-                    description: 'El archivo CSV tiene un formato incorrecto o está corrupto.'
-                });
-                setIsLoading(false);
-                return;
-            }
+  const filteredData = React.useMemo(() => {
+    let data = visibleDevices;
 
-            const newHeaders = results.meta.fields || [];
-            if (!newHeaders.includes('num_serie') || !newHeaders.includes('gpv_m0')) {
-                 toast({
-                    variant: 'destructive',
-                    title: 'Columnas requeridas faltantes',
-                    description: 'El archivo debe contener las columnas "num_serie" y "gpv_m0".'
-                });
-                setIsLoading(false);
-                return;
-            }
-            
-            const newData = results.data as CsvRow[];
-            const processingStats: ProcessingStats = { added: 0, updated: 0, alerts: 0 };
-            
-            const previousDataMap = new Map(previousData.map(row => [row.num_serie, row]));
-            const finalData: CsvRow[] = [...previousData]; // Start with old data
-
-            newData.forEach(newRow => {
-                const existingRow = previousDataMap.get(newRow.num_serie);
-
-                if (existingRow) {
-                    // Update existing row
-                    const gpvDiff = newRow.gpv_m0 - existingRow.gpv_m0;
-                    if (gpvDiff < 0) {
-                        newRow['gpv_m0_diff'] = 'decreased';
-                        processingStats.alerts++;
-                    } else if (gpvDiff > 0) {
-                         newRow['gpv_m0_diff'] = 'increased';
-                    } else {
-                         newRow['gpv_m0_diff'] = 'same';
-                    }
-                    
-                    const index = finalData.findIndex(r => r.num_serie === newRow.num_serie);
-                    finalData[index] = newRow;
-                    processingStats.updated++;
-
-                } else {
-                    // Add new row
-                    finalData.push(newRow);
-                    processingStats.added++;
-                }
-            });
-            
-            setHeaders(newHeaders);
-            setMergedData(finalData);
-            setPreviousData(finalData); // Set current data as previous for next upload
-            setStats(processingStats);
-            setIsLoading(false);
-
-            toast({
-                title: '¡Reporte procesado!',
-                description: `${processingStats.added} registros nuevos, ${processingStats.updated} actualizados y ${processingStats.alerts} alertas encontradas.`
-            });
-        },
-        error: (error: any) => {
-            console.error("PapaParse error:", error);
-            toast({
-                variant: 'destructive',
-                title: 'Error al leer el archivo',
-                description: 'No se pudo leer el archivo seleccionado.'
-            });
-            setIsLoading(false);
+    if (mesaFilter !== 'all') {
+      data = data.filter(d => d.mesa === mesaFilter);
+    }
+    if (executiveFilter !== 'all') {
+        const executive = allUsers.find(u => u.id === executiveFilter);
+        if (executive) {
+            data = data.filter(d => d.cod_vendedor === executive.deaxCode);
         }
-    });
-  }
+    }
+    if (dateRange.from && dateRange.to) {
+        data = data.filter(d => {
+            if (!d.saleDate) return false;
+            const saleDate = new Date(d.saleDate);
+            return saleDate >= dateRange.from! && saleDate <= dateRange.to!;
+        });
+    }
 
-  const handleUploadClick = () => {
-    fileInputRef.current?.click();
+    return data.sort((a, b) => new Date(b.saleDate!).getTime() - new Date(a.saleDate!).getTime());
+  }, [visibleDevices, mesaFilter, executiveFilter, dateRange]);
+  
+  const kpiData = React.useMemo(() => {
+      const totalGpv = filteredData.reduce((sum, d) => sum + d.gpv_m0, 0);
+      const totalTrx = filteredData.reduce((sum, d) => sum + d.trx_m0, 0);
+      const activeDevices = filteredData.length;
+      const averageTicket = activeDevices > 0 ? totalGpv / totalTrx : 0;
+      const reached4kGoal = filteredData.filter(d => d.gpv_m0 >= 4000).length;
+
+      return { totalGpv, activeDevices, averageTicket, reached4kGoal };
+  }, [filteredData]);
+  
+  const handleGenerateReport = () => {
+    setIsReportVisible(true);
+    setIsReportLoading(true);
+    // Create a FormData object to pass filtered data to the server action
+    const formData = new FormData();
+    formData.append('devicesCsv', JSON.stringify(filteredData));
+    
+    // We need to use a timeout to show the loading state before the action blocks the thread
+    setTimeout(() => {
+        formAction(formData);
+        setIsReportLoading(false);
+    }, 100);
   };
   
-  const allDisplayHeaders = headers.filter(h => h !== 'gpv_m0_diff');
+  const canFilterByMesa = user && ['Administrator', 'Coordinator'].includes(user.role);
+  const canFilterByExecutive = user && ['Administrator', 'Coordinator', 'Supervisor'].includes(user.role);
+
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Header title="Importar y Validar Reporte" />
+      <Header title="Seguimiento de Ventas" />
       <div className="flex-1 space-y-6 p-4 md:p-6">
+
+        <Card>
+           <CardHeader>
+             <CardTitle className="font-headline">Panel de Seguimiento</CardTitle>
+             <CardDescription>Filtra y analiza el rendimiento de las ventas activas.</CardDescription>
+           </CardHeader>
+           <CardContent>
+                <div className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4">
+                    <h3 className="text-sm font-medium flex items-center gap-2 mr-4"><Filter className="h-4 w-4" /> Filtros:</h3>
+                    
+                    {canFilterByMesa && (
+                         <div className="flex-1 min-w-40 space-y-2">
+                            <label className="text-sm font-medium">Mesa</label>
+                            <Select value={mesaFilter} onValueChange={setMesaFilter}>
+                                <SelectTrigger><SelectValue placeholder="Filtrar por mesa..." /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Todas las Mesas</SelectItem>
+                                    {visibleMesas.map(mesa => <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
+                    
+                     {canFilterByExecutive && (
+                         <div className="flex-1 min-w-40 space-y-2">
+                            <label className="text-sm font-medium">Ejecutivo</label>
+                            <Select value={executiveFilter} onValueChange={setExecutiveFilter}>
+                                <SelectTrigger><SelectValue placeholder="Filtrar por ejecutivo..." /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">Todos los Ejecutivos</SelectItem>
+                                    {visibleExecutives.map(e => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    )}
+
+                    <div className="flex-1 min-w-48 space-y-2">
+                         <label className="text-sm font-medium">Rango de Fechas</label>
+                         <DateRangePicker onUpdate={({ range }) => setDateRange({ from: range.from, to: range.to })} />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+        
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+             <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Ventas (GPV M0)</CardTitle>
+                    <DollarSign className="h-4 w-4 text-muted-foreground text-green-500" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">S/ {kpiData.totalGpv.toLocaleString('es-PE')}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Dispositivos Activos</CardTitle>
+                    <Users className="h-4 w-4 text-muted-foreground text-blue-500" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{kpiData.activeDevices}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Ticket Promedio</CardTitle>
+                    <LineChart className="h-4 w-4 text-muted-foreground text-orange-500" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">S/ {kpiData.averageTicket.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Meta Membresía (4k)</CardTitle>
+                    <Trophy className="h-4 w-4 text-muted-foreground text-amber-500" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{kpiData.reached4kGoal}</div>
+                </CardContent>
+            </Card>
+        </div>
+
+
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Subir Reporte de Culqi</CardTitle>
+            <CardTitle className="flex items-center gap-2 font-headline">
+              <FileText />
+              Ventas Activas ({filteredData.length})
+            </CardTitle>
             <CardDescription>
-              Selecciona el reporte CSV diario. El sistema actualizará los datos existentes, añadirá los nuevos y te alertará si el GPV de algún POS ha disminuido.
+              Esta tabla muestra todos los dispositivos vendidos que coinciden con los filtros aplicados.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="mx-auto max-w-lg">
-                <Input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    className="hidden"
-                    accept=".csv"
-                />
-                <Button onClick={handleUploadClick} variant="outline" className="w-full" disabled={isLoading}>
-                    <UploadCloud className="mr-2 h-4 w-4" />
-                    {isLoading ? 'Procesando archivo...' : (fileName || 'Seleccionar archivo CSV...')}
-                </Button>
-                 {isLoading && <Loader2 className="animate-spin mx-auto mt-4" />}
-            </div>
-
-            {stats && (
-                 <Alert>
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Resumen de la Importación</AlertTitle>
-                    <AlertDescription>
-                        <div className="flex flex-wrap gap-x-6 gap-y-2">
-                             <span className="flex items-center gap-1"><Plus /> {stats.added} registros añadidos</span>
-                             <span className="flex items-center gap-1"><ArrowUp /> {stats.updated} registros actualizados</span>
-                             <span className={`flex items-center gap-1 font-bold ${stats.alerts > 0 ? 'text-destructive' : 'text-green-600'}`}>
-                                <AlertTriangle /> {stats.alerts} alertas de GPV disminuido
-                             </span>
-                        </div>
-                    </AlertDescription>
-                </Alert>
-            )}
-
-            {mergedData.length > 0 && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2"><FileText />Vista de Datos Consolidados</CardTitle>
-                        <CardDescription>Mostrando los primeros 50 registros. Las filas resaltadas en rojo indican una posible inconsistencia en el GPV.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="max-h-[60vh] overflow-auto">
-                        <Table>
-                            <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
-                                <TableRow>
-                                    {allDisplayHeaders.map((header) => (
-                                        <TableHead key={header}>{header.replace(/_/g, ' ')}</TableHead>
-                                    ))}
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {mergedData.slice(0, 50).map((row, rowIndex) => {
-                                    const isAlertRow = row.gpv_m0_diff === 'decreased';
-                                    return (
-                                        <TableRow key={rowIndex} className={isAlertRow ? 'bg-destructive/10' : ''}>
-                                            {allDisplayHeaders.map((header) => (
-                                                <TableCell key={`${rowIndex}-${header}`} className={`whitespace-nowrap text-xs ${isAlertRow && header === 'gpv_m0' ? 'font-bold text-destructive' : ''}`}>
-                                                    {isAlertRow && header === 'num_serie' && <AlertTriangle className="inline h-4 w-4 mr-2 text-destructive" />}
-                                                    {String(row[header])}
-                                                </TableCell>
-                                            ))}
-                                        </TableRow>
-                                    )
-                                })}
-                            </TableBody>
-                        </Table>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
+          <CardContent className="space-y-4">
+             <div className="max-h-[60vh] overflow-auto">
+                <Table>
+                  <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
+                    <TableRow>
+                      <TableHead>Fecha Venta</TableHead>
+                      <TableHead>N° RUC</TableHead>
+                      <TableHead>Nombre Comercial</TableHead>
+                      <TableHead>Vendedor</TableHead>
+                      <TableHead>Serie</TableHead>
+                      <TableHead className="text-right">GPV M0</TableHead>
+                      <TableHead className="text-right">Trx M0</TableHead>
+                      <TableHead className="text-right">GPV M1</TableHead>
+                      <TableHead className="text-right">GPV M2</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredData.map((device) => (
+                      <TableRow key={device.num_serie}>
+                         <TableCell>
+                            {device.saleDate ? format(new Date(device.saleDate), 'dd/MM/yyyy', { locale: es }) : 'N/A'}
+                         </TableCell>
+                        <TableCell className="text-muted-foreground">{device.id_merchant}</TableCell>
+                        <TableCell className='font-medium'>{device.nbr_comercial}</TableCell>
+                        <TableCell>{device.assignedTo}</TableCell>
+                        <TableCell className="text-muted-foreground">{device.num_serie}</TableCell>
+                        <TableCell className="text-right font-mono font-semibold">S/ {device.gpv_m0.toLocaleString('es-PE')}</TableCell>
+                        <TableCell className="text-right font-mono">{device.trx_m0}</TableCell>
+                        <TableCell className="text-right font-mono">S/ {device.gpv_m1.toLocaleString('es-PE')}</TableCell>
+                        <TableCell className="text-right font-mono">S/ {device.gpv_m2.toLocaleString('es-PE')}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+               <div className="border-t pt-4">
+                    <form action={handleGenerateReport}>
+                        <Button type="submit" disabled={isReportLoading} className="w-full sm:w-auto">
+                            {isReportLoading ? <Loader2 className="animate-spin" /> : <Rocket />}
+                            Generar Análisis con IA de la Vista Actual
+                        </Button>
+                    </form>
+                    {isReportVisible && (
+                        <Alert className="mt-4">
+                            <FileText className="h-4 w-4" />
+                            <AlertTitle>Análisis de Ventas por IA</AlertTitle>
+                            <AlertDescription className="whitespace-pre-wrap">
+                                {isReportLoading ? 'Generando tu reporte...' : (state.summary || 'No se pudo generar el reporte.')}
+                            </AlertDescription>
+                        </Alert>
+                    )}
+               </div>
           </CardContent>
         </Card>
       </div>

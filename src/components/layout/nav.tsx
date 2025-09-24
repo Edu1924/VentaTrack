@@ -18,7 +18,7 @@ import {
   Cog,
   ShoppingCart,
   Wallet,
-  UploadCloud,
+  LineChart,
   UserSearch,
   HandCoins,
   CheckCheck,
@@ -38,10 +38,10 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Coordinator: ['/dashboard', '/sales/new', '/sales/reports', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Supervisor: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/inventory/assign', '/hr/attendance', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Administrator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Coordinator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Supervisor: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/hr/attendance', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
     HR: ['/hr/attendance', '/hr/users', '/profile', '/settings', '/logout', '/inventory/assign-supervisor'],
 };
 
@@ -54,7 +54,7 @@ const allNavItems = [
   
   // Sales Group
   { href: '/sales/new', icon: ShoppingCart, label: 'Nueva Venta', group: 'sales' },
-  { href: '/sales/reports', icon: UploadCloud, label: 'Importar Reporte', group: 'sales' },
+  { href: '/sales/tracking', icon: LineChart, label: 'Seguimiento de Ventas', group: 'sales' },
   
   // Inventory Group
   { href: '/inventory', icon: Briefcase, label: 'Inventario', group: 'inventory' },
