@@ -7,8 +7,8 @@ config();
 
 // Verifica que la API key de Gemini esté disponible
 if (!process.env.GEMINI_API_KEY) {
-  throw new Error(
-    'GEMINI_API_KEY is not defined. Please set it in your .env file.'
+  console.warn(
+    'GEMINI_API_KEY is not defined. Please set it in your .env file or environment variables for AI features to work.'
   );
 }
 
