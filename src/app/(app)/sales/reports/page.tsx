@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -14,6 +13,8 @@ import { allPosDevices, allUsers, allMesas } from '@/lib/data';
 import type { PosDevice, User } from '@/lib/types';
 import { useActionState } from 'react';
 import { generateReportAction } from '@/app/actions/dashboard-actions';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { ImportSalesForm } from './components/import-sales-form';
 import {
   FileText,
   Loader2,
@@ -22,7 +23,8 @@ import {
   DollarSign,
   Trophy,
   Filter,
-  Rocket
+  Rocket,
+  Upload,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -32,11 +34,16 @@ const initialState = { summary: '' };
 export default function SalesTrackingPage() {
   const { user } = useDashboard();
   
+  // State for the page
+  const [devices, setDevices] = React.useState<PosDevice[]>(allPosDevices);
+  const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
+
   // Filters
   const [mesaFilter, setMesaFilter] = React.useState<string>('all');
   const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
   const [dateRange, setDateRange] = React.useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
 
+  // AI Report State
   const [state, formAction] = useActionState(generateReportAction, initialState);
   const [isReportVisible, setIsReportVisible] = React.useState(false);
   const [isReportLoading, setIsReportLoading] = React.useState(false);
@@ -46,35 +53,35 @@ export default function SalesTrackingPage() {
 
     let executives: User[] = [];
     let mesas: string[] = [];
-    let devices: PosDevice[] = [];
+    let filteredDevices: PosDevice[] = [];
 
     switch (user.role) {
       case 'Administrator':
         executives = allUsers.filter(u => u.role === 'Executive');
         mesas = allMesas.map(m => m.name);
-        devices = allPosDevices.filter(d => d.assignmentStatus === 'Accepted');
+        filteredDevices = devices.filter(d => d.assignmentStatus === 'Accepted');
         break;
       case 'Coordinator':
         const managedSupervisorIds = user.team || [];
         executives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
-        devices = allPosDevices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        filteredDevices = devices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
         break;
       case 'Supervisor':
         executives = allUsers.filter(u => u.supervisorId === user.id);
         mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
-        devices = allPosDevices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        filteredDevices = devices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
         break;
       case 'Executive':
         executives = [user];
         mesas = user.mesa ? [user.mesa] : [];
-        devices = allPosDevices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
+        filteredDevices = devices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
         break;
       default:
         break;
     }
-    return { visibleExecutives: executives, visibleMesas: mesas, visibleDevices: devices };
-  }, [user]);
+    return { visibleExecutives: executives, visibleMesas: mesas, visibleDevices: filteredDevices };
+  }, [user, devices]);
 
   const filteredData = React.useMemo(() => {
     let data = visibleDevices;
@@ -103,7 +110,7 @@ export default function SalesTrackingPage() {
       const totalGpv = filteredData.reduce((sum, d) => sum + d.gpv_m0, 0);
       const totalTrx = filteredData.reduce((sum, d) => sum + d.trx_m0, 0);
       const activeDevices = filteredData.length;
-      const averageTicket = activeDevices > 0 ? totalGpv / totalTrx : 0;
+      const averageTicket = totalTrx > 0 ? totalGpv / totalTrx : 0;
       const reached4kGoal = filteredData.filter(d => d.gpv_m0 >= 4000).length;
 
       return { totalGpv, activeDevices, averageTicket, reached4kGoal };
@@ -112,30 +119,42 @@ export default function SalesTrackingPage() {
   const handleGenerateReport = () => {
     setIsReportVisible(true);
     setIsReportLoading(true);
-    // Create a FormData object to pass filtered data to the server action
     const formData = new FormData();
     formData.append('devicesCsv', JSON.stringify(filteredData));
     
-    // We need to use a timeout to show the loading state before the action blocks the thread
     setTimeout(() => {
         formAction(formData);
         setIsReportLoading(false);
     }, 100);
   };
   
+  const handleSalesDataImported = (updatedDevices: PosDevice[]) => {
+      setDevices(updatedDevices);
+      setIsImportDialogOpen(false);
+  };
+  
+  const canImportData = user && ['Administrator', 'Coordinator'].includes(user.role);
   const canFilterByMesa = user && ['Administrator', 'Coordinator'].includes(user.role);
   const canFilterByExecutive = user && ['Administrator', 'Coordinator', 'Supervisor'].includes(user.role);
-
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Header title="Seguimiento de Ventas" />
       <div className="flex-1 space-y-6 p-4 md:p-6">
-
         <Card>
            <CardHeader>
-             <CardTitle className="font-headline">Panel de Seguimiento</CardTitle>
-             <CardDescription>Filtra y analiza el rendimiento de las ventas activas.</CardDescription>
+             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                 <div>
+                    <CardTitle className="font-headline">Panel de Seguimiento</CardTitle>
+                    <CardDescription>Filtra y analiza el rendimiento de las ventas activas.</CardDescription>
+                 </div>
+                 {canImportData && (
+                    <Button onClick={() => setIsImportDialogOpen(true)}>
+                        <Upload />
+                        Importar Reporte (CSV)
+                    </Button>
+                 )}
+             </div>
            </CardHeader>
            <CardContent>
                 <div className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4">
@@ -280,6 +299,16 @@ export default function SalesTrackingPage() {
           </CardContent>
         </Card>
       </div>
+
+       <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-headline">Importar Reporte de Ventas</DialogTitle>
+            <DialogDescription>Sube un archivo CSV para actualizar los datos de transacciones de los dispositivos existentes.</DialogDescription>
+          </DialogHeader>
+          <ImportSalesForm onSalesDataImported={handleSalesDataImported} allCurrentDevices={devices} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
