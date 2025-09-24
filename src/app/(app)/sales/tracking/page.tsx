@@ -108,6 +108,7 @@ export default function SalesTrackingPage() {
   }, [visibleDevices, mesaFilter, executiveFilter, dateRange]);
   
   const kpiData = React.useMemo(() => {
+      if (!filteredData) return { totalGpv: 0, activeDevices: 0, averageTicket: 0, reached4kGoal: 0 };
       const totalGpv = filteredData.reduce((sum, d) => sum + d.gpv_m0, 0);
       const totalTrx = filteredData.reduce((sum, d) => sum + d.trx_m0, 0);
       const activeDevices = filteredData.length;
@@ -313,5 +314,3 @@ export default function SalesTrackingPage() {
     </div>
   );
 }
-
-    
