@@ -23,6 +23,7 @@ import {
   HandCoins,
   CheckCheck,
   PlusCircle,
+  Rocket,
 } from 'lucide-react';
 
 import {
@@ -39,11 +40,11 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/new', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Coordinator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Supervisor: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/hr/attendance', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
-    HR: ['/hr/attendance', '/hr/users', '/profile', '/settings', '/logout', '/inventory/assign-supervisor'],
+    Administrator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/new', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/deployment', '/profile', '/settings', '/logout'],
+    Coordinator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/deployment', '/profile', '/settings', '/logout'],
+    Supervisor: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/hr/attendance', '/offers', '/incentives', '/culqi-info', '/deployment', '/profile', '/settings', '/logout'],
+    Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/offers', '/incentives', '/culqi-info', '/deployment', '/profile', '/settings', '/logout'],
+    HR: ['/hr/attendance', '/hr/users', '/profile', '/settings', '/logout', '/inventory/assign-supervisor', '/deployment'],
 };
 
 // Defines all possible navigation items in the app
@@ -72,6 +73,7 @@ const allNavItems = [
   { href: '/offers', icon: Tags, label: 'Ofertas Comerciales', group: 'resources' },
   { href: '/incentives', icon: Gift, label: 'Incentivos y Premios', group: 'resources' },
   { href: '/culqi-info', icon: BookOpen, label: 'Info Culqi', group: 'resources' },
+  { href: '/deployment', icon: Rocket, label: 'Guía de Despliegue', group: 'resources' },
   
   // User/Auth routes
   { href: '/profile', icon: User, label: 'Mi Perfil', group: 'user' },
