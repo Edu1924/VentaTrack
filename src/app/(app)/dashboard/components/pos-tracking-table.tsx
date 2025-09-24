@@ -8,49 +8,56 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { PosDevice } from '@/lib/types';
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 interface PosTrackingTableProps {
   devices: PosDevice[];
 }
 
 export function PosTrackingTable({ devices }: PosTrackingTableProps) {
-    const getStatus = (device: PosDevice) => {
-        if (device.gpv_m0 >= 400 && device.trx_m0 >= 3) {
-            return <Badge variant="default" className="bg-accent text-accent-foreground">Activo</Badge>;
-        }
-        if (device.gpv_m0 > 0 || device.trx_m0 > 0) {
-            return <Badge variant="secondary">Baja Actividad</Badge>;
-        }
-        return <Badge variant="destructive">Inactivo</Badge>;
-    }
-
+    const sortedDevices = devices.sort((a, b) => {
+        const dateA = a.saleDate ? new Date(a.saleDate).getTime() : 0;
+        const dateB = b.saleDate ? new Date(b.saleDate).getTime() : 0;
+        return dateB - dateA; // Sort by most recent sale date first
+    });
+    
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">Seguimiento de Dispositivos POS</CardTitle>
+        <CardTitle className="font-headline">Seguimiento de Ventas y Dispositivos</CardTitle>
+        <CardDescription>Tus ventas más recientes y el rendimiento de tus dispositivos asignados.</CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Fecha Venta</TableHead>
+              <TableHead>N° RUC</TableHead>
               <TableHead>Nombre Comercial</TableHead>
-              <TableHead>Número de Serie</TableHead>
-              <TableHead className="text-right">GPV (Mes Actual)</TableHead>
-              <TableHead className="text-right">TRX (Mes Actual)</TableHead>
-              <TableHead>Estado Venta (Mes Actual)</TableHead>
+              <TableHead>Serie</TableHead>
+              <TableHead className="text-right">Oferta</TableHead>
+              <TableHead className="text-right">GPV M0</TableHead>
+              <TableHead className="text-right">GPV M1</TableHead>
+              <TableHead className="text-right">GPV M2</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {devices.map((device) => (
+            {sortedDevices.map((device) => (
               <TableRow key={device.num_serie}>
-                <TableCell className="font-medium">{device.nbr_comercial}</TableCell>
+                <TableCell className="font-medium">
+                    {device.saleDate ? format(parseISO(device.saleDate), 'dd MMM yyyy', { locale: es }) : <Badge variant="outline">Sin Venta</Badge>}
+                </TableCell>
+                <TableCell className="text-muted-foreground">{device.id_merchant}</TableCell>
+                <TableCell>{device.nbr_comercial || <span className="text-muted-foreground/50">N/A</span>}</TableCell>
                 <TableCell className="text-muted-foreground">{device.num_serie}</TableCell>
-                <TableCell className="text-right">S/ {device.gpv_m0.toFixed(2)}</TableCell>
-                <TableCell className="text-right">{device.trx_m0}</TableCell>
-                <TableCell>{getStatus(device)}</TableCell>
+                <TableCell className="text-right font-mono">{device.oferta.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono">{device.gpv_m0.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono">{device.gpv_m1.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono">{device.gpv_m2.toFixed(2)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

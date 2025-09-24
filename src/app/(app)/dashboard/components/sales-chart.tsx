@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/chart';
 import type { PosDevice } from '@/lib/types';
 import { useMemo } from 'react';
-import { subMonths, format, startOfMonth, differenceInCalendarMonths, parseISO } from 'date-fns';
+import { subMonths, format, startOfMonth, getMonth, getYear } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 interface SalesChartProps {
@@ -34,36 +34,41 @@ const chartConfig = {
 export function SalesChart({ devices }: SalesChartProps) {
   const chartData = useMemo(() => {
     const now = new Date();
+    // Create labels for the last 4 months, including the current one.
     const monthLabels = Array.from({ length: 4 }).map((_, i) => {
       const date = subMonths(now, 3 - i);
+      const month = getMonth(date);
+      const year = getYear(date);
       return {
-        date: startOfMonth(date),
-        label: format(date, 'MMM', { locale: es }).replace('.', ''),
+        key: `${year}-${month}`,
+        label: format(date, 'MMM', { locale: es }).replace('.', '').replace(/^\w/, c => c.toUpperCase()),
       };
-    }).map(d => ({ ...d, label: d.label.charAt(0).toUpperCase() + d.label.slice(1) }));
-
-    const monthlyTotals = monthLabels.map(m => ({ month: m.label, gpv: 0 }));
-
-    devices.forEach(device => {
-      if (device.saleDate) {
-        const saleDate = parseISO(device.saleDate);
-        const gpvFields = [device.gpv_m0, device.gpv_m1, device.gpv_m2, device.gpv_m3];
-        
-        gpvFields.forEach((gpv, index) => {
-           const monthDiff = differenceInCalendarMonths(now, saleDate);
-           const relativeMonthIndex = monthDiff - index;
-
-            if (relativeMonthIndex >= 0 && relativeMonthIndex < 4) {
-                 const targetMonthIndex = 3 - relativeMonthIndex;
-                 if (monthlyTotals[targetMonthIndex]) {
-                    monthlyTotals[targetMonthIndex].gpv += gpv;
-                 }
-            }
-        });
-      }
     });
 
-    return monthlyTotals;
+    const monthlyTotals: { [key: string]: number } = {};
+    monthLabels.forEach(m => monthlyTotals[m.key] = 0);
+    
+    devices.forEach(device => {
+        const gpvData = [
+            { gpv: device.gpv_m0, date: device.saleDate ? new Date(device.saleDate) : null },
+            { gpv: device.gpv_m1, date: device.saleDate ? new Date(new Date(device.saleDate).setMonth(new Date(device.saleDate).getMonth() + 1)) : null },
+            { gpv: device.gpv_m2, date: device.saleDate ? new Date(new Date(device.saleDate).setMonth(new Date(device.saleDate).getMonth() + 2)) : null },
+            { gpv: device.gpv_m3, date: device.saleDate ? new Date(new Date(device.saleDate).setMonth(new Date(device.saleDate).getMonth() + 3)) : null },
+        ];
+        
+        gpvData.forEach(dataPoint => {
+            if(dataPoint.date && dataPoint.gpv > 0) {
+                const month = getMonth(dataPoint.date);
+                const year = getYear(dataPoint.date);
+                const key = `${year}-${month}`;
+                if (key in monthlyTotals) {
+                    monthlyTotals[key] += dataPoint.gpv;
+                }
+            }
+        });
+    });
+
+    return monthLabels.map(m => ({ month: m.label, gpv: monthlyTotals[m.key] || 0 }));
   }, [devices]);
 
   return (
