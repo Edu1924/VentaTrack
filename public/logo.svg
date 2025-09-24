@@ -1,19 +1,15 @@
-<svg width="200" height="60" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background -->
-  <rect width="200" height="60" fill="black"/>
-  
-  <!-- Circles -->
-  <circle cx="30" cy="15" r="7" fill="#2563EB"/>
-  <circle cx="50" cy="15" r="7" fill="#FBBF24"/>
-  <circle cx="70" cy="15" r="7" fill="#DC2626"/>
-  
-  <!-- Text "EVANG" -->
-  <text x="20" y="50" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white" letter-spacing="2">
-    <tspan>E</tspan>
-    <tspan x="45">V</tspan>
-    <tspan x="70" text-decoration="overline" text-decoration-thickness="2px">A</tspan>
-    <tspan x="98">N</tspan>
-    <tspan x="125">G</tspan>
-  </text>
-  <circle cx="84" cy="40" r="2" fill="white"/>
+<svg width="186" height="53" viewBox="0 0 186 53" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M53.2351 34.553H36.2573V25.2676H52.5061V17.92H36.2573V9.18701H53.7879V1.84009H27.917V51.059H54.3396V43.7121H36.2573V34.553H53.2351Z" fill="#243746"/>
+<path d="M93.3013 32.551L98.5303 1.84009H89.8702L81.1572 40.803L72.5201 1.84009H63.7822L77.4048 51.059H85.4346L93.3013 32.551Z" fill="#243746"/>
+<path d="M125.795 26.4639L120.566 51.059H112.053L119.539 21.689L113.432 1.84009H122.019L125.795 16.8485L129.571 1.84009H138.158L132.051 21.689L139.537 51.059H131.024L125.795 26.4639Z" fill="#243746"/>
+<g clip-path="url(#clip0_208_485)">
+<path d="M15.4285 41.5204L0 26.0919L15.4285 10.6634L26.092 0L41.5205 15.4285L26.092 30.857L15.4285 41.5204Z" fill="#00A99D"/>
+<path d="M26.092 52.1838L41.5205 36.7553L26.092 21.3268L10.6635 36.7553L26.092 52.1838Z" fill="#00A99D"/>
+</g>
+<path d="M185.352 26.459C185.352 40.8016 173.834 52.1836 159.294 52.1836C144.755 52.1836 133.236 40.8016 133.236 26.459C133.236 12.1165 144.755 0.734375 159.294 0.734375C173.834 0.734375 185.352 12.1165 185.352 26.459ZM159.294 45.4199C169.584 45.4199 177.892 37.1866 177.892 26.459C177.892 15.7315 169.584 7.49811 159.294 7.49811C149.005 7.49811 140.696 15.7315 140.696 26.459C140.696 37.1866 149.005 45.4199 159.294 45.4199Z" fill="#243746"/>
+<defs>
+<clipPath id="clip0_208_485">
+<rect width="41.5205" height="52.1838" fill="white"/>
+</clipPath>
+</defs>
 </svg>
