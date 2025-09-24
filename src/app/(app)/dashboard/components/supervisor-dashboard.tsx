@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { PosDevice, User } from '@/lib/types';

@@ -1,5 +1,3 @@
-
-
 export type UserRole = 'Executive' | 'Supervisor' | 'Coordinator' | 'HR' | 'Administrator';
 
 export type Mesa = {
@@ -90,5 +88,3 @@ export type Sale = {
   adendaTasaUrl?: any;
   adendaCostoCeroUrl?: any;
 };
-
-    
