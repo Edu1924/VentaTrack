@@ -39,7 +39,11 @@ export default function SalesTrackingPage() {
   const [devices, setDevices] = React.useState<PosDevice[]>(allPosDevices);
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
 
-  // Filters
+  // State for filter options
+  const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
+  const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);
+  
+  // State for selected filters
   const [mesaFilter, setMesaFilter] = React.useState<string>('all');
   const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
   const [dateRange, setDateRange] = React.useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
@@ -49,40 +53,58 @@ export default function SalesTrackingPage() {
   const [isReportVisible, setIsReportVisible] = React.useState(false);
   const [isReportLoading, setIsReportLoading] = React.useState(false);
 
-  const { visibleExecutives, visibleMesas, visibleDevices } = React.useMemo(() => {
-    if (!user) return { visibleExecutives: [], visibleMesas: [], visibleDevices: [] };
+  React.useEffect(() => {
+    if (!user) return;
 
     let executives: User[] = [];
     let mesas: string[] = [];
-    let filteredDevices: PosDevice[] = [];
 
     switch (user.role) {
       case 'Administrator':
         executives = allUsers.filter(u => u.role === 'Executive');
         mesas = allMesas.map(m => m.name);
-        filteredDevices = devices.filter(d => d.assignmentStatus === 'Accepted');
         break;
       case 'Coordinator':
         const managedSupervisorIds = user.team || [];
         executives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
-        filteredDevices = devices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
         break;
       case 'Supervisor':
         executives = allUsers.filter(u => u.supervisorId === user.id);
         mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
-        filteredDevices = devices.filter(d => d.cod_vendedor && executives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
         break;
       case 'Executive':
         executives = [user];
         mesas = user.mesa ? [user.mesa] : [];
-        filteredDevices = devices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
-        break;
-      default:
         break;
     }
-    return { visibleExecutives: executives, visibleMesas: mesas, visibleDevices: filteredDevices };
+    setVisibleExecutives(executives);
+    setVisibleMesas(mesas);
+  }, [user]);
+
+  const visibleDevices = React.useMemo(() => {
+    if (!user) return [];
+    let filteredDevices: PosDevice[] = [];
+     switch (user.role) {
+      case 'Administrator':
+        filteredDevices = devices.filter(d => d.assignmentStatus === 'Accepted');
+        break;
+      case 'Coordinator':
+        const managedSupervisorIds = user.team || [];
+        const coordExecutives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
+        filteredDevices = devices.filter(d => d.cod_vendedor && coordExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        break;
+      case 'Supervisor':
+        const supExecutives = allUsers.filter(u => u.supervisorId === user.id);
+        filteredDevices = devices.filter(d => d.cod_vendedor && supExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        break;
+      case 'Executive':
+        filteredDevices = devices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
+        break;
+    }
+    return filteredDevices;
   }, [user, devices]);
+
 
   const filteredData = React.useMemo(() => {
     let data = visibleDevices;
