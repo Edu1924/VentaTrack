@@ -22,6 +22,7 @@ import {
   UserSearch,
   HandCoins,
   CheckCheck,
+  PlusCircle,
 } from 'lucide-react';
 
 import {
@@ -38,7 +39,7 @@ import { clearActiveUser } from '@/lib/session';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
-    Administrator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
+    Administrator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/new', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
     Coordinator: ['/dashboard', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/inventory/assign-supervisor', '/hr/users', '/hr/attendance', '/commissions', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
     Supervisor: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/inventory/assign', '/hr/attendance', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
     Executive: ['/dashboard', '/attendance', '/leads', '/sales/new', '/sales/tracking', '/inventory', '/offers', '/incentives', '/culqi-info', '/profile', '/settings', '/logout'],
@@ -57,7 +58,8 @@ const allNavItems = [
   { href: '/sales/tracking', icon: LineChart, label: 'Seguimiento de Ventas', group: 'sales' },
   
   // Inventory Group
-  { href: '/inventory', icon: Briefcase, label: 'Inventario', group: 'inventory' },
+  { href: '/inventory', icon: Briefcase, label: 'Inventario General', group: 'inventory' },
+  { href: '/inventory/new', icon: PlusCircle, label: 'Registrar POS', group: 'inventory' },
   { href: '/inventory/assign', icon: HandCoins, label: 'Asignar a Ejecutivo', group: 'inventory' },
   { href: '/inventory/assign-supervisor', icon: CheckCheck, label: 'Asignar a Supervisor', group: 'inventory' },
   
@@ -109,6 +111,7 @@ export function Nav() {
                 alt="Evang Logo"
                 width={150}
                 height={40}
+                unoptimized
               />
         </Link>
     </div>
