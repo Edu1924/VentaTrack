@@ -12,12 +12,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { User } from '@/lib/types';
 import { Nav } from '@/components/layout/nav';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { usePathname, useRouter } from 'next/navigation';
+import { useUser, useFirestore } from '@/firebase';
+import { useCollection, useMemoFirebase } from '@/firebase/firestore/use-collection';
+import { collection } from 'firebase/firestore';
 
 interface DashboardContextType {
-  user: User | null; // This will be the user profile from Firestore
+  user: User | null;
   isUserLoading: boolean;
 }
 
@@ -32,23 +34,28 @@ export function useDashboard() {
 }
 
 function AppLayoutContent({ children }: { children: React.ReactNode }) {
+    const router = useRouter();
+    const pathname = usePathname();
     const { user: authUser, isUserLoading: isAuthLoading } = useUser();
     const firestore = useFirestore();
+    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: users, isLoading: areUsersLoading } = useCollection<User>(usersCollectionRef);
+    
+    const [appUser, setAppUser] = useState<User | null>(null);
 
-    const userProfileRef = useMemoFirebase(
-      () => (firestore && authUser ? doc(firestore, 'users', authUser.uid) : null),
-      [firestore, authUser]
-    );
-
-    const { data: userProfile, isLoading: isProfileLoading } = useDoc<User>(userProfileRef);
-
-    const isLoading = isAuthLoading || isProfileLoading;
-    const user = userProfile || null;
+    useEffect(() => {
+        if (!isAuthLoading && !authUser && pathname !== '/login' && pathname !== '/logged-out') {
+            router.push('/login');
+        } else if (authUser && users) {
+            const foundUser = users.find(u => u.id === authUser.uid);
+            setAppUser(foundUser || null);
+        }
+    }, [pathname, router, authUser, isAuthLoading, users]);
 
     const contextValue = useMemo(() => ({
-        user,
-        isUserLoading: isLoading,
-    }), [user, isLoading]);
+        user: appUser,
+        isUserLoading: isAuthLoading || areUsersLoading,
+    }), [appUser, isAuthLoading, areUsersLoading]);
 
     return (
         <DashboardContext.Provider value={contextValue}>
@@ -59,7 +66,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                     </SidebarContent>
                     <SidebarSeparator />
                     <SidebarFooter>
-                        {isLoading ? (
+                        {contextValue.isUserLoading ? (
                             <div className="flex items-center gap-3">
                                 <Skeleton className="h-10 w-10 rounded-full" />
                                 <div className="flex flex-col gap-1 w-full">
@@ -67,15 +74,15 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                                     <Skeleton className="h-3 w-1/2 rounded-full" />
                                 </div>
                             </div>
-                        ) : user ? (
+                        ) : contextValue.user ? (
                             <div className="flex items-center gap-3">
                                 <Avatar>
-                                    <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint="person portrait" />
-                                    <AvatarFallback>{user.name?.charAt(0) || 'U'}</AvatarFallback>
+                                    <AvatarImage src={contextValue.user.avatarUrl} alt={contextValue.user.name} data-ai-hint="person portrait" />
+                                    <AvatarFallback>{contextValue.user.name?.charAt(0) || 'U'}</AvatarFallback>
                                 </Avatar>
                                 <div className="overflow-hidden">
-                                    <p className="font-headline font-semibold truncate">{user.name}</p>
-                                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                                    <p className="font-headline font-semibold truncate">{contextValue.user.name}</p>
+                                    <p className="text-xs text-muted-foreground truncate">{contextValue.user.email}</p>
                                 </div>
                             </div>
                         ) : null}

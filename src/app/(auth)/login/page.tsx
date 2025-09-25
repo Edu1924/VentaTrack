@@ -9,13 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
-import ReCAPTCHA from 'react-google-recaptcha';
-import { useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
-import { useAuth } from '@/firebase';
+import { useAuth } from '@/firebase/provider';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useLogo } from '@/lib/firebase/logo';
 
-const IS_RECAPTCHA_ENABLED_GLOBALLY = false;
 
 function Logo() {
   const { logoUrl, isLoading } = useLogo();
@@ -38,27 +36,24 @@ function Logo() {
 export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const auth = useAuth(); // Get the auth instance
-    const [email, setEmail] = React.useState('');
-    const [password, setPassword] = React.useState('');
-    const [recaptchaToken, setRecaptchaToken] = React.useState<string | null>(null);
+    const auth = useAuth();
+    const [email, setEmail] = React.useState('admin@ventatrack.com'); // Default user for demo
+    const [password, setPassword] = React.useState('password123'); // Default password for demo
     const [isLoading, setIsLoading] = React.useState(false);
-
-    const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+        setIsLoading(true);
+
         if (!auth) {
-            toast({
+             toast({
                 variant: 'destructive',
-                title: 'Error de Inicialización',
-                description: 'El servicio de autenticación no está listo. Por favor, recarga la página.',
+                title: 'Error de Autenticación',
+                description: 'El servicio de autenticación no está disponible.',
             });
+            setIsLoading(false);
             return;
         }
-
-        setIsLoading(true);
 
         if (!email || !password) {
             toast({
@@ -70,41 +65,21 @@ export default function LoginPage() {
             return;
         }
 
-        if (IS_RECAPTCHA_ENABLED_GLOBALLY && recaptchaSiteKey && !recaptchaToken) {
-             toast({
-                variant: 'destructive',
-                title: 'Verificación Requerida',
-                description: 'Por favor, completa el reCAPTCHA para continuar.',
-            });
-            setIsLoading(false);
-            return;
-        }
-        
         try {
             await signInWithEmailAndPassword(auth, email, password);
             
             toast({
                 title: '¡Sesión Iniciada!',
-                description: `Has iniciado sesión correctamente.`,
+                description: `Has iniciado sesión como ${email}.`,
             });
             
-            // Redirect after a short delay to allow toast to be seen
-            setTimeout(() => {
-                router.push('/dashboard');
-            }, 500);
+            router.push('/dashboard');
 
         } catch (error: any) {
-            console.error("Login Error:", error);
-            let description = 'Ocurrió un error inesperado.';
-            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-                description = 'El email o la contraseña no son correctos.';
-            } else if (error.code === 'auth/invalid-email') {
-                description = 'El formato del email no es válido.';
-            }
-            toast({
+             toast({
                 variant: 'destructive',
                 title: 'Credenciales Inválidas',
-                description: description,
+                description: 'El email o la contraseña no son correctos.',
             });
             setIsLoading(false);
         }
@@ -152,16 +127,6 @@ export default function LoginPage() {
                         </div>
                     </div>
                     
-                    {IS_RECAPTCHA_ENABLED_GLOBALLY && recaptchaSiteKey && (
-                         <div className="flex justify-center">
-                            <ReCAPTCHA
-                                sitekey={recaptchaSiteKey}
-                                onChange={setRecaptchaToken}
-                                theme="dark"
-                            />
-                        </div>
-                    )}
-
                     <Button type="submit" className="w-full" disabled={isLoading || !auth}>
                         {isLoading ? <Loader2 className="animate-spin" /> : <LogIn />}
                         {isLoading ? 'Ingresando...' : 'Iniciar Sesión'}

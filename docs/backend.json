@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -233,8 +234,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -246,13 +246,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles. Accessible only by the user themselves or admins.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
+          "description": "Stores user profiles. Accessible only by the user themselves or admins."
         }
       },
       {
@@ -262,41 +256,17 @@
           "schema": {
             "$ref": "#/backend/entities/PosDevice"
           },
-          "description": "Stores POS device information associated with a specific user. Includes 'userId' for authorization independence.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "posDeviceId",
-              "description": "The unique identifier of the POS device."
-            }
-          ]
+          "description": "Stores POS device information associated with a specific user."
         }
       },
       {
-        "path": "/users/{userId}/posDevices/{posDeviceId}/performance/{performanceId}",
+        "path": "/posDevices/{posDeviceId}/performance/{performanceId}",
         "definition": {
           "entityName": "PosPerformance",
           "schema": {
             "$ref": "#/backend/entities/PosPerformance"
           },
-          "description": "Stores POS performance metrics for a given device and user. Includes 'posDeviceId' to connect to the POS device, enabling validation of 'userId' via the parent.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "posDeviceId",
-              "description": "The unique identifier of the POS device."
-            },
-            {
-              "name": "performanceId",
-              "description": "The unique identifier of the POS performance record."
-            }
-          ]
+          "description": "Stores performance metrics for a specific POS device."
         }
       },
       {
@@ -306,17 +276,7 @@
           "schema": {
             "$ref": "#/backend/entities/AttendanceRecord"
           },
-          "description": "Stores attendance records for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "attendanceRecordId",
-              "description": "The unique identifier of the attendance record."
-            }
-          ]
+          "description": "Stores attendance records for a specific user."
         }
       },
       {
@@ -326,17 +286,7 @@
           "schema": {
             "$ref": "#/backend/entities/Prospect"
           },
-          "description": "Stores prospect visit information for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "prospectId",
-              "description": "The unique identifier of the prospect."
-            }
-          ]
+          "description": "Stores prospect visit information for a specific user."
         }
       },
       {
@@ -346,22 +296,9 @@
           "schema": {
             "$ref": "#/backend/entities/Commission"
           },
-          "description": "Stores commission records for a specific user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "commissionId",
-              "description": "The unique identifier of the commission record."
-            }
-          ]
+          "description": "Stores commission records for a specific user."
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to optimize security, scalability, and debuggability, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs.  It leverages denormalization to avoid `get()` calls in security rules, ensuring atomic operations and simplifying debugging.\n\n**Authorization Independence:**\n*   User data and associated entities (PosDevices, AttendanceRecords, Prospects, Commissions, and PosPerformance) are structured under the `/users/{userId}` path.  This establishes clear ownership based on the `userId` and enables path-based security rules. The `PosDevice` entity includes `userId` to establish ownership, allowing direct rule evaluation. The `PosPerformance` entity includes `posDeviceId`, enabling collection group queries while still ensuring that security rules can validate `userId` via the parent `PosDevice` document.\n\n**Structural Segregation:**\n*   The structure segregates data with different access needs.  Each user's data is stored under their respective `/users/{userId}` path, enforcing a consistent security posture.  This prevents mixing public and private data within the same collection.\n\n**Access Modeling:**\n*   Path-based ownership is the primary access model, used for all user-owned data.  This simplifies security rules and improves efficiency.\n\n**QAPs (Rules are not Filters):**\n*   The structure is designed to support secure `list` operations. Because all user-specific data is stored under `/users/{userId}`, listing operations are naturally scoped to the authenticated user. For collection group queries like listing all `PosPerformance` records, the security rules will validate the parent `PosDevice` to ensure the accessing user has the correct access rights. Because `PosPerformance` contains the `posDeviceId` and `PosDevice` contains the `userId`, a collection group query will check the `userId` is the same as the authenticated user, thus preventing unauthorized `list` operations.\n\n**Invariants:**\n*   The structure supports data integrity by associating all relevant data with the user's ID, making it straightforward to enforce constraints on ownership, timestamps, and denormalized data."
+    ]
   }
 }
-
-    

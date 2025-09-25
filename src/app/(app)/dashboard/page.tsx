@@ -8,9 +8,9 @@ import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/ca
 import { MotivationalPopup } from './components/motivational-popup';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
 import type { User, PosDevice } from '@/lib/types';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 import { ExecutiveDashboard } from './components/executive-dashboard';
 import { SupervisorDashboard } from './components/supervisor-dashboard';
@@ -20,17 +20,17 @@ const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
 
 export default function DashboardPage() {
   const { user } = useDashboard();
+  const firestore = useFirestore();
+
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   
   const [motivationalPhrase, setMotivationalPhrase] = useState('');
   const [inactivePosAlert, setInactivePosAlert] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const firestore = useFirestore();
-
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: allUsers } = useCollection<User>(usersCollectionRef);
-
+  
   const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
   const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
 

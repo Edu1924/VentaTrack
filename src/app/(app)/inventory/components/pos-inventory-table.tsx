@@ -35,7 +35,6 @@ interface PosInventoryTableProps {
 
 export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableProps) {
   const firestore = useFirestore();
-
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: allUsers } = useCollection<User>(usersCollectionRef);
   

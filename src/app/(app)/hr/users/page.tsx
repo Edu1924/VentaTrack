@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -26,7 +27,7 @@ import { NewUserForm } from './components/new-user-form';
 import { ImportUsersForm } from './components/import-users-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc, updateDoc } from 'firebase/firestore';
 
 const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
@@ -36,8 +37,8 @@ export default function HrUsersPage() {
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
-  
-  const usersCollectionRef = useMemoFirebase(() => (firestore && currentUser) ? collection(firestore, 'users') : null, [firestore, currentUser]);
+
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: users, isLoading } = useCollection<User>(usersCollectionRef);
 
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
@@ -82,27 +83,25 @@ export default function HrUsersPage() {
 
   const handleStatusToggle = async (userId: string | undefined, currentStatus: 'active' | 'inactive') => {
     if (!userId || !firestore) return;
-    const userRef = doc(firestore, 'users', userId);
-    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    const userDocRef = doc(firestore, 'users', userId);
     try {
-        await updateDoc(userRef, { status: newStatus });
-        toast({
-            title: `Usuario ${newStatus === 'active' ? 'Habilitado' : 'Deshabilitado'}`,
-            description: `El estado del usuario ha sido actualizado.`,
-        });
+      await updateDoc(userDocRef, {
+        status: currentStatus === 'active' ? 'inactive' : 'active',
+      });
+      toast({
+        title: `Usuario ${currentStatus === 'active' ? 'Deshabilitado' : 'Habilitado'}`,
+      });
     } catch (error) {
-        toast({
-            variant: 'destructive',
-            title: 'Error al actualizar',
-            description: 'No se pudo cambiar el estado del usuario.',
-        });
-        console.error("Error updating user status:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Error al cambiar estado',
+      });
     }
   };
   
   const allMesas = useMemo(() => {
     if (!users) return [];
-    return [...new Set(users.map(u => u.mesa).filter(Boolean))]
+    return [...new Set(users.map(u => u.mesa).filter(Boolean))] as string[];
   }, [users]);
 
 

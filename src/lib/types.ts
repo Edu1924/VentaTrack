@@ -10,12 +10,12 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  password?: string; // Added for authentication
+  password?: string;
   avatarUrl: string;
   role: UserRole;
   status: 'active' | 'inactive';
   mesa?: Mesa['name'];
-  team?: string[]; // Kept for coordinators managing supervisors
+  team?: string[]; // For coordinators managing supervisors
   supervisorId?: string; // For executives managed by supervisors/coordinators
   deaxCode?: string; // Unique vendor code from the sales report
   dni?: string;

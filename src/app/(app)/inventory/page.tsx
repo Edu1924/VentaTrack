@@ -15,7 +15,6 @@ import { collection } from 'firebase/firestore';
 export default function InventoryPage() {
   const { user } = useDashboard();
   const firestore = useFirestore();
-  
   const [activeFilter, setActiveFilter] = useState<'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold'>('all');
 
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
