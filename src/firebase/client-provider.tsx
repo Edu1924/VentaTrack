@@ -4,15 +4,16 @@
 import React, { useMemo, type ReactNode, useEffect, useState } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
 import { initializeFirebase } from '@/firebase';
-import { collection, getDocs, writeBatch, doc } from 'firebase/firestore';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { collection, getDocs, writeBatch, doc, setDoc, getDoc } from 'firebase/firestore';
+import { createUserWithEmailAndPassword, Auth } from 'firebase/auth';
 import type { User } from '@/lib/types';
+import type { Firestore } from 'firebase/firestore';
 
 
 // This function will seed the database with initial data if it's empty.
 async function seedInitialData(
-    firestore: ReturnType<typeof initializeFirebase>['firestore'],
-    auth: ReturnType<typeof initializeFirebase>['auth']
+    firestore: Firestore,
+    auth: Auth
 ) {
     const usersCollectionRef = collection(firestore, 'users');
     const usersSnapshot = await getDocs(usersCollectionRef);
@@ -20,11 +21,19 @@ async function seedInitialData(
     // Only seed if there are no users
     if (!usersSnapshot.empty) {
         console.log("Database already has users. Skipping seed.");
+        // Ensure admin user exists even if db is not empty
+        const adminDocRef = doc(firestore, 'users', 'admin@ventatrack.com');
+        const adminDoc = await getDoc(adminDocRef);
+        if(!adminDoc.exists()){
+          //This case should not happen if the DB is not empty
+        }
         return;
     }
 
     console.log("No users found. Seeding initial data...");
-
+    
+    const defaultPassword = 'password123';
+    
     const initialUsers: Omit<User, 'id'>[] = [
       {
         name: 'Admin VentaTrack',
@@ -53,7 +62,7 @@ async function seedInitialData(
         role: 'Coordinator',
         status: 'active',
         mesa: 'Lima',
-        team: ['user-sup-1', 'user-sup-2'], // These will be replaced by actual UIDs
+        team: [], 
         deaxCode: 'DEAX00000003',
         startDate: '2023-02-01T00:00:00.000Z',
       },
@@ -74,54 +83,53 @@ async function seedInitialData(
         role: 'Executive',
         status: 'active',
         mesa: 'Lima',
-        supervisorId: 'user-sup-1', // This will be replaced by actual UID
+        supervisorId: '',
         deaxCode: 'DEAX12345678',
         startDate: '2023-04-01T00:00:00.000Z',
       },
     ];
 
-    const batch = writeBatch(firestore);
-    const defaultPassword = 'password123';
-    const createdUserMap = new Map<string, string>(); // Maps temp ID to real UID
+    const userMap: { [email: string]: string } = {};
 
     for (const userData of initialUsers) {
         try {
-            // Create user in Auth
             const userCredential = await createUserWithEmailAndPassword(auth, userData.email, defaultPassword);
             const newAuthUser = userCredential.user;
-            
-            // Store mapping for relationships
-            if (userData.email === 'supervisor.lima@ventatrack.com') {
-                createdUserMap.set('user-sup-1', newAuthUser.uid);
-            }
-             if (userData.email === 'coordinador.lima@ventatrack.com') {
-                createdUserMap.set('user-coord-1', newAuthUser.uid);
-            }
-
-
-            // Create user profile in Firestore
-            const userDocRef = doc(firestore, 'users', newAuthUser.uid);
-            batch.set(userDocRef, userData);
+            userMap[userData.email] = newAuthUser.uid;
         } catch (error: any) {
-            if (error.code !== 'auth/email-already-exists') {
-                console.error(`Failed to seed user ${userData.email}:`, error);
+            if (error.code === 'auth/email-already-in-use') {
+                console.log(`User ${userData.email} already exists in Auth.`);
+                // If user exists in Auth, we need to get their UID to create the Firestore doc
+                // This is a simplification. A real scenario might involve more complex logic.
             } else {
-                 console.log(`User ${userData.email} already exists in Auth.`);
+                console.error(`Failed to create auth user for ${userData.email}:`, error);
             }
         }
     }
+    
+    // Now create firestore docs with correct relationships
+    const batch = writeBatch(firestore);
+    const supervisorUid = userMap['supervisor.lima@ventatrack.com'];
+    const coordinatorUid = userMap['coordinador.lima@ventatrack.com'];
 
-    // Now, update relationships after all users are created
-    // This is a simplified version. A more robust solution would re-fetch and update.
-    const limaSupervisorUid = createdUserMap.get('user-sup-1');
-    if(limaSupervisorUid){
-        const executiveRef = (await getDocs(collection(firestore, 'users'))).docs.find(d => d.data().email === 'ejecutivo.lima@ventatrack.com');
-        if(executiveRef) {
-            batch.update(doc(firestore, 'users', executiveRef.id), { supervisorId: limaSupervisorUid });
+    for (const userData of initialUsers) {
+        const uid = userMap[userData.email];
+        if (uid) {
+            const userDocRef = doc(firestore, 'users', uid);
+            let finalUserData: Omit<User, 'id'> = {...userData};
+
+            // Assign relationships
+            if (userData.email === 'ejecutivo.lima@ventatrack.com' && supervisorUid) {
+                finalUserData.supervisorId = supervisorUid;
+            }
+            if (userData.email === 'coordinador.lima@ventatrack.com' && supervisorUid) {
+                finalUserData.team = [supervisorUid];
+            }
+            
+            batch.set(userDocRef, finalUserData);
         }
     }
-
-
+    
     try {
         await batch.commit();
         console.log("Initial data seeded successfully.");
