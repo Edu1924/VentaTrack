@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -21,7 +20,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth, useFirestore, useCollection } from '@/firebase';
+import { useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { collection, doc, setDoc } from 'firebase/firestore';
 
@@ -56,7 +55,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const firestore = useFirestore();
 
   const usersCollectionRef = React.useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers = [] } = useCollection<User>(usersCollectionRef);
+  const { data: allUsers = [] } = useCollection(useMemoFirebase(() => usersCollectionRef, [usersCollectionRef]));
   
   const form = useForm<z.infer<typeof userCreateSchema>>({
     resolver: zodResolver(userCreateSchema),
