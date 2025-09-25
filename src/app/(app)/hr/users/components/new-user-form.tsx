@@ -34,7 +34,6 @@ const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'C
 const userCreateSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
-  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres."),
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
@@ -64,7 +63,6 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
     defaultValues: {
         name: '',
         email: '',
-        password: '',
         role: 'Executive',
         mesa: '',
         status: 'active',
@@ -88,10 +86,12 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
         toast({ variant: 'destructive', title: 'Error', description: 'Servicios de Firebase no disponibles.' });
         return;
     }
+    
+    const defaultPassword = 'password123';
 
     try {
         // Step 1: Create user in Firebase Auth
-        const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const userCredential = await createUserWithEmailAndPassword(auth, values.email, defaultPassword);
         const newAuthUser = userCredential.user;
 
         // Step 2: Create user profile document in Firestore
@@ -111,7 +111,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
         
         toast({
           title: 'Usuario Creado',
-          description: `El perfil para ${values.name} ha sido creado exitosamente.`,
+          description: `El perfil para ${values.name} ha sido creado. La contraseña inicial es '${defaultPassword}'.`,
         });
         
         onUserAdded();
@@ -157,19 +157,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                 <FormControl>
                     <Input type="email" {...field} placeholder="usuario@example.com" />
                 </FormControl>
-                <FormMessage />
-            </FormItem>
-          )}
-        />
-         <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-                <FormLabel>Contraseña</FormLabel>
-                <FormControl>
-                    <Input type="password" {...field} />
-                </FormControl>
+                 <FormDescription className='text-xs text-muted-foreground'>La contraseña por defecto será 'password123'.</FormDescription>
                 <FormMessage />
             </FormItem>
           )}
