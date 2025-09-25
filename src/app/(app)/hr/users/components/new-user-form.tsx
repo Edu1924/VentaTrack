@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -20,9 +21,9 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { collection, doc, setDoc } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { createUserAction } from '@/app/actions/user-actions';
 
 interface NewUserFormProps {
     onUserAdded: () => void;
@@ -47,12 +48,37 @@ const userCreateSchema = z.object({
     path: ['supervisorId'],
 });
 
+const initialState = {
+  message: '',
+  error: '',
+  fieldErrors: {},
+};
+
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" className="w-full" disabled={pending}>
+            {pending ? (
+                <>
+                <Loader2 className="animate-spin" />
+                Creando Usuario...
+                </>
+            ) : (
+                <>
+                <UserPlus />
+                Crear Usuario
+                </>
+            )}
+        </Button>
+    )
+}
 
 export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
-  const auth = useAuth();
   const firestore = useFirestore();
+
+  const [state, formAction] = useFormState(createUserAction, initialState);
 
   const usersCollectionRef = React.useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: allUsers = [] } = useCollection(useMemoFirebase(() => usersCollectionRef, [usersCollectionRef]));
@@ -75,64 +101,34 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const activeMesas = React.useMemo(() => [...new Set(allUsers.map(u => u.mesa).filter(Boolean))], [allUsers]);
 
   React.useEffect(() => {
-    if (watchedRole !== 'Executive') {
+    if (watchedRole !== 'Executive' && form.getValues('supervisorId') !== 'none') {
       form.setValue('supervisorId', 'none');
     }
   }, [watchedRole, form]);
 
-  async function onSubmit(values: z.infer<typeof userCreateSchema>) {
-    if (!firestore || !auth) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Servicios de Firebase no disponibles.' });
-        return;
+  React.useEffect(() => {
+    if (state.message) {
+      toast({
+        title: 'Usuario Creado',
+        description: state.message,
+      });
+      onUserAdded();
+      form.reset();
     }
-    
-    const defaultPassword = 'password123';
-
-    try {
-        // Step 1: Create user in Firebase Auth
-        const userCredential = await createUserWithEmailAndPassword(auth, values.email, defaultPassword);
-        const newAuthUser = userCredential.user;
-
-        // Step 2: Create user profile document in Firestore
-        const newUserProfile: Omit<User, 'id'> = {
-            name: values.name,
-            email: values.email,
-            avatarUrl: `https://picsum.photos/seed/${values.email}/100/100`,
-            role: values.role,
-            mesa: values.mesa,
-            status: values.status,
-            supervisorId: values.role === 'Executive' ? values.supervisorId : undefined,
-            startDate: new Date().toISOString(),
-            deaxCode: `DEAX${Date.now().toString().slice(-8)}`,
-        };
-        
-        await setDoc(doc(firestore, "users", newAuthUser.uid), newUserProfile);
-        
-        toast({
-          title: 'Usuario Creado',
-          description: `El perfil para ${values.name} ha sido creado. La contraseña inicial es '${defaultPassword}'.`,
-        });
-        
-        onUserAdded();
-        form.reset();
-
-    } catch (error: any) {
-        console.error("Error creating user:", error);
-        let description = "Ocurrió un error inesperado.";
-        if (error.code === 'auth/email-already-in-use') {
-            description = "Este email ya está registrado.";
-        } else if (error.code === 'auth/weak-password') {
-            description = "La contraseña es demasiado débil.";
-        }
-        toast({ variant: 'destructive', title: 'Error al Crear Usuario', description });
+    if (state.error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error al Crear Usuario',
+        description: state.error,
+      });
     }
-  }
+  }, [state, toast, onUserAdded, form]);
   
   if (!currentUser) return null;
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
+      <form action={formAction} className="space-y-6 py-4">
         <FormField
           control={form.control}
           name="name"
@@ -210,6 +206,19 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
             />
         </div>
 
+         <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+            <FormItem className="hidden">
+                <FormControl>
+                <Input {...field} />
+                </FormControl>
+            </FormItem>
+            )}
+        />
+
+
         {watchedRole === 'Executive' && (
           <FormField
             control={form.control}
@@ -233,19 +242,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
           />
         )}
         
-        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin" />
-              Creando Usuario...
-            </>
-          ) : (
-            <>
-              <UserPlus />
-              Crear Usuario
-            </>
-          )}
-        </Button>
+        <SubmitButton />
       </form>
     </Form>
   );

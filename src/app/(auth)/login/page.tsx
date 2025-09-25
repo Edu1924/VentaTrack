@@ -76,10 +76,14 @@ export default function LoginPage() {
             router.push('/dashboard');
 
         } catch (error: any) {
+            let description = 'El email o la contraseña no son correctos.';
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                description = 'No se encontró un usuario con esas credenciales. Por favor, verifica el email y la contraseña.';
+            }
              toast({
                 variant: 'destructive',
                 title: 'Credenciales Inválidas',
-                description: 'El email o la contraseña no son correctos.',
+                description: description,
             });
             setIsLoading(false);
         }

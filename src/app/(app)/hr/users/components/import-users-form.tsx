@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -8,10 +7,8 @@ import { Input } from '@/components/ui/input';
 import { UploadCloud, Loader2, Download, AlertTriangle } from 'lucide-react';
 import Papa, { unparse } from 'papaparse';
 import type { User, UserRole } from '@/lib/types';
-import { useAuth, useFirestore } from '@/firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { collection, doc, setDoc, writeBatch } from 'firebase/firestore';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { createUserAction } from '@/app/actions/user-actions';
 
 interface ImportUsersFormProps {
     onUsersImported: () => void;
@@ -22,8 +19,6 @@ const REQUIRED_COLUMNS = ['name', 'email', 'deaxCode', 'role', 'mesa'];
 
 export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUsersFormProps) {
     const { toast } = useToast();
-    const auth = useAuth();
-    const firestore = useFirestore();
     const [file, setFile] = React.useState<File | null>(null);
     const [fileName, setFileName] = React.useState<string>('');
     const [isProcessing, setIsProcessing] = React.useState(false);
@@ -81,8 +76,8 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
     };
 
     const processAndImport = () => {
-        if (!file || !firestore || !auth) {
-            toast({ variant: 'destructive', title: 'Error', description: !file ? 'No hay archivo seleccionado.' : 'Servicios de Firebase no están disponibles.' });
+        if (!file) {
+            toast({ variant: 'destructive', title: 'Error', description: 'No hay archivo seleccionado.' });
             return;
         }
 
@@ -114,64 +109,51 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                     return;
                 }
                 
-                const batch = writeBatch(firestore);
                 let usersProcessed = 0;
-                const defaultPassword = 'password123';
-
+                let errorsEncountered = 0;
+                
                 for (const row of (results.data as any[])) {
-                    try {
-                        const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
-                        
-                        // Step 1: Create user in Firebase Auth
-                        const userCredential = await createUserWithEmailAndPassword(auth, row.email, defaultPassword);
-                        const newAuthUser = userCredential.user;
+                    const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
 
-                        // Step 2: Create user profile document in Firestore
-                        const newUserProfile: Omit<User, 'id'> = {
-                            name: row.name,
-                            email: row.email,
-                            avatarUrl: `https://picsum.photos/seed/${row.email}/100/100`,
-                            role: row.role as UserRole,
-                            status: 'active',
-                            mesa: row.mesa,
-                            deaxCode: row.deaxCode,
-                            supervisorId: supervisor?.id,
-                            startDate: new Date().toISOString(),
-                        };
-                        
-                        const userDocRef = doc(firestore, "users", newAuthUser.uid);
-                        batch.set(userDocRef, newUserProfile);
-                        usersProcessed++;
-
-                    } catch (e: any) {
-                         let errorMessage = `No se pudo procesar la fila para el email ${row.email}.`;
-                         if (e.code === 'auth/email-already-in-use') {
-                             errorMessage += ' El email ya existe.';
-                         }
-                         console.error(`Failed to process row:`, row, e);
-                         toast({ variant: 'destructive', title: 'Error en Fila', description: errorMessage, duration: 5000 });
+                    const formData = new FormData();
+                    formData.append('name', row.name);
+                    formData.append('email', row.email);
+                    formData.append('role', row.role);
+                    formData.append('mesa', row.mesa);
+                    formData.append('status', 'active');
+                    if (supervisor) {
+                        formData.append('supervisorId', supervisor.id);
                     }
-                }
 
-                try {
-                    await batch.commit();
-                    if (usersProcessed > 0) {
-                        toast({
-                            title: '¡Importación Exitosa!',
-                            description: `Se han creado ${usersProcessed} nuevos usuarios. La contraseña por defecto es 'password123'.`
-                        });
-                        onUsersImported();
-                    } else {
+                    const result = await createUserAction(null, formData);
+
+                    if (result?.error) {
+                        errorsEncountered++;
                         toast({
                             variant: 'destructive',
-                            title: 'Importación Fallida',
-                            description: 'No se crearon nuevos usuarios. Revisa los errores y el archivo CSV.'
+                            title: `Error en fila: ${row.email}`,
+                            description: result.error,
+                            duration: 5000,
                         });
+                    } else {
+                        usersProcessed++;
                     }
-                } catch (e) {
-                     toast({ variant: 'destructive', title: 'Error al Guardar en Lote', description: 'No se pudieron guardar los perfiles en la base de datos.' });
                 }
 
+
+                if (usersProcessed > 0) {
+                    toast({
+                        title: 'Importación Completa',
+                        description: `Se han creado ${usersProcessed} nuevos usuarios. ${errorsEncountered > 0 ? `${errorsEncountered} filas tuvieron errores.` : ''}`
+                    });
+                    onUsersImported();
+                } else {
+                     toast({
+                        variant: 'destructive',
+                        title: 'Importación Fallida',
+                        description: 'No se crearon nuevos usuarios. Revisa los errores y el archivo CSV.'
+                    });
+                }
 
                 // Reset state
                 setFile(null);
@@ -190,11 +172,11 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
 
     return (
         <div className="space-y-6 py-4">
-            <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Advertencia Importante</AlertTitle>
-                <AlertDescription>
-                    La creación de usuarios masiva desde el navegador es un proceso lento y puede fallar si se excede el límite de peticiones de la API de Firebase. Para grandes cantidades de usuarios, se recomienda usar una función de backend (Firebase Functions).
+            <Alert variant="default" className="bg-blue-50 border-blue-200">
+                <AlertTriangle className="h-4 w-4 text-blue-600" />
+                <AlertTitle className="text-blue-800">Proceso Asíncrono</AlertTitle>
+                <AlertDescription className="text-blue-700">
+                    La creación de usuarios masiva se realiza en el servidor. El proceso puede tomar unos momentos. Recibirás una notificación por cada usuario que no se pueda crear.
                 </AlertDescription>
             </Alert>
             <div className="space-y-2">
