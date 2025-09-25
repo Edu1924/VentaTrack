@@ -113,7 +113,7 @@ export function Nav() {
                 alt="Evang Logo"
                 width={150}
                 height={40}
-                unoptimized
+                priority
               />
         </Link>
     </div>
