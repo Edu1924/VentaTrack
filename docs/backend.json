@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "AttendanceRecord": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AttendanceRecord",
+      "type": "object",
+      "description": "Represents an attendance record submitted by a user, including location data and photo.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the attendance record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who submitted the attendance record. (Relationship: User 1:N AttendanceRecord)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the attendance was recorded.",
+          "format": "date-time"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of the location where attendance was recorded."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of the location where attendance was recorded."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the location where attendance was recorded."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL of the photo uploaded for attendance."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "timestamp",
+        "latitude",
+        "longitude",
+        "address",
+        "photoUrl"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user in the system (e.g., 'executive', 'supervisor', 'sales rep')."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "role"
+      ]
+    },
+    "PosPerformance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PosPerformance",
+      "type": "object",
+      "description": "Represents the performance data for a POS device.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the POS performance record."
+        },
+        "merchantId": {
+          "type": "string",
+          "description": "Merchant ID associated with the POS device."
+        },
+        "numSerie": {
+          "type": "string",
+          "description": "Serial number of the POS device."
+        },
+        "producto": {
+          "type": "string",
+          "description": "Product type associated with the POS device."
+        },
+        "oferta": {
+          "type": "number",
+          "description": "Offer associated with the POS device."
+        },
+        "nbrComercial": {
+          "type": "string",
+          "description": "Commercial name associated with the POS device."
+        },
+        "gpvM0": {
+          "type": "number",
+          "description": "Gross Payment Volume for month 0."
+        },
+        "trxM0": {
+          "type": "number",
+          "description": "Number of transactions for month 0."
+        },
+        "gpvM015d": {
+          "type": "number",
+          "description": "Gross Payment Volume for the first 15 days of month 0."
+        },
+        "trxM015d": {
+          "type": "number",
+          "description": "Number of transactions for the first 15 days of month 0."
+        },
+        "gpvM1": {
+          "type": "number",
+          "description": "Gross Payment Volume for month 1."
+        },
+        "trxM1": {
+          "type": "number",
+          "description": "Number of transactions for month 1."
+        },
+        "gpvM2": {
+          "type": "number",
+          "description": "Gross Payment Volume for month 2."
+        },
+        "trxM2": {
+          "type": "number",
+          "description": "Number of transactions for month 2."
+        },
+        "gpvM3": {
+          "type": "number",
+          "description": "Gross Payment Volume for month 3."
+        },
+        "trxM3": {
+          "type": "number",
+          "description": "Number of transactions for month 3."
+        },
+        "executiveId": {
+          "type": "string",
+          "description": "Reference to the Executive assigned to track the POS device. (Relationship: User 1:N PosPerformance)"
+        }
+      },
+      "required": [
+        "id",
+        "merchantId",
+        "numSerie",
+        "producto",
+        "oferta",
+        "nbrComercial",
+        "gpvM0",
+        "trxM0",
+        "gpvM015d",
+        "trxM015d",
+        "gpvM1",
+        "trxM1",
+        "gpvM2",
+        "trxM2",
+        "gpvM3",
+        "trxM3",
+        "executiveId"
+      ]
+    },
+    "Lead": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lead",
+      "type": "object",
+      "description": "Represents a business prospect (lead) visited by a sales representative.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the lead."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User (sales representative) who visited the lead. (Relationship: User 1:N Lead)"
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Name of the business prospect."
+        },
+        "contactName": {
+          "type": "string",
+          "description": "Name of the contact person at the business."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the business."
+        },
+        "visitDate": {
+          "type": "string",
+          "description": "Date when the lead was visited.",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes or observations from the visit."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "businessName",
+        "contactName",
+        "address",
+        "visitDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/attendanceRecords/{recordId}",
+        "definition": {
+          "entityName": "AttendanceRecord",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceRecord"
+          },
+          "description": "Stores attendance records for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "recordId",
+              "description": "Unique identifier for the attendance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{executiveId}/posPerformances/{posId}",
+        "definition": {
+          "entityName": "PosPerformance",
+          "schema": {
+            "$ref": "#/backend/entities/PosPerformance"
+          },
+          "description": "Stores POS performance data for each executive. Includes denormalized 'executiveId' for authorization independence.",
+          "params": [
+            {
+              "name": "executiveId",
+              "description": "Unique identifier for the executive."
+            },
+            {
+              "name": "posId",
+              "description": "Unique identifier for the POS performance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/leads/{leadId}",
+        "definition": {
+          "entityName": "Lead",
+          "schema": {
+            "$ref": "#/backend/entities/Lead"
+          },
+          "description": "Stores lead data for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "leadId",
+              "description": "Unique identifier for the lead."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the VentaTrack application's requirements, emphasizing security, scalability, and ease of querying. The key principle is **Authorization Independence**, achieved through data denormalization.  User-owned data is organized under `/users/{userId}`. Attendance records and POS Performance are structured this way, ensuring that access control can be enforced efficiently without requiring complex `get()` calls in security rules.\n\nThe application requirements are covered by the following structure:\n\n1.  **/users/{userId}**: Stores user profiles.\n2.  **/users/{userId}/attendanceRecords/{recordId}**: Stores attendance records for each user. The `userId` is duplicated in each attendance record to ensure authorization independence.  This supports simple, secure `list` operations (QAPs) for a user's attendance records.\n3.  **/users/{executiveId}/posPerformances/{posId}**: Stores POS performance data, ensuring each executive can only access their assigned POS device data. The `executiveId` is duplicated in each `PosPerformance` record to ensure authorization independence and simple filtering.\n4.  **/users/{userId}/leads/{leadId}**: Stores leads data created by sales reps. The `userId` is duplicated in each lead record to ensure authorization independence and simple filtering. This supports secure `list` operations.\n\nThis structure enables secure and efficient querying based on user roles and ownership, as all necessary authorization data is readily available within each document, preventing reliance on hierarchical authorization dependencies."
+  }
+}
