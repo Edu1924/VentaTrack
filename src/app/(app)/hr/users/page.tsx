@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -27,7 +26,7 @@ import { NewUserForm } from './components/new-user-form';
 import { ImportUsersForm } from './components/import-users-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, updateDoc } from 'firebase/firestore';
 
 const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
@@ -38,7 +37,7 @@ export default function HrUsersPage() {
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
   
-  const usersCollectionRef = useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: users = [], isLoading } = useCollection<User>(usersCollectionRef);
 
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
