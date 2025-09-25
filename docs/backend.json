@@ -10,13 +10,9 @@
           "type": "string",
           "description": "Unique identifier for the user."
         },
-        "firstName": {
+        "name": {
           "type": "string",
-          "description": "First name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "Last name of the user."
+          "description": "Full name of the user."
         },
         "email": {
           "type": "string",
@@ -30,8 +26,7 @@
       },
       "required": [
         "id",
-        "firstName",
-        "lastName",
+        "name",
         "email",
         "role"
       ]
@@ -368,3 +363,5 @@
     "reasoning": "The Firestore structure is designed to optimize security, scalability, and debuggability, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs.  It leverages denormalization to avoid `get()` calls in security rules, ensuring atomic operations and simplifying debugging.\n\n**Authorization Independence:**\n*   User data and associated entities (PosDevices, AttendanceRecords, Prospects, Commissions, and PosPerformance) are structured under the `/users/{userId}` path.  This establishes clear ownership based on the `userId` and enables path-based security rules. The `PosDevice` entity includes `userId` to establish ownership, allowing direct rule evaluation. The `PosPerformance` entity includes `posDeviceId`, enabling collection group queries while still ensuring that security rules can validate `userId` via the parent `PosDevice` document.\n\n**Structural Segregation:**\n*   The structure segregates data with different access needs.  Each user's data is stored under their respective `/users/{userId}` path, enforcing a consistent security posture.  This prevents mixing public and private data within the same collection.\n\n**Access Modeling:**\n*   Path-based ownership is the primary access model, used for all user-owned data.  This simplifies security rules and improves efficiency.\n\n**QAPs (Rules are not Filters):**\n*   The structure is designed to support secure `list` operations. Because all user-specific data is stored under `/users/{userId}`, listing operations are naturally scoped to the authenticated user. For collection group queries like listing all `PosPerformance` records, the security rules will validate the parent `PosDevice` to ensure the accessing user has the correct access rights. Because `PosPerformance` contains the `posDeviceId` and `PosDevice` contains the `userId`, a collection group query will check the `userId` is the same as the authenticated user, thus preventing unauthorized `list` operations.\n\n**Invariants:**\n*   The structure supports data integrity by associating all relevant data with the user's ID, making it straightforward to enforce constraints on ownership, timestamps, and denormalized data."
   }
 }
+
+    
