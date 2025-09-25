@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { doc, serverTimestamp, Firestore } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -34,11 +34,11 @@ export function useLogo() {
 
 /**
  * Uploads a new logo to Firebase Storage and updates the URL in Firestore.
+ * @param firestore The Firestore instance.
  * @param file The logo file to upload.
  */
-export async function uploadLogo(file: File): Promise<void> {
+export async function uploadLogo(firestore: Firestore, file: File): Promise<void> {
     const storage = getStorage();
-    const firestore = useFirestore();
 
     if (!firestore) {
         throw new Error("Firestore is not initialized.");

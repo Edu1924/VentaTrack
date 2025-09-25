@@ -13,9 +13,11 @@ import { Save, Mail, PlusCircle, ShieldCheck, KeyRound, Bot, Table as TableIcon,
 import { useRouter } from 'next/navigation';
 import { uploadLogo, useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
+import { useFirestore } from '@/firebase';
 
 function LogoSettingsCard() {
     const { toast } = useToast();
+    const firestore = useFirestore();
     const { logoUrl, isLoading: isLogoLoading } = useLogo();
     const [newLogoFile, setNewLogoFile] = React.useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
@@ -51,7 +53,7 @@ function LogoSettingsCard() {
 
         setIsUploading(true);
         try {
-            await uploadLogo(newLogoFile);
+            await uploadLogo(firestore, newLogoFile);
             toast({
                 title: '¡Logo actualizado!',
                 description: 'El nuevo logo se mostrará en toda la aplicación en breve.',
