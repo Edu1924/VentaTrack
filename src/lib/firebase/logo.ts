@@ -3,10 +3,9 @@
 
 import { useState, useEffect } from 'react';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
-import { doc, serverTimestamp, Firestore } from 'firebase/firestore';
+import { doc, serverTimestamp, Firestore, setDoc } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { LogoConfig } from '@/lib/types';
 
 
@@ -48,10 +47,10 @@ export async function uploadLogo(firestore: Firestore, file: File): Promise<void
     const storageRef = ref(storage, `logos/app-logo/${file.name}`);
 
     try {
-        // Upload the file
+        // Upload the file and wait for it to complete
         const snapshot = await uploadBytes(storageRef, file);
         
-        // Get the public URL
+        // Get the public URL and wait for it
         const downloadURL = await getDownloadURL(snapshot.ref);
 
         // Get a reference to the Firestore document
@@ -63,11 +62,15 @@ export async function uploadLogo(firestore: Firestore, file: File): Promise<void
             updatedAt: serverTimestamp(),
         };
 
-        // Save the URL to Firestore using the non-blocking update
-        setDocumentNonBlocking(logoConfigRef, logoData, { merge: true });
+        // Save the URL to Firestore and wait for the operation to complete
+        await setDoc(logoConfigRef, logoData, { merge: true });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error uploading file and updating Firestore:", error);
-        throw error;
+        // Re-throw a more user-friendly error
+        if (error.code === 'storage/unauthorized') {
+            throw new Error('No tienes permiso para subir archivos. Revisa las reglas de seguridad de Firebase Storage.');
+        }
+        throw new Error(error.message || "An unknown error occurred during upload.");
     }
 }

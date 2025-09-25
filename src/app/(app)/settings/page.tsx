@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useDashboard } from '@/app/(app)/layout';
-import { Save, Mail, PlusCircle, ShieldCheck, KeyRound, Bot, Table as TableIcon, UploadCloud, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Save, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { uploadLogo, useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
@@ -59,12 +59,12 @@ function LogoSettingsCard() {
                 description: 'El nuevo logo se mostrará en toda la aplicación en breve.',
             });
             setNewLogoFile(null);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error uploading logo:', error);
             toast({
                 variant: 'destructive',
                 title: 'Error al subir el logo',
-                description: 'Hubo un problema al guardar el nuevo logo. Inténtalo de nuevo.',
+                description: error.message || 'Hubo un problema al guardar el nuevo logo. Revisa las reglas de Storage e inténtalo de nuevo.',
             });
         } finally {
             setIsUploading(false);
@@ -92,7 +92,7 @@ function LogoSettingsCard() {
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="logo-upload">Subir Nuevo Logo</Label>
-                    <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/svg+xml" onChange={handleFileChange} />
+                    <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/svg+xml, image/webp, image/gif" onChange={handleFileChange} />
                     <p className="text-xs text-muted-foreground">Recomendado: archivo PNG o SVG con fondo transparente.</p>
                 </div>
                 <Button onClick={handleSaveLogo} disabled={isUploading || !newLogoFile}>
@@ -117,10 +117,14 @@ export default function SettingsPage() {
         }
         if (!user) { // No user found after loading
             router.push('/login');
+            return;
+        }
+        if (user.role !== 'Administrator') {
+            router.push('/dashboard');
         }
     }, [user, router]);
 
-    if (!user) {
+    if (!user || user.role !== 'Administrator') {
         return (
              <div className="flex min-h-0 flex-1 flex-col">
                 <Header title="Configuración" />
@@ -135,21 +139,16 @@ export default function SettingsPage() {
         );
     }
   
-    const isAdministrator = user.role === 'Administrator';
-
     return (
         <div className="flex min-h-0 flex-1 flex-col">
             <Header title="Configuración" />
             <div className="flex-1 space-y-6 p-4 md:p-6">
                 <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-2">
-                     {isAdministrator && (
-                        <div className="space-y-6">
-                           <LogoSettingsCard />
-                        </div>
-                    )}
+                    <div className="space-y-6">
+                        <LogoSettingsCard />
+                    </div>
                 </div>
             </div>
         </div>
     );
 }
-
