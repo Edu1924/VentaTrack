@@ -38,7 +38,7 @@ export default function HrUsersPage() {
   const firestore = useFirestore();
   
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: users = [], isLoading } = useCollection<User>(usersCollectionRef);
+  const { data: users, isLoading } = useCollection<User>(usersCollectionRef);
 
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
@@ -97,10 +97,14 @@ export default function HrUsersPage() {
     }
   };
   
-  const allMesas = useMemo(() => [...new Set(users.map(u => u.mesa).filter(Boolean))], [users]);
+  const allMesas = useMemo(() => {
+    if (!users) return [];
+    return [...new Set(users.map(u => u.mesa).filter(Boolean))]
+  }, [users]);
 
 
   const filteredUsers = useMemo(() => {
+    if (!users) return [];
     return users.filter(user => {
       const roleMatch = roleFilter === 'all' || user.role === roleFilter;
       const mesaMatch = mesaFilter === 'all' || user.mesa === mesaFilter;
@@ -110,6 +114,7 @@ export default function HrUsersPage() {
   }, [users, roleFilter, mesaFilter, statusFilter]);
 
   const userCounts = useMemo(() => {
+    if (!users) return { totalUsers: 0, totalExecutives: 0, executivesByMesa: [] };
     const totalUsers = users.length;
     const totalExecutives = users.filter(u => u.role === 'Executive').length;
     const executivesByMesa = allMesas
@@ -161,8 +166,8 @@ export default function HrUsersPage() {
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-x-4 gap-y-1">
                         {userCounts.executivesByMesa.length > 0 ? userCounts.executivesByMesa.map(mesa => (
-                            <div key={mesa.name} className="text-sm text-muted-foreground">
-                                <span className="font-semibold text-foreground">{mesa.name}:</span> {mesa.count}
+                            <div key={mesa} className="text-sm text-muted-foreground">
+                                <span className="font-semibold text-foreground">{mesa}:</span> {mesa.count}
                             </div>
                         )) : <p className="text-sm text-muted-foreground">No hay ejecutivos asignados a mesas.</p>}
                     </CardContent>
@@ -318,7 +323,7 @@ export default function HrUsersPage() {
             <DialogTitle className="font-headline">Importar Usuarios desde CSV</DialogTitle>
             <DialogDescription>Sube un archivo CSV con las columnas requeridas para añadir usuarios masivamente.</DialogDescription>
           </DialogHeader>
-          <ImportUsersForm onUsersImported={() => setIsImportDialogOpen(false)} allCurrentUsers={users} />
+          <ImportUsersForm onUsersImported={() => setIsImportDialogOpen(false)} allCurrentUsers={users || []} />
         </DialogContent>
       </Dialog>
 
