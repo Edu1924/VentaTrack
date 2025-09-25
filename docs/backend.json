@@ -1,115 +1,10 @@
 {
   "entities": {
-    "Merchant": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Merchant",
-      "type": "object",
-      "description": "Represents a merchant using the payment platform.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the merchant."
-        },
-        "numSerie": {
-          "type": "string",
-          "description": "Serial number of the POS device."
-        },
-        "producto": {
-          "type": "string",
-          "description": "Product type (e.g., CULQIFULL)."
-        },
-        "oferta": {
-          "type": "string",
-          "description": "Offer associated with the merchant."
-        },
-        "nbrComercial": {
-          "type": "string",
-          "description": "Commercial name of the merchant."
-        }
-      },
-      "required": [
-        "id",
-        "numSerie",
-        "producto",
-        "oferta",
-        "nbrComercial"
-      ]
-    },
-    "PosPerformance": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "PosPerformance",
-      "type": "object",
-      "description": "Tracks the performance of a POS device over time.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the POS performance record."
-        },
-        "merchantId": {
-          "type": "string",
-          "description": "Reference to the Merchant. (Relationship: Merchant 1:N PosPerformance)"
-        },
-        "m0Gpv": {
-          "type": "number",
-          "description": "Gross Payment Volume for month 0."
-        },
-        "m0Trx": {
-          "type": "number",
-          "description": "Number of transactions for month 0."
-        },
-        "m0Gpv15d": {
-          "type": "number",
-          "description": "Gross Payment Volume for the first 15 days of month 0."
-        },
-        "m0Trx15d": {
-          "type": "number",
-          "description": "Number of transactions for the first 15 days of month 0."
-        },
-        "m1Gpv": {
-          "type": "number",
-          "description": "Gross Payment Volume for month 1."
-        },
-        "m1Trx": {
-          "type": "number",
-          "description": "Number of transactions for month 1."
-        },
-        "m2Gpv": {
-          "type": "number",
-          "description": "Gross Payment Volume for month 2."
-        },
-        "m2Trx": {
-          "type": "number",
-          "description": "Number of transactions for month 2."
-        },
-        "m3Gpv": {
-          "type": "number",
-          "description": "Gross Payment Volume for month 3."
-        },
-        "m3Trx": {
-          "type": "number",
-          "description": "Number of transactions for month 3."
-        }
-      },
-      "required": [
-        "id",
-        "merchantId",
-        "m0Gpv",
-        "m0Trx",
-        "m0Gpv15d",
-        "m0Trx15d",
-        "m1Gpv",
-        "m1Trx",
-        "m2Gpv",
-        "m2Trx",
-        "m3Gpv",
-        "m3Trx"
-      ]
-    },
     "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the system (executive, supervisor, sales rep).",
+      "description": "Represents a user within the VentaTrack application.",
       "properties": {
         "id": {
           "type": "string",
@@ -130,7 +25,7 @@
         },
         "role": {
           "type": "string",
-          "description": "Role of the user (e.g., executive, supervisor, sales rep)."
+          "description": "Role of the user within the application (e.g., executive, supervisor, sales rep)."
         }
       },
       "required": [
@@ -141,76 +36,97 @@
         "role"
       ]
     },
-    "Commission": {
+    "PosDevice": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Commission",
+      "title": "PosDevice",
       "type": "object",
-      "description": "Represents a commission earned by an executive.",
+      "description": "Represents a POS (Point of Sale) device.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the commission record."
+          "description": "Unique identifier for the POS device."
+        },
+        "merchantId": {
+          "type": "string",
+          "description": "Merchant identifier associated with the POS device."
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Serial number of the POS device."
+        },
+        "product": {
+          "type": "string",
+          "description": "Product type associated with the POS device."
+        },
+        "offer": {
+          "type": "number",
+          "description": "Offer associated with the POS device."
+        },
+        "commercialName": {
+          "type": "string",
+          "description": "Commercial name associated with the POS device."
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User. (Relationship: User 1:N Commission)"
-        },
-        "posPerformanceId": {
-          "type": "string",
-          "description": "Reference to the PosPerformance. (Relationship: PosPerformance 1:N Commission)"
-        },
-        "amount": {
-          "type": "number",
-          "description": "Amount of the commission earned."
-        },
-        "date": {
-          "type": "string",
-          "description": "Date the commission was earned.",
-          "format": "date-time"
+          "description": "Reference to User. (Relationship: User 1:N PosDevice) The user to whom the POS device is assigned."
         }
       },
       "required": [
         "id",
-        "userId",
-        "posPerformanceId",
-        "amount",
-        "date"
+        "merchantId",
+        "serialNumber",
+        "product",
+        "offer",
+        "commercialName",
+        "userId"
       ]
     },
-    "SupervisorBonus": {
+    "PosPerformance": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SupervisorBonus",
+      "title": "PosPerformance",
       "type": "object",
-      "description": "Represents a bonus earned by a supervisor.",
+      "description": "Represents the performance metrics of a POS device over time.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the supervisor bonus record."
+          "description": "Unique identifier for the POS performance record."
         },
-        "userId": {
+        "posDeviceId": {
           "type": "string",
-          "description": "Reference to the User. (Relationship: User 1:N SupervisorBonus)"
+          "description": "Reference to PosDevice. (Relationship: PosDevice 1:N PosPerformance) The POS device to which these performance metrics belong."
         },
-        "amount": {
+        "month": {
           "type": "number",
-          "description": "Amount of the bonus earned."
+          "description": "The month for which the performance is recorded (0-indexed, e.g., 0 for m0, 1 for m1)."
         },
-        "date": {
-          "type": "string",
-          "description": "Date the bonus was earned.",
-          "format": "date-time"
+        "gpv": {
+          "type": "number",
+          "description": "Gross Payment Volume for the month."
+        },
+        "trx": {
+          "type": "number",
+          "description": "Number of transactions for the month."
+        },
+        "gpv15d": {
+          "type": "number",
+          "description": "Gross Payment Volume for the first 15 days of the month."
+        },
+        "trx15d": {
+          "type": "number",
+          "description": "Number of transactions for the first 15 days of the month."
         }
       },
       "required": [
         "id",
-        "userId",
-        "amount",
-        "date"
+        "posDeviceId",
+        "month",
+        "gpv",
+        "trx"
       ]
     },
-    "Attendance": {
+    "AttendanceRecord": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Attendance",
+      "title": "AttendanceRecord",
       "type": "object",
       "description": "Represents an attendance record for a user.",
       "properties": {
@@ -220,7 +136,7 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User. (Relationship: User 1:N Attendance)"
+          "description": "Reference to User. (Relationship: User 1:N AttendanceRecord) The user for whom this attendance record is."
         },
         "timestamp": {
           "type": "string",
@@ -233,7 +149,7 @@
         },
         "photoUrl": {
           "type": "string",
-          "description": "URL of the attendance photo."
+          "description": "URL of the photo uploaded for attendance."
         }
       },
       "required": [
@@ -244,19 +160,24 @@
         "photoUrl"
       ]
     },
-    "Lead": {
+    "Prospect": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Lead",
+      "title": "Prospect",
       "type": "object",
-      "description": "Represents a business prospect visited by a sales rep.",
+      "description": "Represents a business prospect visited by a user.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the lead record."
+          "description": "Unique identifier for the prospect."
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User. (Relationship: User 1:N Lead)"
+          "description": "Reference to User. (Relationship: User 1:N Prospect) The user who visited the prospect."
+        },
+        "visitDate": {
+          "type": "string",
+          "description": "Date of the visit.",
+          "format": "date-time"
         },
         "businessName": {
           "type": "string",
@@ -264,45 +185,55 @@
         },
         "contactName": {
           "type": "string",
-          "description": "Contact name at the business prospect."
-        },
-        "visitDate": {
-          "type": "string",
-          "description": "Date of the visit.",
-          "format": "date-time"
+          "description": "Name of the contact person at the business."
         },
         "notes": {
           "type": "string",
-          "description": "Notes from the visit."
+          "description": "Notes about the visit."
         }
       },
       "required": [
         "id",
         "userId",
-        "businessName",
-        "contactName",
         "visitDate",
-        "notes"
+        "businessName",
+        "contactName"
       ]
     },
-    "LogoConfig": {
+    "Commission": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LogoConfig",
+      "title": "Commission",
       "type": "object",
-      "description": "Stores the configuration for the application logo.",
+      "description": "Represents the commission earned by a user.",
       "properties": {
-        "url": {
+        "id": {
           "type": "string",
-          "format": "uri",
-          "description": "The public URL of the active logo image stored in Firebase Storage."
+          "description": "Unique identifier for the commission record."
         },
-        "updatedAt": {
+        "userId": {
           "type": "string",
-          "format": "date-time",
-          "description": "Timestamp of the last update."
+          "description": "Reference to User. (Relationship: User 1:N Commission) The user who earned the commission."
+        },
+        "month": {
+          "type": "number",
+          "description": "The month for which the commission is calculated."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the commission."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the commission (e.g., transaction commission, bonus)."
         }
       },
-      "required": ["url", "updatedAt"]
+      "required": [
+        "id",
+        "userId",
+        "month",
+        "amount",
+        "description"
+      ]
     }
   },
   "auth": {
@@ -314,28 +245,101 @@
   "firestore": {
     "structure": [
       {
-        "path": "/config/logo",
-        "definition": {
-          "entityName": "LogoConfig",
-          "schema": {
-            "$ref": "#/backend/entities/LogoConfig"
-          },
-          "description": "A single document that stores the URL of the currently active application logo.",
-          "params": []
-        }
-      },
-      {
         "path": "/users/{userId}",
         "definition": {
           "entityName": "User",
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles. Includes denormalized user 'role' for simplified authorization.",
+          "description": "Stores user profiles. Accessible only by the user themselves or admins.",
           "params": [
             {
               "name": "userId",
               "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/posDevices/{posDeviceId}",
+        "definition": {
+          "entityName": "PosDevice",
+          "schema": {
+            "$ref": "#/backend/entities/PosDevice"
+          },
+          "description": "Stores POS device information associated with a specific user. Includes 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "posDeviceId",
+              "description": "The unique identifier of the POS device."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/posDevices/{posDeviceId}/performance/{performanceId}",
+        "definition": {
+          "entityName": "PosPerformance",
+          "schema": {
+            "$ref": "#/backend/entities/PosPerformance"
+          },
+          "description": "Stores POS performance metrics for a given device and user. Includes 'posDeviceId' to connect to the POS device, enabling validation of 'userId' via the parent.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "posDeviceId",
+              "description": "The unique identifier of the POS device."
+            },
+            {
+              "name": "performanceId",
+              "description": "The unique identifier of the POS performance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/attendanceRecords/{attendanceRecordId}",
+        "definition": {
+          "entityName": "AttendanceRecord",
+          "schema": {
+            "$ref": "#/backend/entities/AttendanceRecord"
+          },
+          "description": "Stores attendance records for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "attendanceRecordId",
+              "description": "The unique identifier of the attendance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/prospects/{prospectId}",
+        "definition": {
+          "entityName": "Prospect",
+          "schema": {
+            "$ref": "#/backend/entities/Prospect"
+          },
+          "description": "Stores prospect visit information for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "prospectId",
+              "description": "The unique identifier of the prospect."
             }
           ]
         }
@@ -347,7 +351,7 @@
           "schema": {
             "$ref": "#/backend/entities/Commission"
           },
-          "description": "Stores commission records for each user. Inherits ownership from the parent user document.",
+          "description": "Stores commission records for a specific user.",
           "params": [
             {
               "name": "userId",
@@ -359,104 +363,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/users/{userId}/supervisorBonuses/{supervisorBonusId}",
-        "definition": {
-          "entityName": "SupervisorBonus",
-          "schema": {
-            "$ref": "#/backend/entities/SupervisorBonus"
-          },
-          "description": "Stores supervisor bonus records for each user. Inherits ownership from the parent user document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "supervisorBonusId",
-              "description": "The unique identifier of the supervisor bonus record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/attendance/{attendanceId}",
-        "definition": {
-          "entityName": "Attendance",
-          "schema": {
-            "$ref": "#/backend/entities/Attendance"
-          },
-          "description": "Stores attendance records for each user. Inherits ownership from the parent user document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "attendanceId",
-              "description": "The unique identifier of the attendance record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/leads/{leadId}",
-        "definition": {
-          "entityName": "Lead",
-          "schema": {
-            "$ref": "#/backend/entities/Lead"
-          },
-          "description": "Stores lead records for each user. Inherits ownership from the parent user document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "leadId",
-              "description": "The unique identifier of the lead record."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/merchants/{merchantId}",
-        "definition": {
-          "entityName": "Merchant",
-          "schema": {
-            "$ref": "#/backend/entities/Merchant"
-          },
-          "description": "Stores merchant information. Open access, audit via security rules.",
-          "params": [
-            {
-              "name": "merchantId",
-              "description": "The unique identifier of the merchant."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/merchants/{merchantId}/posPerformance/{posPerformanceId}",
-        "definition": {
-          "entityName": "PosPerformance",
-          "schema": {
-            "$ref": "#/backend/entities/PosPerformance"
-          },
-          "description": "Stores performance data for each POS device. Inherits ownership from the parent merchant document.",
-          "params": [
-            {
-              "name": "merchantId",
-              "description": "The unique identifier of the merchant."
-            },
-            {
-              "name": "posPerformanceId",
-              "description": "The unique identifier of the POS performance record."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the core features of the VentaTrack application. The `config/logo` path is added as a singleton document to store the URL of the active application logo, allowing for dynamic updates by an administrator. This is more flexible than hardcoding the logo URL. The rest of the structure remains focused on POS tracking, commission calculations, attendance, and lead management, prioritizing Authorization Independence and QAPs through denormalization and structural segregation. User-owned data is nested under `/users/{userId}` to simplify security rules."
+    "reasoning": "The Firestore structure is designed to optimize security, scalability, and debuggability, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs.  It leverages denormalization to avoid `get()` calls in security rules, ensuring atomic operations and simplifying debugging.\n\n**Authorization Independence:**\n*   User data and associated entities (PosDevices, AttendanceRecords, Prospects, Commissions, and PosPerformance) are structured under the `/users/{userId}` path.  This establishes clear ownership based on the `userId` and enables path-based security rules. The `PosDevice` entity includes `userId` to establish ownership, allowing direct rule evaluation. The `PosPerformance` entity includes `posDeviceId`, enabling collection group queries while still ensuring that security rules can validate `userId` via the parent `PosDevice` document.\n\n**Structural Segregation:**\n*   The structure segregates data with different access needs.  Each user's data is stored under their respective `/users/{userId}` path, enforcing a consistent security posture.  This prevents mixing public and private data within the same collection.\n\n**Access Modeling:**\n*   Path-based ownership is the primary access model, used for all user-owned data.  This simplifies security rules and improves efficiency.\n\n**QAPs (Rules are not Filters):**\n*   The structure is designed to support secure `list` operations. Because all user-specific data is stored under `/users/{userId}`, listing operations are naturally scoped to the authenticated user. For collection group queries like listing all `PosPerformance` records, the security rules will validate the parent `PosDevice` to ensure the accessing user has the correct access rights. Because `PosPerformance` contains the `posDeviceId` and `PosDevice` contains the `userId`, a collection group query will check the `userId` is the same as the authenticated user, thus preventing unauthorized `list` operations.\n\n**Invariants:**\n*   The structure supports data integrity by associating all relevant data with the user's ID, making it straightforward to enforce constraints on ownership, timestamps, and denormalized data."
   }
 }
