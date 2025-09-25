@@ -83,7 +83,7 @@ export default function LoginPage() {
                   className="mx-auto"
                   priority
                 />
-                <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack by EvangCorp</CardTitle>
+                <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack</CardTitle>
                 <CardDescription>Ingresa tus credenciales para acceder a tu panel de control.</CardDescription>
             </CardHeader>
             <CardContent>
