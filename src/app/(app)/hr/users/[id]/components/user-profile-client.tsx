@@ -4,7 +4,6 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { teamAttendance } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { Header } from '@/components/layout/header';
@@ -21,6 +20,15 @@ import {
     Mail, Phone, MapPin, Building, CalendarDays, KeyRound, 
     Pencil, ShieldCheck, FileText, Award, LogIn, User as UserIcon, Briefcase
 } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+
+
+interface AttendanceRecord {
+    id: string;
+    userId: string;
+    timestamp: string;
+}
 
 interface UserProfileClientPageProps {
     user: User;
@@ -30,6 +38,13 @@ interface UserProfileClientPageProps {
 export default function UserProfileClientPage({ user, supervisor }: UserProfileClientPageProps) {
   const router = useRouter();
   const { user: currentUser } = useDashboard();
+  const firestore = useFirestore();
+
+  const attendanceCollectionRef = useMemoFirebase(
+      () => firestore ? query(collection(firestore, 'attendanceRecords'), where('userId', '==', user.id)) : null,
+      [firestore, user.id]
+  );
+  const { data: userAttendanceRecords } = useCollection<AttendanceRecord>(attendanceCollectionRef);
   
   React.useEffect(() => {
     if (!currentUser) return;
@@ -47,17 +62,10 @@ export default function UserProfileClientPage({ user, supervisor }: UserProfileC
     return false;
   }, [currentUser, user]);
 
-  const userAttendance = React.useMemo(() => {
-    const records: { date: Date, name: string }[] = [];
-    Object.values(teamAttendance).forEach(dayRecords => {
-      dayRecords.forEach(record => {
-        if (record.name === user.name) {
-          records.push(record);
-        }
-      });
-    });
-    return records.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [user]);
+  const sortedAttendance = React.useMemo(() => {
+    if (!userAttendanceRecords) return [];
+    return [...userAttendanceRecords].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }, [userAttendanceRecords]);
 
   const getRoleBadgeVariant = (role: UserRole) => {
     switch (role) {
@@ -116,7 +124,7 @@ export default function UserProfileClientPage({ user, supervisor }: UserProfileC
                 </CardHeader>
                 <CardContent>
                     <div className="relative aspect-video w-full overflow-hidden rounded-md bg-muted flex items-center justify-center">
-                        <Image src="https://picsum.photos/seed/award-banner/600/400" alt="Banner de premio" layout="fill" objectFit="cover" data-ai-hint="certificate award" />
+                        <Image src="https://picsum.photos/seed/award-banner/600/400" alt="Banner de premio" fill objectFit="cover" data-ai-hint="certificate award" />
                         <p className="z-10 text-lg font-bold text-white bg-black/50 p-2 rounded-md">Empleado del Mes</p>
                     </div>
                 </CardContent>
@@ -160,10 +168,10 @@ export default function UserProfileClientPage({ user, supervisor }: UserProfileC
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {userAttendance.length > 0 ? userAttendance.map((record, index) => (
-                                    <TableRow key={index}>
-                                        <TableCell>{formatInTimeZone(record.date, 'UTC', "EEEE, dd 'de' MMMM", { locale: es })}</TableCell>
-                                        <TableCell className="font-mono">{formatInTimeZone(record.date, 'UTC', "HH:mm:ss")}</TableCell>
+                                {sortedAttendance.length > 0 ? sortedAttendance.map((record) => (
+                                    <TableRow key={record.id}>
+                                        <TableCell>{formatInTimeZone(new Date(record.timestamp), 'UTC', "EEEE, dd 'de' MMMM", { locale: es })}</TableCell>
+                                        <TableCell className="font-mono">{formatInTimeZone(new Date(record.timestamp), 'UTC', "HH:mm:ss")}</TableCell>
                                     </TableRow>
                                 )) : (
                                     <TableRow><TableCell colSpan={2} className="text-center">No hay registros de asistencia.</TableCell></TableRow>
