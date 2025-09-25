@@ -1,198 +1,189 @@
 /**
- * @file Firebase Security Rules for VentaTrack Firestore database.
+ * @fileoverview Firestore Security Rules for VentaTrack application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for all data stored under the /users/{userId} path.
- * Only the authenticated user (or potentially an admin - not yet implemented) can create, read, update, or delete their own data.
+ * This ruleset enforces a strict user-ownership model. Each user can only
+ * access their own data. Data is structured under `/users/{userId}` to
+ * simplify rule evaluation and maintain authorization independence. All writes are locked down by default and require user authentication and ownership.
  *
  * Data Structure:
- * All user-specific data (POS devices, attendance records, prospects, commissions, and POS performance) is nested under the /users/{userId} collection.
- * Each document within these subcollections contains a userId field that must match the userId in the path.
+ * All data is nested under `/users/{userId}`, creating a clear hierarchy of
+ * ownership. This includes POS devices, performance metrics, attendance
+ * records, prospects, and commissions.
  *
  * Key Security Decisions:
- *  - Users can only access their own data. There are no shared documents or public collections in the current data model.
- *  - Listing of user-owned documents is allowed by default.
- *
- * Denormalization for Authorization:
- *  - The PosDevice document includes the userId, allowing for direct rule evaluation without additional reads.
- *  - The PosPerformance document includes the posDeviceId, enabling collection group queries while still ensuring that security rules can validate userId via the parent PosDevice document.
+ * - User listing is disallowed to prevent information disclosure.
+ * - Rules are designed to prevent unauthorized access to sensitive data.
+ * - All write operations require authentication.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects user profiles.
+     * @description Checks if the request is made by a signed-in user.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user ID matches the provided user ID.
+     * @param {string} userId - The user ID to compare against the authenticated user's ID.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the authenticated user is the owner of the existing document.
+     * @param {string} userId - The user ID to compare against the authenticated user's ID.
+     */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rules for /users/{userId} documents.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user with matching userId in request data.
-     * @allow (get, list, update, delete) - Authenticated user with matching userId.
-     * @deny (create) - Authenticated user with non-matching userId in request data.
-     * @deny (get, list, update, delete) - Authenticated user with non-matching userId.
+     * @allow (create) Signed-in user creates their own user document.
+     * @deny (create) User attempts to create a document for another user.
+     * @allow (get) Signed-in user reads their own user document.
+     * @deny (get) User attempts to read another user's document.
+     * @allow (update) Signed-in user updates their own user document.
+     * @deny (update) User attempts to update another user's document.
+     * @allow (delete) Signed-in user deletes their own user document.
+     * @deny (delete) User attempts to delete another user's document.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && request.resource.data.id == userId;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects POS device information associated with a specific user.
+     * @description Rules for /users/{userId}/posDevices/{posDeviceId} documents.
      * @path /users/{userId}/posDevices/{posDeviceId}
-     * @allow (create) - Authenticated user with matching userId in request data.
-     * @allow (get, list, update, delete) - Authenticated user with matching userId.
-     * @deny (create) - Authenticated user with non-matching userId in request data.
-     * @deny (get, list, update, delete) - Authenticated user with non-matching userId.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) Signed-in user creates a POS device for themselves.
+     * @deny (create) User attempts to create a POS device for another user.
+     * @allow (get) Signed-in user reads their own POS device document.
+     * @deny (get) User attempts to read another user's POS device document.
+     * @allow (update) Signed-in user updates their own POS device document.
+     * @deny (update) User attempts to update another user's POS device document.
+     * @allow (delete) Signed-in user deletes their own POS device document.
+     * @deny (delete) User attempts to delete another user's POS device document.
+     * @principle Enforces document ownership for writes and validates relational integrity.
      */
     match /users/{userId}/posDevices/{posDeviceId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isSignedIn() && request.resource.data.userId == userId;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects POS performance metrics for a given device and user.
+     * @description Rules for /users/{userId}/posDevices/{posDeviceId}/performance/{performanceId} documents.
      * @path /users/{userId}/posDevices/{posDeviceId}/performance/{performanceId}
-     * @allow (create) - Authenticated user with matching userId in request data.
-     * @allow (get, list, update, delete) - Authenticated user with matching userId.
-     * @deny (create) - Authenticated user with non-matching userId in request data.
-     * @deny (get, list, update, delete) - Authenticated user with non-matching userId.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) Signed-in user creates a POS performance record for their own device.
+     * @deny (create) User attempts to create a POS performance record for another user's device.
+     * @allow (get) Signed-in user reads their own POS performance record.
+     * @deny (get) User attempts to read another user's POS performance record.
+     * @allow (update) Signed-in user updates their own POS performance record.
+     * @deny (update) User attempts to update another user's POS performance record.
+     * @allow (delete) Signed-in user deletes their own POS performance record.
+     * @deny (delete) User attempts to delete another user's POS performance record.
+     * @principle Enforces document ownership for writes and validates relational integrity.
      */
     match /users/{userId}/posDevices/{posDeviceId}/performance/{performanceId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isSignedIn();
+      allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects attendance records for a specific user.
+     * @description Rules for /users/{userId}/attendanceRecords/{attendanceRecordId} documents.
      * @path /users/{userId}/attendanceRecords/{attendanceRecordId}
-     * @allow (create) - Authenticated user with matching userId in request data.
-     * @allow (get, list, update, delete) - Authenticated user with matching userId.
-     * @deny (create) - Authenticated user with non-matching userId in request data.
-     * @deny (get, list, update, delete) - Authenticated user with non-matching userId.
+     * @allow (create) Signed-in user creates an attendance record for themselves.
+     * @deny (create) User attempts to create an attendance record for another user.
+     * @allow (get) Signed-in user reads their own attendance record.
+     * @deny (get) User attempts to read another user's attendance record.
+     * @allow (update) Signed-in user updates their own attendance record.
+     * @deny (update) User attempts to update another user's attendance record.
+     * @allow (delete) Signed-in user deletes their own attendance record.
+     * @deny (delete) User attempts to delete another user's attendance record.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/attendanceRecords/{attendanceRecordId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isSignedIn() && request.resource.data.userId == userId;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects prospect visit information for a specific user.
+     * @description Rules for /users/{userId}/prospects/{prospectId} documents.
      * @path /users/{userId}/prospects/{prospectId}
-     * @allow (create) - Authenticated user with matching userId in request data.
-     * @allow (get, list, update, delete) - Authenticated user with matching userId.
-     * @deny (create) - Authenticated user with non-matching userId in request data.
-     * @deny (get, list, update, delete) - Authenticated user with non-matching userId.
+     * @allow (create) Signed-in user creates a prospect for themselves.
+     * @deny (create) User attempts to create a prospect for another user.
+     * @allow (get) Signed-in user reads their own prospect.
+     * @deny (get) User attempts to read another user's prospect.
+     * @allow (update) Signed-in user updates their own prospect.
+     * @deny (update) User attempts to update another user's prospect.
+     * @allow (delete) Signed-in user deletes their own prospect.
+     * @deny (delete) User attempts to delete another user's prospect.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/prospects/{prospectId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isSignedIn() && request.resource.data.userId == userId;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Protects commission records for a specific user.
+     * @description Rules for /users/{userId}/commissions/{commissionId} documents.
      * @path /users/{userId}/commissions/{commissionId}
-     * @allow (create) - Authenticated user with matching userId in request data.
-     * @allow (get, list, update, delete) - Authenticated user with matching userId.
-     * @deny (create) - Authenticated user with non-matching userId in request data.
-     * @deny (get, list, update, delete) - Authenticated user with non-matching userId.
+     * @allow (create) Signed-in user creates a commission record for themselves.
+     * @deny (create) User attempts to create a commission record for another user.
+     * @allow (get) Signed-in user reads their own commission record.
+     * @deny (get) User attempts to read another user's commission record.
+     * @allow (update) Signed-in user updates their own commission record.
+     * @deny (update) User attempts to update another user's commission record.
+     * @allow (delete) Signed-in user deletes their own commission record.
+     * @deny (delete) User attempts to delete another user's commission record.
      * @principle Enforces document ownership for writes.
      */
     match /users/{userId}/commissions/{commissionId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isSignedIn() && request.resource.data.userId == userId;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for /config/logo documents.
+     * @path /config/logo
+     * @allow (get) Allow public read access.
+     * @deny (create) Deny all create operations.
+     * @deny (update) Deny all update operations.
+     * @deny (delete) Deny all delete operations.
+     * @principle Allows public read access to the logo.
+     */
+    match /config/logo {
+        allow get: if true;
+        allow list: if false;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
     }
   }
 }
