@@ -73,7 +73,7 @@ export default function LoginPage() {
     };
 
     return (
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
             <CardHeader className="text-center space-y-4">
                 <Image
                   src="/evang-logo.png"
@@ -83,7 +83,7 @@ export default function LoginPage() {
                   className="mx-auto"
                   priority
                 />
-                <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack by EvangCorp</CardTitle>
+                <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack</CardTitle>
                 <CardDescription>Ingresa tus credenciales para acceder a tu panel de control.</CardDescription>
             </CardHeader>
             <CardContent>
@@ -124,6 +124,7 @@ export default function LoginPage() {
                             <ReCAPTCHA
                                 sitekey={recaptchaSiteKey}
                                 onChange={setRecaptchaToken}
+                                theme="dark"
                             />
                         </div>
                     )}

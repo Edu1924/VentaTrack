@@ -109,7 +109,7 @@ export function Nav() {
     <div className="p-4">
         <Link href="/dashboard">
              <Image
-                src="/evang-logo-negativo.png"
+                src="/evang-logo.png"
                 alt="Evang Logo"
                 width={150}
                 height={40}
