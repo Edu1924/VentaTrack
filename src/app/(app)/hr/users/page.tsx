@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -50,9 +49,12 @@ export default function HrUsersPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   
   useEffect(() => {
-    if (!currentUser) return;
+    if (currentUser === null) {
+        return; 
+    }
+
     const allowedRoles: UserRole[] = ['HR', 'Administrator'];
-    if (!allowedRoles.includes(currentUser.role)) {
+    if (!currentUser || !allowedRoles.includes(currentUser.role)) {
       router.push('/dashboard');
     }
   }, [currentUser, router]);
@@ -184,7 +186,7 @@ export default function HrUsersPage() {
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   { canImport && (
-                      <Button onClick={() => setIsImportDialogOpen(true)} variant="outline" disabled>
+                      <Button onClick={() => setIsImportDialogOpen(true)} variant="outline">
                         <Upload />
                         Importar (CSV)
                       </Button>
@@ -323,7 +325,7 @@ export default function HrUsersPage() {
           <DialogHeader>
             <DialogTitle className="font-headline">Importar Usuarios desde CSV</DialogTitle>
             <DialogDescription>Sube un archivo CSV con las columnas requeridas para añadir usuarios masivamente.</DialogDescription>
-          </Header>
+          </DialogHeader>
           <ImportUsersForm onUsersImported={() => setIsImportDialogOpen(false)} allCurrentUsers={users || []} />
         </DialogContent>
       </Dialog>
