@@ -90,7 +90,7 @@ export default function LoginPage() {
     return (
         <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
             <CardHeader className="text-center space-y-4">
-                <div className="mx-auto">
+                <div className="mx-auto rounded-md bg-sidebar p-2">
                   <Logo />
                 </div>
                 <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack</CardTitle>
