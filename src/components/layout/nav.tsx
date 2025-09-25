@@ -37,6 +37,7 @@ import {
 import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole } from '@/lib/types';
 import { clearActiveUser } from '@/lib/session';
+import { APP_CONFIG } from '@/config';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
@@ -109,7 +110,7 @@ export function Nav() {
     <div className="p-4">
         <Link href="/dashboard">
              <Image
-                src="/evang-logo.png"
+                src={APP_CONFIG.logoUrl}
                 alt="Evang Logo"
                 width={150}
                 height={40}
