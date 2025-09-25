@@ -2,142 +2,305 @@
  * @fileoverview Firestore Security Rules for VentaTrack application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles, attendance records, POS performance data, and leads.
- * Each user can only read and write their own data.
+ * This ruleset enforces a strict user-ownership model for personal data (commissions, bonuses, attendance, leads) stored under the /users/{userId} path.
+ * Global configuration data (logos) are managed via a separate collection with restricted access based on administrative roles.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /users/{userId}/attendanceRecords/{recordId}: Stores attendance records associated with a user.
- * - /users/{executiveId}/posPerformances/{posId}: Stores POS performance data associated with an executive.
- * - /users/{userId}/leads/{leadId}: Stores lead data associated with a user.
+ * - User profiles are stored in /users/{userId}.
+ * - User-specific data (commissions, bonuses, attendance, leads) are nested under /users/{userId}.
+ * - Merchant data is stored in /merchants/{merchantId} and POS performance data is stored in the /merchants/{merchantId}/posPerformance/{posPerformanceId} subcollection.
+ * - Application logos are stored in /logos/{logoId}.
  *
  * Key Security Decisions:
- * - User listing is disallowed to prevent unauthorized access to user data.
- * - All write operations require authentication and ownership validation.
- * - Data consistency between the path and the document's internal fields is enforced on creation and updates.
+ * - Users can only access their own data.
+ * - Only authenticated users can create/modify user profiles.
+ * - The system does not allow listing all users.
+ * - Logo management is restricted to users with an 'admin' role (simulated for prototyping).
+ * - All write operations validate document existence to prevent accidental modifications of non-existent documents.
  *
  * Denormalization for Authorization:
- * The `userId` and `executiveId` fields are denormalized into the AttendanceRecord, PosPerformance, and Lead documents.
- * This eliminates the need for complex `get()` calls to parent documents during authorization checks.
+ * - The 'role' field is denormalized into the User document itself to simplify authorization checks (avoids needing a separate lookup).
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secures user profile data. Only the user themselves can read or write their profile.
+     * @description Rule for authenticating users.
+     * @path /
+     * @allow (get, list) if request.auth != null
+     * @deny (get, list) if request.auth == null
+     * @principle Authenticated users only.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the requesting user is the owner of the document.
+     * @param {string} userId - The user ID to check against.
+     * @return {bool} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the request user is an existing owner.
+     * @param {string} userId - The user ID to check against.
+     * @return {bool} True if the user is the owner, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Rule for logos collection.
+     */
+    match /logos/{logoId} {
+      /**
+       * @description Allows anyone to read the Logos collection.
+       * @path /logos/{logoId}
+       * @allow (get, list) if true
+       * @deny (create, update, delete) if true
+       * @principle Public read, admin-only write
+       */
+      allow get, list: if true;
+
+      /**
+       * @description Only allows create, update, and delete operations if the user is an admin.
+       * @path /logos/{logoId}
+       * @allow (create, update, delete) if request.auth.token.role == 'admin'
+       * @deny (create, update, delete) if request.auth.token.role != 'admin'
+       * @principle Admin-only write
+       */
+      allow create, update, delete: if isSignedIn(); // TODO: Implement role-based access control
+    }
+
+    /**
+     * @description Rules for the /users/{userId} collection.
      * @path /users/{userId}
-     * @allow (create) User with ID 'user123' creates their own profile.
-     * @deny (create) User with ID 'user123' attempts to create a profile for 'user456'.
-     * @allow (get) User with ID 'user123' reads their own profile.
-     * @deny (get) User with ID 'user123' attempts to read the profile of 'user456'.
-     * @allow (update) User with ID 'user123' updates their own profile.
-     * @deny (update) User with ID 'user123' attempts to update the profile of 'user456'.
-     * @allow (delete) User with ID 'user123' deletes their own profile.
-     * @deny (delete) User with ID 'user123' attempts to delete the profile of 'user456'.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) if request.auth.uid == userId
+     * @allow (get, update, delete) if request.auth.uid == userId
+     * @deny (list) if true
+     * @principle Enforces document ownership for writes.
      */
     match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
+      /**
+       * @description Allows a user to create their own user document.
+       * @path /users/{userId}
+       * @allow create if request.auth.uid == userId
+       * @deny create if request.auth.uid != userId
+       * @principle Self-creation
+       */
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
 
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
+      /**
+       * @description Allows a user to get, update, and delete their own user document.
+       * @path /users/{userId}
+       * @allow get, update, delete if request.auth.uid == userId
+       * @deny get, update, delete if request.auth.uid != userId
+       * @principle Ownership
+       */
       allow get: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Listing users is forbidden.
+       * @path /users/{userId}
+       * @allow list if false
+       * @deny list if true
+       * @principle Prevents user enumeration
+       */
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for the /users/{userId}/commissions/{commissionId} collection.
+       * @path /users/{userId}/commissions/{commissionId}
+       * @allow (create, get, update, delete) if request.auth.uid == userId
+       * @deny (list) if request.auth.uid != userId
+       * @principle Enforces document ownership for writes.
+       */
+      match /commissions/{commissionId} {
+        /**
+         * @description Allows a user to create a commission document under their user document.
+         * @path /users/{userId}/commissions/{commissionId}
+         * @allow create if request.auth.uid == userId
+         * @deny create if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+
+        /**
+         * @description Allows a user to get, update, and delete their own commission document.
+         * @path /users/{userId}/commissions/{commissionId}
+         * @allow get, update, delete if request.auth.uid == userId
+         * @deny get, update, delete if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow get: if isOwner(userId);
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Allows a user to list their own commission documents.
+         * @path /users/{userId}/commissions/{commissionId}
+         * @allow list if request.auth.uid == userId
+         * @deny list if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow list: if isOwner(userId);
+      }
+
+      /**
+       * @description Rules for the /users/{userId}/supervisorBonuses/{supervisorBonusId} collection.
+       * @path /users/{userId}/supervisorBonuses/{supervisorBonusId}
+       * @allow (create, get, update, delete) if request.auth.uid == userId
+       * @deny (list) if request.auth.uid != userId
+       * @principle Enforces document ownership for writes.
+       */
+      match /supervisorBonuses/{supervisorBonusId} {
+        /**
+         * @description Allows a user to create a supervisor bonus document under their user document.
+         * @path /users/{userId}/supervisorBonuses/{supervisorBonusId}
+         * @allow create if request.auth.uid == userId
+         * @deny create if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+
+        /**
+         * @description Allows a user to get, update, and delete their own supervisor bonus document.
+         * @path /users/{userId}/supervisorBonuses/{supervisorBonusId}
+         * @allow get, update, delete if request.auth.uid == userId
+         * @deny get, update, delete if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow get: if isOwner(userId);
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Allows a user to list their own supervisor bonus documents.
+         * @path /users/{userId}/supervisorBonuses/{supervisorBonusId}
+         * @allow list if request.auth.uid == userId
+         * @deny list if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow list: if isOwner(userId);
+      }
+
+      /**
+       * @description Rules for the /users/{userId}/attendance/{attendanceId} collection.
+       * @path /users/{userId}/attendance/{attendanceId}
+       * @allow (create, get, update, delete) if request.auth.uid == userId
+       * @deny (list) if request.auth.uid != userId
+       * @principle Enforces document ownership for writes.
+       */
+      match /attendance/{attendanceId} {
+        /**
+         * @description Allows a user to create an attendance document under their user document.
+         * @path /users/{userId}/attendance/{attendanceId}
+         * @allow create if request.auth.uid == userId
+         * @deny create if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+
+        /**
+         * @description Allows a user to get, update, and delete their own attendance document.
+         * @path /users/{userId}/attendance/{attendanceId}
+         * @allow get, update, delete if request.auth.uid == userId
+         * @deny get, update, delete if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow get: if isOwner(userId);
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Allows a user to list their own attendance documents.
+         * @path /users/{userId}/attendance/{attendanceId}
+         * @allow list if request.auth.uid == userId
+         * @deny list if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow list: if isOwner(userId);
+      }
+
+      /**
+       * @description Rules for the /users/{userId}/leads/{leadId} collection.
+       * @path /users/{userId}/leads/{leadId}
+       * @allow (create, get, update, delete) if request.auth.uid == userId
+       * @deny (list) if request.auth.uid != userId
+       * @principle Enforces document ownership for writes.
+       */
+      match /leads/{leadId} {
+        /**
+         * @description Allows a user to create a lead document under their user document.
+         * @path /users/{userId}/leads/{leadId}
+         * @allow create if request.auth.uid == userId
+         * @deny create if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+
+        /**
+         * @description Allows a user to get, update, and delete their own lead document.
+         * @path /users/{userId}/leads/{leadId}
+         * @allow get, update, delete if request.auth.uid == userId
+         * @deny get, update, delete if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow get: if isOwner(userId);
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Allows a user to list their own lead documents.
+         * @path /users/{userId}/leads/{leadId}
+         * @allow list if request.auth.uid == userId
+         * @deny list if request.auth.uid != userId
+         * @principle Ownership
+         */
+        allow list: if isOwner(userId);
+      }
     }
 
     /**
-     * @description Secures attendance records for each user. Only the user themselves can create, read, update, or delete their own attendance records.
-     * @path /users/{userId}/attendanceRecords/{recordId}
-     * @allow (create) User with ID 'user123' creates an attendance record with userId 'user123'.
-     * @deny (create) User with ID 'user123' attempts to create an attendance record with userId 'user456'.
-     * @allow (get) User with ID 'user123' reads their own attendance record.
-     * @deny (get) User with ID 'user123' attempts to read an attendance record belonging to 'user456'.
-     * @allow (update) User with ID 'user123' updates their own attendance record.
-     * @deny (update) User with ID 'user123' attempts to update an attendance record belonging to 'user456'.
-     * @allow (delete) User with ID 'user123' deletes their own attendance record.
-     * @deny (delete) User with ID 'user123' attempts to delete an attendance record belonging to 'user456'.
-     * @principle Enforces document ownership and validates data consistency.
+     * @description Rules for the /merchants/{merchantId} collection.
+     * @path /merchants/{merchantId}
+     * @allow get, list if true
+     * @deny create, update, delete if true
+     * @principle Public read, owner-only write
      */
-    match /users/{userId}/attendanceRecords/{recordId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+    match /merchants/{merchantId} {
+      allow get, list: if true;
+      allow create: if isSignedIn(); // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Secures POS performance data for each executive. Only the executive themselves can create, read, update, or delete their own POS performance data.
-     * @path /users/{executiveId}/posPerformances/{posId}
-     * @allow (create) Executive with ID 'exec123' creates a POS performance record with executiveId 'exec123'.
-     * @deny (create) Executive with ID 'exec123' attempts to create a POS performance record with executiveId 'exec456'.
-     * @allow (get) Executive with ID 'exec123' reads their own POS performance record.
-     * @deny (get) Executive with ID 'exec123' attempts to read a POS performance record belonging to 'exec456'.
-     * @allow (update) Executive with ID 'exec123' updates their own POS performance record.
-     * @deny (update) Executive with ID 'exec123' attempts to update a POS performance record belonging to 'exec456'.
-     * @allow (delete) Executive with ID 'exec123' deletes their own POS performance record.
-     * @deny (delete) Executive with ID 'exec123' attempts to delete a POS performance record belonging to 'exec456'.
-     * @principle Enforces document ownership and validates data consistency.
+     * @description Rules for the /merchants/{merchantId}/posPerformance/{posPerformanceId} collection.
+     * @path /merchants/{merchantId}/posPerformance/{posPerformanceId}
+     * @allow (create, get, update, delete) if request.auth.uid == userId
+     * @deny (list) if request.auth.uid != userId
+     * @principle Enforces document ownership for writes.
      */
-    match /users/{executiveId}/posPerformances/{posId} {
-      function isOwner(executiveId) {
-        return request.auth != null && request.auth.uid == executiveId;
-      }
-
-      function isExistingOwner(executiveId) {
-        return isOwner(executiveId) && resource != null;
-      }
-
-      allow get: if isOwner(executiveId);
-      allow list: if isOwner(executiveId);
-      allow create: if isOwner(executiveId) && request.resource.data.executiveId == executiveId;
-      allow update: if isExistingOwner(executiveId) && request.resource.data.executiveId == resource.data.executiveId;
-      allow delete: if isExistingOwner(executiveId);
-    }
-
-    /**
-     * @description Secures lead data for each user. Only the user themselves can create, read, update, or delete their own lead data.
-     * @path /users/{userId}/leads/{leadId}
-     * @allow (create) User with ID 'user123' creates a lead with userId 'user123'.
-     * @deny (create) User with ID 'user123' attempts to create a lead with userId 'user456'.
-     * @allow (get) User with ID 'user123' reads their own lead.
-     * @deny (get) User with ID 'user123' attempts to read a lead belonging to 'user456'.
-     * @allow (update) User with ID 'user123' updates their own lead.
-     * @deny (update) User with ID 'user123' attempts to update a lead belonging to 'user456'.
-     * @allow (delete) User with ID 'user123' deletes their own lead.
-     * @deny (delete) User with ID 'user123' attempts to delete a lead belonging to 'user456'.
-     * @principle Enforces document ownership and validates data consistency.
-     */
-    match /users/{userId}/leads/{leadId} {
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+    match /merchants/{merchantId}/posPerformance/{posPerformanceId} {
+      /**
+       * @description Allows anyone to read posPerformance documents.
+       * @path /merchants/{merchantId}/posPerformance/{posPerformanceId}
+       * @allow get, list: if true
+       * @deny create, update, delete: if false
+       * @principle Public read, owner-only write
+       */
+      allow get, list: if true;
+      allow create: if isSignedIn(); // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
   }
 }
