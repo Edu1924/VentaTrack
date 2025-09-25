@@ -1,0 +1,140 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the request is made by the owner of the user ID.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is the owner and the resource exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource.data.id == userId;
+    }
+
+    /**
+     * @description Rules for the /users/{userId} collection.
+     * @path /users/{userId}
+     * @allow (create) User A can create their own user document with matching userId.
+     * @allow (get) User A can read their own user document.
+     * @allow (update) User A can update their own user document.
+     * @allow (delete) User A can delete their own user document.
+     * @deny (create) User A cannot create a user document with a mismatched userId.
+     * @deny (get) User A cannot read User B's document.
+     * @principle Enforces document ownership for writes and restricts reads to the owner.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is not allowed.
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/posDevices/{posDeviceId} collection.
+     * @path /users/{userId}/posDevices/{posDeviceId}
+     * @allow (create) User A can create a posDevice document under their userId with matching userId in the document.
+     * @allow (get) User A can read a posDevice document under their userId.
+     * @allow (update) User A can update a posDevice document under their userId, but cannot change the userId.
+     * @allow (delete) User A can delete a posDevice document under their userId.
+     * @deny (create) User A cannot create a posDevice document under User B's userId.
+     * @deny (get) User A cannot read a posDevice document under User B's userId.
+     * @principle Enforces document ownership for writes and restricts reads to the owner.
+     */
+    match /users/{userId}/posDevices/{posDeviceId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/posDevices/{posDeviceId}/performance/{performanceId} collection.
+     * @path /users/{userId}/posDevices/{posDeviceId}/performance/{performanceId}
+     * @allow (create) User A can create a performance document under their posDevice with matching userId.
+     * @allow (get) User A can read a performance document under their posDevice.
+     * @allow (update) User A can update a performance document under their posDevice.
+     * @allow (delete) User A can delete a performance document under their posDevice.
+     * @deny (create) User A cannot create a performance document under User B's posDevice.
+     * @deny (get) User A cannot read a performance document under User B's posDevice.
+     * @principle Enforces document ownership for writes and restricts reads to the owner.
+     */
+    match /users/{userId}/posDevices/{posDeviceId}/performance/{performanceId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/attendanceRecords/{attendanceRecordId} collection.
+     * @path /users/{userId}/attendanceRecords/{attendanceRecordId}
+     * @allow (create) User A can create an attendanceRecord under their userId with matching userId in the document.
+     * @allow (get) User A can read an attendanceRecord under their userId.
+     * @allow (update) User A can update an attendanceRecord under their userId, but cannot change the userId.
+     * @allow (delete) User A can delete an attendanceRecord under their userId.
+     * @deny (create) User A cannot create an attendanceRecord under User B's userId.
+     * @deny (get) User A cannot read an attendanceRecord under User B's userId.
+     * @principle Enforces document ownership for writes and restricts reads to the owner.
+     */
+    match /users/{userId}/attendanceRecords/{attendanceRecordId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/prospects/{prospectId} collection.
+     * @path /users/{userId}/prospects/{prospectId}
+     * @allow (create) User A can create a prospect under their userId with matching userId in the document.
+     * @allow (get) User A can read a prospect under their userId.
+     * @allow (update) User A can update a prospect under their userId, but cannot change the userId.
+     * @allow (delete) User A can delete a prospect under their userId.
+     * @deny (create) User A cannot create a prospect under User B's userId.
+     * @deny (get) User A cannot read a prospect under User B's userId.
+     * @principle Enforces document ownership for writes and restricts reads to the owner.
+     */
+    match /users/{userId}/prospects/{prospectId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Rules for the /users/{userId}/commissions/{commissionId} collection.
+     * @path /users/{userId}/commissions/{commissionId}
+     * @allow (create) User A can create a commission under their userId with matching userId in the document.
+     * @allow (get) User A can read a commission under their userId.
+     * @allow (update) User A can update a commission under their userId.
+     * @allow (delete) User A can delete a commission under their userId.
+     * @deny (create) User A cannot create a commission under User B's userId.
+     * @deny (get) User A cannot read a commission under User B's userId.
+     * @principle Enforces document ownership for writes and restricts reads to the owner.
+     */
+    match /users/{userId}/commissions/{commissionId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+  }
+}

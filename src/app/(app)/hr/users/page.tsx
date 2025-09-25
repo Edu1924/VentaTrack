@@ -17,7 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { allUsers as initialUsers, allMesas } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import type { User, UserRole } from '@/lib/types';
 import { es } from 'date-fns/locale';
@@ -28,6 +27,8 @@ import { NewUserForm } from './components/new-user-form';
 import { ImportUsersForm } from './components/import-users-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useCollection, useFirestore } from '@/firebase';
+import { collection, doc, updateDoc } from 'firebase/firestore';
 
 const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
@@ -35,7 +36,11 @@ export default function HrUsersPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const firestore = useFirestore();
+  
+  const usersCollectionRef = useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const { data: users = [], isLoading } = useCollection<User>(usersCollectionRef);
+
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
 
@@ -73,30 +78,28 @@ export default function HrUsersPage() {
     }
   };
 
-  const handleStatusToggle = (userId: string | undefined) => {
-    if (!userId) return;
-    setUsers(users.map(u => {
-        if (u.id === userId) {
-            const newStatus = u.status === 'active' ? 'inactive' : 'active';
-            toast({
-                title: `Usuario ${newStatus === 'active' ? 'Habilitado' : 'Deshabilitado'}`,
-                description: `${u.name} ha sido ${newStatus === 'active' ? 'habilitado' : 'deshabilitado'}.`,
-            });
-            return { ...u, status: newStatus };
-        }
-        return u;
-    }));
+  const handleStatusToggle = async (userId: string | undefined, currentStatus: 'active' | 'inactive') => {
+    if (!userId || !firestore) return;
+    const userRef = doc(firestore, 'users', userId);
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+    try {
+        await updateDoc(userRef, { status: newStatus });
+        toast({
+            title: `Usuario ${newStatus === 'active' ? 'Habilitado' : 'Deshabilitado'}`,
+            description: `El estado del usuario ha sido actualizado.`,
+        });
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Error al actualizar',
+            description: 'No se pudo cambiar el estado del usuario.',
+        });
+        console.error("Error updating user status:", error);
+    }
   };
   
-  const handleUserAdded = (newUser: User) => {
-    setUsers(prevUsers => [newUser, ...prevUsers]);
-    setIsNewUserDialogOpen(false);
-  };
-  
-  const handleUsersImported = (newUsers: User[]) => {
-    setUsers(prevUsers => [...newUsers, ...prevUsers]);
-    setIsImportDialogOpen(false);
-  };
+  const allMesas = useMemo(() => [...new Set(users.map(u => u.mesa).filter(Boolean))], [users]);
+
 
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
@@ -111,15 +114,14 @@ export default function HrUsersPage() {
     const totalUsers = users.length;
     const totalExecutives = users.filter(u => u.role === 'Executive').length;
     const executivesByMesa = allMesas
-        .filter(m => m.status === 'active')
         .map(mesa => ({
-            name: mesa.name,
-            count: users.filter(u => u.role === 'Executive' && u.mesa === mesa.name).length
+            name: mesa,
+            count: users.filter(u => u.role === 'Executive' && u.mesa === mesa).length
         }))
         .filter(m => m.count > 0);
 
     return { totalUsers, totalExecutives, executivesByMesa };
-  }, [users]);
+  }, [users, allMesas]);
 
 
   if (!currentUser) {
@@ -177,7 +179,7 @@ export default function HrUsersPage() {
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   { canImport && (
-                      <Button onClick={() => setIsImportDialogOpen(true)} variant="outline">
+                      <Button onClick={() => setIsImportDialogOpen(true)} variant="outline" disabled>
                         <Upload />
                         Importar (CSV)
                       </Button>
@@ -207,7 +209,7 @@ export default function HrUsersPage() {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">Todas las Mesas</SelectItem>
-                        {allMesas.map(mesa => <SelectItem key={mesa.id} value={mesa.name}>{mesa.name}</SelectItem>)}
+                        {allMesas.map(mesa => <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>)}
                     </SelectContent>
                 </Select>
                  <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -236,8 +238,10 @@ export default function HrUsersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredUsers.map((u) => (
-                    <TableRow key={u.email} className={`${u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''} cursor-pointer`} onClick={() => router.push(`/hr/users/${u.id}`)}>
+                  {isLoading ? (
+                    <TableRow><TableCell colSpan={6} className="text-center">Cargando usuarios...</TableCell></TableRow>
+                  ) : filteredUsers.map((u) => (
+                    <TableRow key={u.id} className={`${u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''} cursor-pointer`} onClick={() => router.push(`/hr/users/${u.id}`)}>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
@@ -283,7 +287,7 @@ export default function HrUsersPage() {
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                               <DropdownMenuItem onClick={() => handleStatusToggle(u.id)}>
+                               <DropdownMenuItem onClick={() => handleStatusToggle(u.id, u.status)}>
                                 {u.status === 'active' ? <UserX /> : <UserCheck />}
                                 {u.status === 'active' ? 'Deshabilitar' : 'Habilitar'}
                               </DropdownMenuItem>
@@ -305,7 +309,7 @@ export default function HrUsersPage() {
             <DialogTitle className="font-headline">Crear un Nuevo Perfil</DialogTitle>
             <DialogDescription>Completa los detalles para registrar un nuevo usuario en el sistema.</DialogDescription>
           </DialogHeader>
-          <NewUserForm onUserAdded={handleUserAdded} />
+          <NewUserForm onUserAdded={() => setIsNewUserDialogOpen(false)} />
         </DialogContent>
       </Dialog>
       
@@ -315,7 +319,7 @@ export default function HrUsersPage() {
             <DialogTitle className="font-headline">Importar Usuarios desde CSV</DialogTitle>
             <DialogDescription>Sube un archivo CSV con las columnas requeridas para añadir usuarios masivamente.</DialogDescription>
           </DialogHeader>
-          <ImportUsersForm onUsersImported={handleUsersImported} allCurrentUsers={users} />
+          <ImportUsersForm onUsersImported={() => setIsImportDialogOpen(false)} allCurrentUsers={users} />
         </DialogContent>
       </Dialog>
 

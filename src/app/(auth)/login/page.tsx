@@ -3,8 +3,6 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { allUsers } from '@/lib/data';
-import { setActiveUserId } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,8 +12,10 @@ import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react
 import ReCAPTCHA from 'react-google-recaptcha';
 import { useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
-const IS_RECAPTCHA_ENABLED_GLOBALLY = true;
+const IS_RECAPTCHA_ENABLED_GLOBALLY = false;
 
 function Logo() {
   const { logoUrl, isLoading } = useLogo();
@@ -26,8 +26,8 @@ function Logo() {
         ) : logoUrl ? (
             <NextImage src={logoUrl} alt="VentaTrack Logo" layout="fill" objectFit="contain" />
         ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-md bg-gray-800">
-                <ImageIcon className="h-8 w-8 text-gray-500" />
+            <div className="flex h-full w-full items-center justify-center rounded-md bg-sidebar-accent p-2">
+                <ImageIcon className="h-8 w-8 text-sidebar-foreground/50" />
             </div>
         )}
     </div>
@@ -38,6 +38,7 @@ function Logo() {
 export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
+    const auth = useAuth();
     const [email, setEmail] = React.useState('');
     const [password, setPassword] = React.useState('');
     const [recaptchaToken, setRecaptchaToken] = React.useState<string | null>(null);
@@ -45,17 +46,15 @@ export default function LoginPage() {
 
     const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
-    const handleLogin = (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
-        const foundUser = allUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
-
-        if (!foundUser || foundUser.password !== password) {
+        if (!email || !password) {
             toast({
                 variant: 'destructive',
-                title: 'Credenciales Inválidas',
-                description: 'El email o la contraseña no son correctos.',
+                title: 'Campos Incompletos',
+                description: 'Por favor, ingresa tu email y contraseña.',
             });
             setIsLoading(false);
             return;
@@ -71,26 +70,40 @@ export default function LoginPage() {
             return;
         }
         
-        if (recaptchaToken) {
-            console.log("Simulating server-side reCAPTCHA validation for token:", recaptchaToken);
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            
+            toast({
+                title: '¡Sesión Iniciada!',
+                description: `Has iniciado sesión correctamente.`,
+            });
+            
+            // Redirect after a short delay to allow toast to be seen
+            setTimeout(() => {
+                router.push('/dashboard');
+            }, 500);
+
+        } catch (error: any) {
+            console.error("Login Error:", error);
+            let description = 'Ocurrió un error inesperado.';
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                description = 'El email o la contraseña no son correctos.';
+            } else if (error.code === 'auth/invalid-email') {
+                description = 'El formato del email no es válido.';
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Credenciales Inválidas',
+                description: description,
+            });
+            setIsLoading(false);
         }
-
-        setActiveUserId(foundUser.id!);
-        
-        toast({
-            title: '¡Sesión Iniciada!',
-            description: `Has iniciado sesión como ${foundUser.name}.`,
-        });
-
-        setTimeout(() => {
-            window.location.href = '/dashboard';
-        }, 500);
     };
 
     return (
         <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
             <CardHeader className="text-center space-y-4">
-                <div className="mx-auto rounded-md bg-sidebar p-2">
+                 <div className="mx-auto rounded-md bg-sidebar p-2">
                   <Logo />
                 </div>
                 <CardTitle className="font-headline text-2xl">Bienvenido a VentaTrack</CardTitle>
