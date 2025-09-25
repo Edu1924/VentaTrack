@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -28,10 +29,10 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
   
   const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
 
 
   const openPopup = useCallback(() => {

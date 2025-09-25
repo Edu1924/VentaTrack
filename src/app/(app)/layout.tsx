@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, createContext, useContext, useMemo, useEffect } from 'react';
@@ -36,10 +37,13 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const { user: authUser, isUserLoading: isAuthLoading } = useUser();
     const firestore = useFirestore();
-    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-    const { data: users, isLoading: areUsersLoading } = useCollection<User>(usersCollectionRef);
     
     const [appUser, setAppUser] = useState<User | null>(null);
+
+    // Only attempt to fetch users if we have an authenticated user UID
+    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: users, isLoading: areUsersLoading } = useCollection<User>(usersCollectionRef, !!firestore);
+
 
     useEffect(() => {
         if (!isAuthLoading && !authUser && pathname !== '/login' && pathname !== '/logged-out') {

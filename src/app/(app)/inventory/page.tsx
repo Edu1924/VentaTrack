@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
@@ -17,10 +18,10 @@ export default function InventoryPage() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold'>('all');
 
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
 
   const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
 
 
   const usersById = useMemo(() => {

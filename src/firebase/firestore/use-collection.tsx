@@ -51,10 +51,12 @@ export interface InternalQuery extends Query<DocumentData> {
  * @template T Optional type for document data. Defaults to any.
  * @param {CollectionReference<DocumentData> | Query<DocumentData> | null | undefined} targetRefOrQuery -
  * The Firestore CollectionReference or Query. Waits if null/undefined.
+ * @param {boolean} enabled - A boolean to enable or disable the hook. Defaults to true.
  * @returns {UseCollectionResult<T>} Object with data, isLoading, error.
  */
 export function useCollection<T = any>(
     memoizedTargetRefOrQuery: ((CollectionReference<DocumentData> | Query<DocumentData>) & {__memo?: boolean})  | null | undefined,
+    enabled: boolean = true,
 ): UseCollectionResult<T> {
   type ResultItemType = WithId<T>;
   type StateDataType = ResultItemType[] | null;
@@ -70,7 +72,7 @@ export function useCollection<T = any>(
 
 
   useEffect(() => {
-    if (!memoizedTargetRefOrQuery) {
+    if (!memoizedTargetRefOrQuery || !enabled) {
       setData(null);
       setIsLoading(false);
       setError(null);
@@ -114,10 +116,10 @@ export function useCollection<T = any>(
     );
 
     return () => unsubscribe();
-  }, [memoizedTargetRefOrQuery, refreshKey]); // Re-run if the target query/reference changes or on force refresh
+  }, [memoizedTargetRefOrQuery, enabled, refreshKey]); // Re-run if the target query/reference changes or on force refresh
   
   if(memoizedTargetRefOrQuery && !memoizedTargetRefOrQuery.__memo) {
-    throw new Error(memoizedTargetRefOrQuery + ' was not properly memoized using useMemoFirebase');
+    throw new Error('The reference or query passed to useCollection must be memoized with useMemoFirebase.');
   }
   return { data, isLoading, error, forceRefresh };
 }

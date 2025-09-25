@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -35,7 +36,7 @@ interface PosInventoryTableProps {
 export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableProps) {
   const firestore = useFirestore();
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
   
   const [searchTerm, setSearchTerm] = React.useState('');
   const [operationalStatusFilter, setOperationalStatusFilter] = React.useState('all');

@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -42,13 +43,13 @@ export default function SalesTrackingPage() {
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
 
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
 
   const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: devices, isLoading: areDevicesLoading, error: devicesError, forceRefresh: refreshDevices } = useCollection<PosDevice>(devicesCollectionRef);
+  const { data: devices, isLoading: areDevicesLoading, error: devicesError, forceRefresh: refreshDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
 
   const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
-  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
+  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef, !!firestore);
 
   const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
   const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);

@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -22,10 +23,10 @@ export default function AssignPosToExecutivePage() {
     const firestore = useFirestore();
 
     const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-    const { data: allUsers } = useCollection<User>(usersCollectionRef);
+    const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
 
     const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-    const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+    const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
 
     const [selectedDevices, setSelectedDevices] = React.useState<string[]>([]);
     const [selectedExecutive, setSelectedExecutive] = React.useState<string>('');
