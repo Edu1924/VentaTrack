@@ -285,42 +285,24 @@
         "notes"
       ]
     },
-    "Logo": {
+    "LogoConfig": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Logo",
+      "title": "LogoConfig",
       "type": "object",
-      "description": "Represents the logo used by the application, allowing for seasonal changes.",
+      "description": "Stores the configuration for the application logo.",
       "properties": {
-        "id": {
+        "url": {
           "type": "string",
-          "description": "Unique identifier for the logo."
+          "format": "uri",
+          "description": "The public URL of the active logo image stored in Firebase Storage."
         },
-        "name": {
+        "updatedAt": {
           "type": "string",
-          "description": "Name of the logo (e.g., 'default', 'christmas', 'halloween')."
-        },
-        "imageUrl": {
-          "type": "string",
-          "description": "URL of the logo image."
-        },
-        "startDate": {
-          "type": "string",
-          "description": "Start date for using this logo.",
-          "format": "date-time"
-        },
-        "endDate": {
-          "type": "string",
-          "description": "End date for using this logo.",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Timestamp of the last update."
         }
       },
-      "required": [
-        "id",
-        "name",
-        "imageUrl",
-        "startDate",
-        "endDate"
-      ]
+      "required": ["url", "updatedAt"]
     }
   },
   "auth": {
@@ -331,6 +313,17 @@
   },
   "firestore": {
     "structure": [
+      {
+        "path": "/config/logo",
+        "definition": {
+          "entityName": "LogoConfig",
+          "schema": {
+            "$ref": "#/backend/entities/LogoConfig"
+          },
+          "description": "A single document that stores the URL of the currently active application logo.",
+          "params": []
+        }
+      },
       {
         "path": "/users/{userId}",
         "definition": {
@@ -462,24 +455,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/logos/{logoId}",
-        "definition": {
-          "entityName": "Logo",
-          "schema": {
-            "$ref": "#/backend/entities/Logo"
-          },
-          "description": "Stores application logos, accessible to all users.  Requires admin role check in rules.",
-          "params": [
-            {
-              "name": "logoId",
-              "description": "The unique identifier of the logo."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the core features of the VentaTrack application, focusing on POS tracking, commission calculations, attendance, and lead management. The structure prioritizes Authorization Independence and QAPs through denormalization and structural segregation.  The core design decision is to use hierarchical paths to model user-owned data and a dedicated collection for global configuration like logos.\n\n**Authorization Independence:** The design minimizes `get()` calls in security rules by embedding necessary authorization information directly within documents. For instance, commissions and supervisor bonuses are stored as subcollections of the user document, eliminating the need to fetch user data to determine access rights. The `Logo` collection stores global application settings and does not depend on user context.\n\n**QAPs (Rules are not Filters):** The structure facilitates secure list operations by segregating data based on ownership and access control. User-specific data like attendance and leads are stored under the `/users/{userId}` path, enabling rules to easily filter based on the request's authentication UID. The membership map approach is adopted where appropriate for collaborative entities.\n\nTo support the file uploads for the logo, Firebase Storage will be used in conjunction with the logo document in firestore. The logo document will store a URL which points to the image stored in storage, as well as metadata such as start and end dates."
+    "reasoning": "The Firestore data structure is designed to support the core features of the VentaTrack application. The `config/logo` path is added as a singleton document to store the URL of the active application logo, allowing for dynamic updates by an administrator. This is more flexible than hardcoding the logo URL. The rest of the structure remains focused on POS tracking, commission calculations, attendance, and lead management, prioritizing Authorization Independence and QAPs through denormalization and structural segregation. User-owned data is nested under `/users/{userId}` to simplify security rules."
   }
 }

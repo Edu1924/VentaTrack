@@ -9,168 +9,94 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useDashboard } from '@/app/(app)/layout';
-import { Save, Mail, PlusCircle, Edit, ShieldCheck, KeyRound, Bot, Table as TableIcon } from 'lucide-react';
+import { Save, Mail, PlusCircle, ShieldCheck, KeyRound, Bot, Table as TableIcon, UploadCloud, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { uploadLogo, useLogo } from '@/lib/firebase/logo';
+import NextImage from 'next/image';
 
-// --- Sub-components for each settings card ---
-
-function SmtpSettingsCard() {
+function LogoSettingsCard() {
     const { toast } = useToast();
-    const { user } = useDashboard();
-    const [smtpSettings, setSmtpSettings] = React.useState({
-        server: '',
-        port: 587,
-        username: user?.email || '',
-        password: ''
-    });
-    const [isSaving, setIsSaving] = React.useState(false);
+    const { logoUrl, isLoading: isLogoLoading } = useLogo();
+    const [newLogoFile, setNewLogoFile] = React.useState<File | null>(null);
+    const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+    const [isUploading, setIsUploading] = React.useState(false);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setSmtpSettings(prev => ({ ...prev, [name]: value }));
+    React.useEffect(() => {
+        if (logoUrl) {
+            setPreviewUrl(logoUrl);
+        }
+    }, [logoUrl]);
+    
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            setNewLogoFile(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewUrl(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
     };
 
-    const handleSave = () => {
-        setIsSaving(true);
-        setTimeout(() => {
-            console.log('Saving SMTP settings for user:', user?.id, smtpSettings);
+    const handleSaveLogo = async () => {
+        if (!newLogoFile) {
             toast({
-                title: 'Configuración Guardada',
-                description: 'Tus ajustes de correo SMTP han sido actualizados.',
+                variant: 'destructive',
+                title: 'No se ha seleccionado ningún archivo',
+                description: 'Por favor, elige un logo para subir.',
             });
-            setIsSaving(false);
-        }, 1000);
+            return;
+        }
+
+        setIsUploading(true);
+        try {
+            await uploadLogo(newLogoFile);
+            toast({
+                title: '¡Logo actualizado!',
+                description: 'El nuevo logo se mostrará en toda la aplicación en breve.',
+            });
+            setNewLogoFile(null);
+        } catch (error) {
+            console.error('Error uploading logo:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Error al subir el logo',
+                description: 'Hubo un problema al guardar el nuevo logo. Inténtalo de nuevo.',
+            });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2"><Mail />Configuración de Correo (SMTP)</CardTitle>
-                <CardDescription>Conecta tu correo para enviar emails a nuevos prospectos desde la plataforma.</CardDescription>
+                <CardTitle className="font-headline flex items-center gap-2"><ImageIcon />Logo del Sistema</CardTitle>
+                <CardDescription>Sube y gestiona el logo que se muestra en el inicio de sesión y la barra de navegación.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="server">Servidor SMTP</Label>
-                            <Input id="server" name="server" value={smtpSettings.server} onChange={handleInputChange} placeholder="smtp.example.com" />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="port">Puerto</Label>
-                            <Input id="port" name="port" type="number" value={smtpSettings.port} onChange={handleInputChange} />
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="username">Nombre de Usuario</Label>
-                        <Input id="username" name="username" value={smtpSettings.username} onChange={handleInputChange} placeholder="tu@email.com" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="password">Contraseña</Label>
-                        <Input id="password" name="password" type="password" value={smtpSettings.password} onChange={handleInputChange} />
-                        <p className="text-xs text-muted-foreground">Tu contraseña se guarda de forma encriptada.</p>
+                    <Label>Vista Previa del Logo Actual</Label>
+                    <div className="relative flex h-24 w-full items-center justify-center rounded-md border bg-muted/50 p-4">
+                        {previewUrl ? (
+                            <NextImage src={previewUrl} alt="Logo preview" layout="fill" objectFit="contain" />
+                        ) : isLogoLoading ? (
+                             <Loader2 className="animate-spin text-muted-foreground" />
+                        ) : (
+                            <p className="text-sm text-muted-foreground">No hay logo configurado</p>
+                        )}
                     </div>
                 </div>
-                <Button onClick={handleSave} disabled={isSaving} className="w-full">
-                    <Save />
-                    {isSaving ? 'Guardando...' : 'Guardar Configuración SMTP'}
+                 <div className="space-y-2">
+                    <Label htmlFor="logo-upload">Subir Nuevo Logo</Label>
+                    <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/svg+xml" onChange={handleFileChange} />
+                    <p className="text-xs text-muted-foreground">Recomendado: archivo PNG o SVG con fondo transparente.</p>
+                </div>
+                <Button onClick={handleSaveLogo} disabled={isUploading || !newLogoFile}>
+                    {isUploading ? <Loader2 className="animate-spin" /> : <Save />}
+                    {isUploading ? 'Guardando...' : 'Guardar Nuevo Logo'}
                 </Button>
-            </CardContent>
-        </Card>
-    );
-}
-
-function SecuritySettingsCard() {
-    const { toast } = useToast();
-    const [recaptchaSiteKey, setRecaptchaSiteKey] = React.useState(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '');
-    const [recaptchaSecretKey, setRecaptchaSecretKey] = React.useState('');
-    const [isSaving, setIsSaving] = React.useState(false);
-
-    const handleSave = () => {
-        setIsSaving(true);
-        setTimeout(() => {
-             console.log('Saving reCAPTCHA keys:', {recaptchaSiteKey, recaptchaSecretKey});
-             toast({ title: 'Claves Guardadas', description: 'La configuración de reCAPTCHA ha sido actualizada.' });
-             setIsSaving(false);
-        }, 1000);
-    };
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2"><ShieldCheck />Ajustes de Seguridad</CardTitle>
-                <CardDescription>Configura las opciones de seguridad para el inicio de sesión y otras funciones.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div className='space-y-4 rounded-lg border p-4'>
-                    <h4 className="font-medium">Claves de Google reCAPTCHA</h4>
-                    <div className="space-y-2">
-                        <Label htmlFor="recaptchaSiteKey">Clave del Sitio (Site Key)</Label>
-                        <Input id="recaptchaSiteKey" value={recaptchaSiteKey} onChange={(e) => setRecaptchaSiteKey(e.target.value)} placeholder="Clave pública que se usa en el frontend" />
-                        <p className="text-xs text-muted-foreground">Esta clave debe coincidir con la variable <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">NEXT_PUBLIC_RECAPTCHA_SITE_KEY</code>.</p>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="recaptchaSecretKey">Clave Secreta (Secret Key)</Label>
-                        <Input id="recaptchaSecretKey" type="password" value={recaptchaSecretKey} onChange={(e) => setRecaptchaSecretKey(e.target.value)} placeholder="Clave secreta para la validación en el backend" />
-                        <p className="text-xs text-muted-foreground">Esta clave debe ser guardada de forma segura en tus variables de entorno del servidor.</p>
-                    </div>
-                    <Button onClick={handleSave} disabled={isSaving}>
-                        <Save />
-                        {isSaving ? 'Guardando...' : 'Guardar Claves de reCAPTCHA'}
-                    </Button>
-                </div>
-            </CardContent>
-        </Card>
-    );
-}
-
-function ThirdPartyIntegrationsCard() {
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2"><KeyRound />Integraciones de Terceros (API Keys)</CardTitle>
-                <CardDescription>Gestiona las claves de API para conectar el sistema con otros servicios.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                 <div className="space-y-2">
-                    <Label htmlFor="googleSheetsApi" className='flex items-center gap-2'><TableIcon/>Google Sheets API Key</Label>
-                    <Input id="googleSheetsApi" type="password" placeholder="Ingresa la clave de API de Google Sheets" />
-                    <p className="text-xs text-muted-foreground">Permite la exportación/importación automática de datos.</p>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="whatsappApi" className='flex items-center gap-2'><Bot/>WhatsApp Business API Token</Label>
-                    <Input id="whatsappApi" type="password" placeholder="Ingresa el token de WhatsApp Business" />
-                     <p className="text-xs text-muted-foreground">Habilita el envío de notificaciones y mensajes a prospectos.</p>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="slackWebhook" className='flex items-center gap-2'><Bot/>Slack Webhook URL</Label>
-                    <Input id="slackWebhook" placeholder="Ingresa la URL del Webhook de Slack" />
-                    <p className="text-xs text-muted-foreground">Envía notificaciones de ventas a un canal de Slack.</p>
-                </div>
-                <Button><Save />Guardar Claves de Integración</Button>
-            </CardContent>
-        </Card>
-    )
-}
-
-function MesaManagementCard() {
-    // This logic is simplified and kept from the original page for demonstration
-    // In a real app, it would use server actions or an API route
-    return (
-        <Card>
-            <CardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                    <div className="mb-4 sm:mb-0">
-                        <CardTitle className="font-headline">Gestionar Mesas</CardTitle>
-                        <CardDescription>Añade, edita y habilita o deshabilita las sedes o locaciones de trabajo.</CardDescription>
-                    </div>
-                    <Button>
-                        <PlusCircle />
-                        Agregar Nueva Mesa
-                    </Button>
-                </div>
-            </CardHeader>
-            <CardContent>
-                <p className="text-sm text-muted-foreground">Aquí iría la tabla para gestionar las mesas (sedes).</p>
             </CardContent>
         </Card>
     );
@@ -214,16 +140,9 @@ export default function SettingsPage() {
             <Header title="Configuración" />
             <div className="flex-1 space-y-6 p-4 md:p-6">
                 <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-2">
-                    
-                    <div className="space-y-6">
-                        <SmtpSettingsCard />
-                    </div>
-
-                    {isAdministrator && (
+                     {isAdministrator && (
                         <div className="space-y-6">
-                            <SecuritySettingsCard />
-                            <ThirdPartyIntegrationsCard />
-                            <MesaManagementCard />
+                           <LogoSettingsCard />
                         </div>
                     )}
                 </div>
@@ -231,3 +150,4 @@ export default function SettingsPage() {
         </div>
     );
 }
+

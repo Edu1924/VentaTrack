@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -22,6 +23,7 @@ import {
   CheckCheck,
   PlusCircle,
   Rocket,
+  Image as ImageIcon
 } from 'lucide-react';
 
 import {
@@ -35,6 +37,8 @@ import {
 import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole } from '@/lib/types';
 import { clearActiveUser } from '@/lib/session';
+import { useLogo } from '@/lib/firebase/logo';
+import NextImage from 'next/image';
 
 // Defines which routes are available for each role
 const navConfig: { [key in UserRole]: string[] } = {
@@ -86,19 +90,22 @@ const navGroups = [
     { id: 'resources', label: 'Recursos' },
 ]
 
-const LogoSvg = () => (
-    <svg viewBox="0 0 256.34 71.46" xmlns="http://www.w3.org/2000/svg" className="h-auto w-36 text-white">
-      <path d="M12.28,71.46,0,50.13,13.62,31.42,27.35,50.13,15.07,71.46Zm1.34-3.52,9.3-13.23L13.62,38.31,4.32,54.71Z" fill="currentColor"/>
-      <path d="M49.65,71.46H38.16V31.42h11.5c4.71,0,8.27,1.15,10.7,3.46,2.44,2.31,3.66,5.39,3.66,9.23,0,3.31-.89,6.08-2.67,8.32s-4.2,3.36-7.25,3.36h-4.46V71.46Zm-1.49-14.89h2.98c2.2,0,3.87-.5,5-1.5s1.7-2.48,1.7-4.42c0-2.06-.57-3.64-1.7-4.75s-2.8-.A1.66-5-1.66h-3Z" fill="currentColor"/>
-      <path d="M97.16,71.46l-10.4-23.5-10.32,23.5H65.09L80.6,40.1,72.23,21.8h11.4l5,11.57,5-11.57h11.4L96.53,40.1,112.05,71.46Z" fill="currentColor"/>
-      <path d="M117.84,71.46V31.42h10.32c8.42,0,12.63,4.12,12.63,12.35,0,8.24-4.2,12.35-12.63,12.35h-5.87v15.33Zm0-27.68v12.35h5.87c3.95,0,5.92-2.12,5.92-6.36s-1.97-6.36-5.92-6.36Z" fill="currentColor"/>
-      <path d="M174.34,71.46,160.72,52.75V71.46H149.23V31.42h11.49l13.62,18.73V31.42h11.49V71.46Z" fill="currentColor"/>
-      <path d="M211,71.46l-10.4-23.5-10.32,23.5H178.93l15.51-31.36-8.35-18.7h11.4l5,11.57,5-11.57h11.4l-8.35,18.7,15.51,31.36Z" fill="currentColor"/>
-      <path d="M244.06,71.46H232V31.42h11.4l.35,3.46h.26c1.61-2.56,4.09-3.84,7.44-3.84,2.89,0,5.05,.8,6.48,2.4s2.15,3.85,2.15,6.75v19.86h-11.49V44.29c0-2.94-1.07-4.4-3.21-4.4s-3.52,1.5-3.52,4.46V71.46Z" fill="currentColor"/>
-      <path d="M256.34,16.53a16.54,16.54,0,0,0-16.54-16.53H16.54A16.54,16.54,0,0,0,0,16.53v.27H256.34Z" fill="#00933a"/>
-      <path d="M239.8,16.53a16.54,16_54,0,0,1,16.54-16.53h71.46v16.8H239.8Z" transform="translate(-151.46)" fill="#00933a"/>
-    </svg>
+function Logo() {
+  const { logoUrl, isLoading } = useLogo();
+  return (
+    <div className="relative h-12 w-36">
+        {isLoading ? (
+            <div className="h-full w-full animate-pulse rounded-md bg-sidebar-accent" />
+        ) : logoUrl ? (
+            <NextImage src={logoUrl} alt="VentaTrack Logo" layout="fill" objectFit="contain" />
+        ) : (
+             <div className="flex h-full w-full items-center justify-center">
+                 <ImageIcon className="h-8 w-8 text-sidebar-foreground/50" />
+             </div>
+        )}
+    </div>
   );
+}
 
 export function Nav() {
   const pathname = usePathname();
@@ -120,7 +127,7 @@ export function Nav() {
     <>
     <div className="p-4">
         <Link href="/dashboard">
-             <LogoSvg />
+             <Logo />
         </Link>
     </div>
     <SidebarMenu className='flex-1'>

@@ -88,3 +88,8 @@ export type Sale = {
   adendaTasaUrl?: any;
   adendaCostoCeroUrl?: any;
 };
+
+export interface LogoConfig {
+  url: string;
+  updatedAt: any; // Use 'any' for serverTimestamp compatibility
+}
