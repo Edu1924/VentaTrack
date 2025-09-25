@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, createContext, useContext, useMemo, useEffect } from 'react';
@@ -14,8 +13,7 @@ import type { User } from '@/lib/types';
 import { Nav } from '@/components/layout/nav';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePathname, useRouter } from 'next/navigation';
-import { useUser, useFirestore } from '@/firebase';
-import { useCollection, useMemoFirebase } from '@/firebase/firestore/use-collection';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 interface DashboardContextType {

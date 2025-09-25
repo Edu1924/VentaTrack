@@ -97,8 +97,8 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
 
   const watchedRole = form.watch('role');
 
-  const supervisors = React.useMemo(() => allUsers.filter(u => u.role === 'Supervisor' || u.role === 'Coordinator'), [allUsers]);
-  const activeMesas = React.useMemo(() => [...new Set(allUsers.map(u => u.mesa).filter(Boolean))], [allUsers]);
+  const supervisors = React.useMemo(() => allUsers.filter((u: User) => u.role === 'Supervisor' || u.role === 'Coordinator'), [allUsers]);
+  const activeMesas = React.useMemo(() => [...new Set(allUsers.map((u: User) => u.mesa).filter(Boolean))], [allUsers]);
 
   React.useEffect(() => {
     if (watchedRole !== 'Executive' && form.getValues('supervisorId') !== 'none') {
@@ -196,7 +196,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                     </FormControl>
                     <SelectContent>
                        {activeMesas.map(mesa => (
-                        <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>
+                        <SelectItem key={mesa} value={mesa!}>{mesa}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
