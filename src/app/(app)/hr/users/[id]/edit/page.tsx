@@ -18,12 +18,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Save } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 
-export async function generateStaticParams() {
-  return allUsers.map((user) => ({
-    id: user.id,
-  }));
-}
-
 const roles = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'] as const;
 
 const userEditSchema = z.object({
