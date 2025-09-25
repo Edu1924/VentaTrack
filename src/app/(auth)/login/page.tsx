@@ -76,7 +76,7 @@ export default function LoginPage() {
         <Card className="w-full max-w-md">
             <CardHeader className="text-center space-y-4">
                 <Image
-                  src="https://evangcorp.com/wp-content/uploads/2023/03/evang-logo.png"
+                  src="/evang-logo.png"
                   alt="Evang Logo"
                   width={200}
                   height={50}
