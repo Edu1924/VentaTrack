@@ -1,162 +1,182 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset enforces a strict user-ownership model for most data,
- *              with public read access to some collections like /merchants.
+ * @fileoverview Firestore Security Rules for VentaTrack application.
+ *
+ * Core Philosophy:
+ * This ruleset employs a hybrid security model. User-specific data (commissions, bonuses, attendance, leads) is strictly controlled by user ownership.
+ * Merchant and POS performance data is publicly readable, but only writeable with appropriate authorization (currently not enforced in this prototyping ruleset).
+ * The logo configuration is a singleton that requires custom logic for write access (currently not enforced).
  *
  * Data Structure:
- * - /config/logo: Singleton document for application logo configuration. Public read access, write access restricted.
- * - /users/{userId}: Stores user profiles, with subcollections for commissions, bonuses, attendance, and leads. Owner-only access.
- * - /merchants/{merchantId}: Stores merchant information. Public read access, write access restricted.
- * - /merchants/{merchantId}/posPerformance/{posPerformanceId}: Stores POS performance data, inherits ownership from the parent merchant.
+ * - /config/logo: Singleton document for storing the application logo URL.
+ * - /users/{userId}: User profile information.
+ * - /users/{userId}/commissions/{commissionId}: Commission records for each user.
+ * - /users/{userId}/supervisorBonuses/{supervisorBonusId}: Supervisor bonus records for each user.
+ * - /users/{userId}/attendance/{attendanceId}: Attendance records for each user.
+ * - /users/{userId}/leads/{leadId}: Lead records for each user.
+ * - /merchants/{merchantId}: Merchant information.
+ * - /merchants/{merchantId}/posPerformance/{posPerformanceId}: POS performance data.
  *
  * Key Security Decisions:
- * - User listing is disallowed.
- * - The /config/logo collection is intended for public read but write access is restricted to authorized users (e.g. admins).
- * - All write operations require authentication.
+ * - User listing is implicitly denied.
+ * - Merchant and POS performance data are publicly readable to enable open data access for reporting/dashboards, but write access is currently open.
+ * - The logo configuration can be modified by anyone.
  *
  * Denormalization for Authorization:
- * - User 'role' is denormalized within the User document to avoid complex queries for role-based access control.
+ * - The User document includes a `role` field.  This allows for role-based access control without additional reads.
+ *
+ * Structural Segregation:
+ * - User-specific data (commissions, bonuses, attendance, leads) are stored in user subcollections to simplify ownership-based security rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants public read access to the logo configuration. Write access is denied to everyone.
+     * @description Controls read and write access to the application logo configuration.
      * @path /config/logo
-     * @allow (get, list): Any unauthenticated user can retrieve the logo configuration.
-     * @deny (create, update, delete): No one can create, update, or delete the logo configuration through direct Firestore access.
-     * @principle Allows public reads, but prevents unauthorized modification of the logo configuration.
+     * @allow (get, list): Any user can read the logo configuration.
+     * @allow (create, update, delete): Any user can modify the logo configuration.
+     * @deny none.
+     * @principle Open read and write access for prototyping.
      */
     match /config/logo {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
     }
 
     /**
-     * @description Restricts access to user profiles and enforces ownership.
+     * @description Controls read and write access to user profiles.
      * @path /users/{userId}
-     * @allow (create): Authenticated user can create their own profile.
-     * @allow (get, list): Authenticated user can read their own profile.
-     * @allow (update, delete): Authenticated user can update/delete their own profile.
-     * @deny (create): An unauthenticated user cannot create a profile.
-     * @deny (get, list): An unauthenticated user cannot read any profiles.
-     * @deny (update, delete): An unauthenticated user cannot update/delete any profiles.
+     * @allow (get, list): Only the user can read their own profile.
+     * @allow (create): A user can create their own profile if the userId matches their auth UID.
+     * @allow (update, delete): Only the user can update or delete their own profile.
+     * @deny create: if request.auth.uid != request.resource.data.id; // Prevents creating a user with mismatched ID.
+     * @deny update, delete: if request.auth.uid != resource.data.id; // Prevents modification or deletion by another user.
      * @principle Enforces document ownership for user profiles.
      */
     match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isOwner(userId) && resource.data.id == request.resource.data.id && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Restricts access to commissions and enforces ownership via parent user document.
+     * @description Controls read and write access to commission records.
      * @path /users/{userId}/commissions/{commissionId}
-     * @allow (create, get, list, update, delete): Only the owner of the user profile can manage their commissions.
-     * @deny (create, get, list, update, delete): Other users or unauthenticated users cannot manage commissions.
-     * @principle Enforces document ownership for commissions.
+     * @allow (get, list): Only the user can read their own commission records.
+     * @allow (create, update, delete): Only the user can create, update, or delete their own commission records.
+     * @deny create: if request.auth.uid != userId; // Prevents creating a commission record for another user.
+     * @deny update, delete: if request.auth.uid != userId; // Prevents modification or deletion by another user.
+     * @principle Enforces document ownership for commission records.
      */
     match /users/{userId}/commissions/{commissionId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Restricts access to supervisor bonuses and enforces ownership via parent user document.
+     * @description Controls read and write access to supervisor bonus records.
      * @path /users/{userId}/supervisorBonuses/{supervisorBonusId}
-     * @allow (create, get, list, update, delete): Only the owner of the user profile can manage their supervisor bonuses.
-     * @deny (create, get, list, update, delete): Other users or unauthenticated users cannot manage supervisor bonuses.
-     * @principle Enforces document ownership for supervisor bonuses.
+     * @allow (get, list): Only the user can read their own supervisor bonus records.
+     * @allow (create, update, delete): Only the user can create, update, or delete their own supervisor bonus records.
+     * @deny create: if request.auth.uid != userId; // Prevents creating a bonus record for another user.
+     * @deny update, delete: if request.auth.uid != userId; // Prevents modification or deletion by another user.
+     * @principle Enforces document ownership for supervisor bonus records.
      */
     match /users/{userId}/supervisorBonuses/{supervisorBonusId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Restricts access to attendance records and enforces ownership via parent user document.
+     * @description Controls read and write access to attendance records.
      * @path /users/{userId}/attendance/{attendanceId}
-     * @allow (create, get, list, update, delete): Only the owner of the user profile can manage their attendance records.
-     * @deny (create, get, list, update, delete): Other users or unauthenticated users cannot manage attendance records.
+     * @allow (get, list): Only the user can read their own attendance records.
+     * @allow (create, update, delete): Only the user can create, update, or delete their own attendance records.
+     * @deny create: if request.auth.uid != userId; // Prevents creating an attendance record for another user.
+     * @deny update, delete: if request.auth.uid != userId; // Prevents modification or deletion by another user.
      * @principle Enforces document ownership for attendance records.
      */
     match /users/{userId}/attendance/{attendanceId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Restricts access to leads and enforces ownership via parent user document.
+     * @description Controls read and write access to lead records.
      * @path /users/{userId}/leads/{leadId}
-     * @allow (create, get, list, update, delete): Only the owner of the user profile can manage their leads.
-     * @deny (create, get, list, update, delete): Other users or unauthenticated users cannot manage leads.
-     * @principle Enforces document ownership for leads.
+     * @allow (get, list): Only the user can read their own lead records.
+     * @allow (create, update, delete): Only the user can create, update, or delete their own lead records.
+     * @deny create: if request.auth.uid != userId; // Prevents creating a lead record for another user.
+     * @deny update, delete: if request.auth.uid != userId; // Prevents modification or deletion by another user.
+     * @principle Enforces document ownership for lead records.
      */
     match /users/{userId}/leads/{leadId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Grants public read access to merchant information. Write access is denied to everyone.
+     * @description Controls read and write access to merchant information.
      * @path /merchants/{merchantId}
-     * @allow (get, list): Any user can retrieve merchant information.
-     * @deny (create, update, delete): No one can create, update, or delete merchant information through direct Firestore access.
-     * @principle Allows public reads, but prevents unauthorized modification of merchant data.
+     * @allow get, list: if true; // Public read access for all merchants.
+     * @allow create, update, delete: if true; // TODO: Add authorization for merchant creation, modification, and deletion.
+     * @principle Open read access, open write access for prototyping, add security rules later
      */
     match /merchants/{merchantId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
     }
 
     /**
-     * @description Restricts access to POS performance data and enforces ownership via parent merchant document.
+     * @description Controls read and write access to POS performance data.
      * @path /merchants/{merchantId}/posPerformance/{posPerformanceId}
-     * @allow (create, get, list, update, delete): Only the owner of the merchant can manage POS performance data.
-     * @deny (create, get, list, update, delete): Other users or unauthenticated users cannot manage POS performance data.
-     * @principle Enforces document ownership for POS performance data.
+     * @allow get, list: if true; // Public read access for all POS performance data.
+     * @allow create, update, delete: if true; // TODO: Add authorization for POS performance data creation, modification, and deletion.
+     * @principle Open read access, open write access for prototyping, add security rules later
      */
     match /merchants/{merchantId}/posPerformance/{posPerformanceId} {
       allow get: if true;
       allow list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
-      // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    // Helper functions
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
     }
   }
 }
