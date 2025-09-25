@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import type { PosDevice, User, UserRole } from '@/lib/types';
+import type { PosDevice, User } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -21,11 +22,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { allUsers } from '@/lib/data';
-import { useDashboard } from '@/app/(app)/layout';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Search } from 'lucide-react';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
@@ -33,24 +34,26 @@ interface PosInventoryTableProps {
 }
 
 export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableProps) {
-  const { user } = useDashboard();
+  const firestore = useFirestore();
+
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef);
   
-  // State for filter inputs
   const [searchTerm, setSearchTerm] = React.useState('');
   const [operationalStatusFilter, setOperationalStatusFilter] = React.useState('all');
   const [assignmentStatusFilter, setAssignmentStatusFilter] = React.useState('all');
   
-  // State for applied filters
   const [appliedSearchTerm, setAppliedSearchTerm] = React.useState('');
   const [appliedOperationalStatus, setAppliedOperationalStatus] = React.useState('all');
   const [appliedAssignmentStatus, setAppliedAssignmentStatus] = React.useState('all');
 
   const usersById = React.useMemo(() => {
+    if (!allUsers) return {};
     return allUsers.reduce((acc, u) => {
         if (u.id) acc[u.id] = u;
         return acc;
     }, {} as Record<string, User>);
-  }, []);
+  }, [allUsers]);
 
   const handleSearch = () => {
     setAppliedSearchTerm(searchTerm);
@@ -83,11 +86,10 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
   };
   
   const filteredDevices = React.useMemo(() => {
-    if (!devices) return [];
+    if (!devices || !allUsers) return [];
     
     return devices
       .filter((device) => {
-        // First, apply the summaryFilter from the parent component
         if (summaryFilter !== 'all') {
             switch (summaryFilter) {
                 case 'warehouse':
@@ -107,7 +109,6 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
             }
         }
           
-        // Then, apply the detailed filters from the table controls
         const operationalStatusInfo = getOperationalStatus(device);
         const operationalStatusLabel = operationalStatusInfo.label.toLowerCase().replace(/\s+/g, '-');
         const assignmentStatusLabel = (device.assignmentStatus || 'unassigned').toLowerCase().replace(/\s+/g, '-');
@@ -128,9 +129,9 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
       .sort((a, b) => {
           const dateA = a.saleDate ? new Date(a.saleDate).getTime() : (a.assignmentDate ? new Date(a.assignmentDate).getTime() : 0);
           const dateB = b.saleDate ? new Date(b.saleDate).getTime() : (b.assignmentDate ? new Date(b.assignmentDate).getTime() : 0);
-          return dateB - dateA; // Sort by most recent date first
+          return dateB - dateA;
       });
-  }, [devices, summaryFilter, appliedSearchTerm, appliedOperationalStatus, appliedAssignmentStatus, usersById]);
+  }, [devices, summaryFilter, appliedSearchTerm, appliedOperationalStatus, appliedAssignmentStatus, usersById, allUsers]);
   
   const deviceCounts = (devices || []).reduce((acc, device) => {
     const status = getOperationalStatus(device).label;
@@ -209,7 +210,6 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
                       ? formatDistanceToNow(new Date(device.assignmentDate), { addSuffix: false, locale: es }) 
                       : '-';
                     
-                    // Highlight old devices in possession
                     const isOld = device.assignmentStatus === 'In Possession' && device.assignmentDate && (new Date().getTime() - new Date(device.assignmentDate).getTime()) > 30 * 24 * 60 * 60 * 1000;
 
                     return (

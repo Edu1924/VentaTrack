@@ -11,16 +11,21 @@ import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlusCircle, Target, Camera, Video, AlertCircle, Loader2, Search } from 'lucide-react';
 import type { Lead } from '@/lib/types';
-import { leads as initialLeads } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import Image from 'next/image';
 import { lookupRuc } from '@/lib/services/ruc-lookup-service';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
+import { collection, addDoc } from 'firebase/firestore';
 
 const DAILY_GOAL = 10;
 
 export default function LeadsPage() {
-  const [leads, setLeads] = useState<Lead[]>(initialLeads);
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const leadsCollectionRef = useMemoFirebase(() => firestore && user ? collection(firestore, 'users', user.uid, 'prospects') : null, [firestore, user]);
+  const { data: leads = [] } = useCollection<Lead>(leadsCollectionRef);
+
   const [newLead, setNewLead] = useState({ ruc: '', businessName: '', address: '', contactPerson: '', photo: '' });
   const { toast } = useToast();
   const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -100,8 +105,12 @@ export default function LeadsPage() {
     }
   };
 
-  const handleAddLead = (e: React.FormEvent) => {
+  const handleAddLead = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!leadsCollectionRef) {
+        toast({ variant: 'destructive', title: 'Error', description: 'La base de datos no está lista.'});
+        return;
+    }
     if (!newLead.businessName || !newLead.address || !newLead.photo) {
         toast({
             variant: 'destructive',
@@ -110,20 +119,28 @@ export default function LeadsPage() {
           });
       return;
     }
-    const newLeadData: Lead = {
-      id: (leads.length + 1).toString(),
+
+    const newLeadData = {
       businessName: newLead.businessName,
       address: newLead.address,
-      contactPerson: newLead.contactPerson,
+      contactName: newLead.contactPerson,
       status: 'Visitado',
-      date: new Date().toISOString(),
+      visitDate: new Date().toISOString(),
+      // In a real app, you would upload the photo to Firebase Storage and save the URL
+      // For now, we are not saving the photo.
     };
-    setLeads(prev => [newLeadData, ...prev]);
-    setNewLead({ ruc: '', businessName: '', address: '', contactPerson: '', photo: '' });
-    toast({
-        title: 'Prospecto Agregado',
-        description: `${newLead.businessName} ha sido agregado exitosamente.`,
-    });
+
+    try {
+        await addDoc(leadsCollectionRef, newLeadData);
+        setNewLead({ ruc: '', businessName: '', address: '', contactPerson: '', photo: '' });
+        toast({
+            title: 'Prospecto Agregado',
+            description: `${newLead.businessName} ha sido agregado exitosamente.`,
+        });
+    } catch (error) {
+        console.error("Error adding lead: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo guardar el prospecto.'});
+    }
   };
 
   const openCamera = () => {
@@ -248,7 +265,7 @@ export default function LeadsPage() {
                       <TableRow key={lead.id}>
                         <TableCell className="font-medium">{lead.businessName}</TableCell>
                         <TableCell>{lead.address}</TableCell>
-                        <TableCell>{lead.status}</TableCell>
+                        <TableCell>{'Visitado'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

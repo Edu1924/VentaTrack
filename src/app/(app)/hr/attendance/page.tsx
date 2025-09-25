@@ -5,7 +5,6 @@ import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
-import { teamAttendance as allTeamAttendance, allUsers } from '@/lib/data';
 import { add, format, isSameMonth } from 'date-fns';
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -13,14 +12,31 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { es } from 'date-fns/locale';
 import { useDashboard } from '@/app/(app)/layout';
 import { unparse } from 'papaparse';
-import type { UserRole } from '@/lib/types';
+import type { UserRole, User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+
+interface AttendanceRecord {
+    id: string;
+    userId: string;
+    userName: string; // Denormalized for easy display
+    timestamp: string;
+}
 
 export default function HrAttendancePage() {
   const router = useRouter();
   const { user } = useDashboard();
+  const firestore = useFirestore();
+
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
+
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+  
+  const attendanceCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'attendanceRecords') : null, [firestore]);
+  const { data: allAttendanceRecords } = useCollection<AttendanceRecord>(attendanceCollectionRef);
 
   React.useEffect(() => {
     if (!user) return;
@@ -32,37 +48,43 @@ export default function HrAttendancePage() {
 
 
   const teamAttendance = React.useMemo(() => {
-    if (!user) return {};
+    if (!user || !allUsers || !allAttendanceRecords) return {};
+
+    let visibleUserIds: string[] = [];
+
     if (user.role === 'HR' || user.role === 'Administrator') {
-      return allTeamAttendance;
+      visibleUserIds = allUsers.map(u => u.id);
+    } else {
+      let teamMemberIds: string[] = [];
+      if (user.role === 'Supervisor') {
+          teamMemberIds = allUsers
+              .filter(u => u.supervisorId === user.id)
+              .map(u => u.id);
+      } else if (user.role === 'Coordinator') {
+          const managedSupervisorIds = user.team || [];
+          const executiveIds = allUsers
+              .filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId))
+              .map(u => u.id);
+          teamMemberIds = [...managedSupervisorIds, ...executiveIds];
+      }
+      visibleUserIds = [...teamMemberIds, user.id];
     }
     
-    // For Supervisors and Coordinators
-    let teamMemberNames: string[] = [];
-    if (user.role === 'Supervisor') {
-        teamMemberNames = allUsers
-            .filter(u => u.supervisorId === user.id)
-            .map(u => u.name);
-    } else if (user.role === 'Coordinator') {
-        const managedSupervisorIds = user.team || [];
-        const managedSupervisors = allUsers.filter(u => managedSupervisorIds.includes(u.id!));
-        const executiveNames = allUsers
-            .filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId))
-            .map(u => u.name);
-        teamMemberNames = [...managedSupervisors.map(s => s.name), ...executiveNames];
-    }
-    teamMemberNames.push(user.name);
+    const visibleRecords = allAttendanceRecords.filter(rec => visibleUserIds.includes(rec.userId));
 
-
-    const filteredAttendance: typeof allTeamAttendance = {};
-    for (const date in allTeamAttendance) {
-      const records = allTeamAttendance[date].filter(record => teamMemberNames.includes(record.name));
-      if (records.length > 0) {
-        filteredAttendance[date] = records;
+    const groupedByDate: { [key: string]: { date: Date, name: string }[] } = {};
+    visibleRecords.forEach(record => {
+      const dateKey = format(new Date(record.timestamp), 'yyyy-MM-dd');
+      if (!groupedByDate[dateKey]) {
+        groupedByDate[dateKey] = [];
       }
-    }
-    return filteredAttendance;
-  }, [user]);
+      const userName = allUsers.find(u => u.id === record.userId)?.name || 'Desconocido';
+      groupedByDate[dateKey].push({ date: new Date(record.timestamp), name: userName });
+    });
+
+    return groupedByDate;
+
+  }, [user, allUsers, allAttendanceRecords]);
 
   const handleNextMonth = () => {
     setCurrentMonth(add(currentMonth, { months: 1 }));

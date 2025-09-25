@@ -7,16 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UploadCloud, Loader2, Download } from 'lucide-react';
 import Papa, { unparse } from 'papaparse';
-import type { PosDevice } from '@/lib/types';
 
 interface ImportSalesFormProps {
-    onSalesDataImported: (devices: PosDevice[]) => void;
-    allCurrentDevices: PosDevice[];
+    onSalesDataImported: (data: any[]) => void;
 }
 
 const REQUIRED_COLUMNS = ['num_serie', 'gpv_m0', 'trx_m0', 'gpv_m1', 'trx_m1', 'gpv_m2', 'trx_m2'];
 
-export function ImportSalesForm({ onSalesDataImported, allCurrentDevices }: ImportSalesFormProps) {
+export function ImportSalesForm({ onSalesDataImported }: ImportSalesFormProps) {
     const { toast } = useToast();
     const [file, setFile] = React.useState<File | null>(null);
     const [fileName, setFileName] = React.useState<string>('');
@@ -104,31 +102,11 @@ export function ImportSalesForm({ onSalesDataImported, allCurrentDevices }: Impo
                     return;
                 }
 
-                let updatedCount = 0;
-                const updatedDevices = [...allCurrentDevices];
-
-                (results.data as any[]).forEach((row: any) => {
-                    const deviceIndex = updatedDevices.findIndex(d => d.num_serie === row.num_serie);
-                    if (deviceIndex !== -1) {
-                        const device = updatedDevices[deviceIndex];
-                        // Update transaction data, converting to numbers and providing defaults
-                        device.gpv_m0 = parseFloat(row.gpv_m0) || device.gpv_m0;
-                        device.trx_m0 = parseInt(row.trx_m0, 10) || device.trx_m0;
-                        device.gpv_m1 = parseFloat(row.gpv_m1) || device.gpv_m1;
-                        device.trx_m1 = parseInt(row.trx_m1, 10) || device.trx_m1;
-                        device.gpv_m2 = parseFloat(row.gpv_m2) || device.gpv_m2;
-                        device.trx_m2 = parseInt(row.trx_m2, 10) || device.trx_m2;
-                        
-                        updatedDevices[deviceIndex] = device;
-                        updatedCount++;
-                    }
-                });
-
-                onSalesDataImported(updatedDevices);
+                onSalesDataImported(results.data);
 
                 toast({
                     title: '¡Actualización Exitosa!',
-                    description: `Se han actualizado ${updatedCount} registros de dispositivos.`
+                    description: `Se han procesado ${results.data.length} registros.`
                 });
 
                 setFile(null);
@@ -175,5 +153,3 @@ export function ImportSalesForm({ onSalesDataImported, allCurrentDevices }: Impo
         </div>
     );
 }
-
-    

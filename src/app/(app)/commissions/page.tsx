@@ -9,13 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { posDevices, allUsers, allMesas } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { Calculator, Info } from 'lucide-react';
-import type { User, UserRole, PosDevice } from '@/lib/types';
+import type { User, UserRole, PosDevice, Mesa } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { differenceInCalendarMonths, parseISO, format } from 'date-fns';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 type CommissionPeriod = 'pay_m1' | 'pay_m2' | 'pay_m3';
 
@@ -36,6 +37,17 @@ export default function CommissionsPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useDashboard();
+    const firestore = useFirestore();
+
+    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: allUsers } = useCollection<User>(usersCollectionRef);
+
+    const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
+    const { data: posDevices } = useCollection<PosDevice>(devicesCollectionRef);
+
+    const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
+    const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
+
     const [selectedPeriod, setSelectedPeriod] = React.useState<CommissionPeriod>('pay_m1');
     const [selectedMesa, setSelectedMesa] = React.useState<string>('all');
     const [selectedExecutiveId, setSelectedExecutiveId] = React.useState<string>('');
@@ -55,7 +67,7 @@ export default function CommissionsPage() {
     }, [user, router, toast]);
 
     const executives = React.useMemo(() => {
-        if (!user) return [];
+        if (!user || !allUsers) return [];
         let filteredUsers = allUsers.filter(u => u.role === 'Executive');
 
         if (selectedMesa !== 'all') {
@@ -68,7 +80,7 @@ export default function CommissionsPage() {
         }
         
         return filteredUsers;
-    }, [user, selectedMesa]);
+    }, [user, allUsers, selectedMesa]);
 
     const GPV_COMMISSIONS_M0_M1 = [
         { min: 2000, max: 5000, commission: 40 },
@@ -89,6 +101,8 @@ export default function CommissionsPage() {
     ];
     
     const calculateCommissionsForExecutive = (executive: User, calculationTime: Date): ExecutiveCommissionDetails => {
+        if (!posDevices) return { executiveName: executive.name, details: [], total: 0 };
+        
         const devices = posDevices.filter(d => d.assignedTo === executive.name && d.saleDate);
         let details: CommissionDetail[] = [];
         let total = 0;
@@ -100,8 +114,6 @@ export default function CommissionsPage() {
             const rucType = device.id_merchant.startsWith('20') ? 'RUC20' : 'RUC10CN';
             
             // --- PAY AT END OF M1 (Sale Commission) ---
-            // Example: Sale in August (M0). Paid at End of September.
-            // Calculation in Sept for Aug sales: monthsSinceSale should be 1.
             if (selectedPeriod === 'pay_m1' && monthsSinceSale === 1) {
                 const gpvTotalM0 = device.gpv_m0;
 
@@ -119,8 +131,6 @@ export default function CommissionsPage() {
             }
 
             // --- PAY AT END OF M2 (GPV M0+M1 Commission) ---
-            // Example: Sale in August (M0). Paid at End of October.
-            // Calculation in Oct for Aug sales: monthsSinceSale should be 2.
             if (selectedPeriod === 'pay_m2' && monthsSinceSale === 2) {
                 const gpvM0 = device.gpv_m0;
                 const gpvM1 = device.gpv_m1;
@@ -134,20 +144,17 @@ export default function CommissionsPage() {
                     let description = `GPV M0+M1 S/${gpvM0M1.toFixed(2)} - Rango [${m0m1CommissionTier.min}-${m0m1CommissionTier.max}]`;
                     
                     details.push({ type: 'GPV M0+M1', device, amount: commission, description });
-                    total += commission; // Add base commission first
+                    total += commission;
                     
-                    // Reversion applies if the device is inactive IN M2. The GPV to check is gpv_m2.
                     if (gpvM2 < 400) {
                         const reversion = commission * 0.8;
                         details.push({ type: 'Reversión GPV', device, amount: -reversion, description: `Reversión 80% por inactividad en M2 (GPV M2 < 400). Base S/${commission.toFixed(2)}` });
-                        total -= reversion; // Then subtract reversion
+                        total -= reversion;
                     }
                 }
             }
             
             // --- PAY AT END OF M3 (GPV M2 Commission) ---
-            // Example: Sale in August (M0). Paid at End of November.
-            // Calculation in Nov for Aug sales: monthsSinceSale should be 3.
             if (selectedPeriod === 'pay_m3' && monthsSinceSale === 3) {
                  const gpvM2 = device.gpv_m2;
 
@@ -165,12 +172,11 @@ export default function CommissionsPage() {
     };
 
     const calculateCommissions = () => {
-        if (!selectedExecutiveId) {
+        if (!selectedExecutiveId || !allUsers) {
             toast({ variant: 'destructive', title: 'Selecciona un ejecutivo o "Todos"' });
             return;
         }
 
-        // Use a simulated "now" for consistent calculations based on 2025 data
         const now = new Date(); 
         setCalculationDate(now);
 
@@ -197,7 +203,7 @@ export default function CommissionsPage() {
     };
     
     const isAllExecutivesSelected = selectedExecutiveId === 'all';
-    const selectedExecutiveName = isAllExecutivesSelected ? "Todos los Ejecutivos" : allUsers.find(u => u.id === selectedExecutiveId)?.name;
+    const selectedExecutiveName = allUsers && isAllExecutivesSelected ? "Todos los Ejecutivos" : allUsers?.find(u => u.id === selectedExecutiveId)?.name;
     const periodDescriptions: Record<CommissionPeriod, string> = {
         'pay_m1': 'Liquidación a fin de Mes 1 (Comisión por Venta)',
         'pay_m2': 'Liquidación a fin de Mes 2 (Comisión GPV M0+M1)',
@@ -242,7 +248,7 @@ export default function CommissionsPage() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">Todas las mesas</SelectItem>
-                                        {allMesas.map(m => <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>)}
+                                        {allMesas?.map(m => <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             </div>

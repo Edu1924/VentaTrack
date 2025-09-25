@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -9,8 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { allPosDevices, allUsers, allMesas } from '@/lib/data';
-import type { PosDevice, User } from '@/lib/types';
+import type { PosDevice, User, Mesa } from '@/lib/types';
 import { useActionState } from 'react';
 import { generateReportAction } from '@/app/actions/dashboard-actions';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -29,14 +29,25 @@ import {
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, writeBatch } from 'firebase/firestore';
 
 const initialState = { summary: '' };
 
 export default function SalesTrackingPage() {
   const { user } = useDashboard();
-  
-  const [devices, setDevices] = React.useState<PosDevice[]>(allPosDevices);
+  const firestore = useFirestore();
+
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
+
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+
+  const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
+  const { data: devices, isLoading: areDevicesLoading } = useCollection<PosDevice>(devicesCollectionRef);
+
+  const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
+  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
 
   const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
   const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);
@@ -50,7 +61,7 @@ export default function SalesTrackingPage() {
   const [isReportLoading, setIsReportLoading] = React.useState(false);
 
   React.useEffect(() => {
-    if (!user) return;
+    if (!user || !allUsers || !allMesas) return;
 
     let executives: User[] = [];
     let mesas: string[] = [];
@@ -76,41 +87,21 @@ export default function SalesTrackingPage() {
     }
     setVisibleExecutives(executives);
     setVisibleMesas(mesas);
-    // Reset filters when user changes to avoid inconsistent state
     setMesaFilter('all');
     setExecutiveFilter('all');
     setDateRange(undefined);
-  }, [user]);
+  }, [user, allUsers, allMesas]);
 
   const filteredData = React.useMemo(() => {
-    if (!user) return [];
+    if (!devices) return [];
 
     let data = devices.filter(d => d.assignmentStatus === 'Accepted' && d.saleDate);
-
-    switch (user.role) {
-      case 'Coordinator':
-        const managedSupervisorIds = user.team || [];
-        const coordExecutives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
-        data = data.filter(d => d.cod_vendedor && coordExecutives.some(e => e.deaxCode === d.cod_vendedor));
-        break;
-      case 'Supervisor':
-        const supExecutives = allUsers.filter(u => u.supervisorId === user.id);
-        data = data.filter(d => d.cod_vendedor && supExecutives.some(e => e.deaxCode === d.cod_vendedor));
-        break;
-      case 'Executive':
-        data = data.filter(d => d.cod_vendedor === user.deaxCode);
-        break;
-      case 'Administrator':
-      default:
-        // Admin sees all, no initial filtering needed
-        break;
-    }
 
     if (mesaFilter !== 'all') {
       data = data.filter(d => d.mesa === mesaFilter);
     }
     if (executiveFilter !== 'all') {
-        const executive = allUsers.find(u => u.id === executiveFilter);
+        const executive = allUsers?.find(u => u.id === executiveFilter);
         if (executive) {
             data = data.filter(d => d.cod_vendedor === executive.deaxCode);
         }
@@ -123,7 +114,7 @@ export default function SalesTrackingPage() {
     }
 
     return data.sort((a, b) => new Date(b.saleDate!).getTime() - new Date(a.saleDate!).getTime());
-  }, [user, devices, mesaFilter, executiveFilter, dateRange]);
+  }, [devices, mesaFilter, executiveFilter, dateRange, allUsers]);
   
   const kpiData = React.useMemo(() => {
       if (!filteredData) return { totalGpv: 0, activeDevices: 0, averageTicket: 0, reached4kGoal: 0 };
@@ -148,9 +139,30 @@ export default function SalesTrackingPage() {
     }, 100);
   };
   
-  const handleSalesDataImported = (updatedDevices: PosDevice[]) => {
-      setDevices(updatedDevices);
-      setIsImportDialogOpen(false);
+  const handleSalesDataImported = async (updatedData: any[]) => {
+      if (!firestore) return;
+      const batch = writeBatch(firestore);
+      let updatedCount = 0;
+      updatedData.forEach(row => {
+          const deviceRef = doc(firestore, 'posDevices', row.num_serie);
+          const updatePayload: Partial<PosDevice> = {
+            gpv_m0: parseFloat(row.gpv_m0) || 0,
+            trx_m0: parseInt(row.trx_m0, 10) || 0,
+            gpv_m1: parseFloat(row.gpv_m1) || 0,
+            trx_m1: parseInt(row.trx_m1, 10) || 0,
+            gpv_m2: parseFloat(row.gpv_m2) || 0,
+            trx_m2: parseInt(row.trx_m2, 10) || 0,
+          };
+          batch.update(deviceRef, updatePayload);
+          updatedCount++;
+      });
+      
+      try {
+          await batch.commit();
+          setIsImportDialogOpen(false);
+      } catch (error) {
+          console.error("Error updating sales data: ", error);
+      }
   };
   
   const canImportData = user && ['Administrator', 'Coordinator'].includes(user.role);
@@ -326,7 +338,7 @@ export default function SalesTrackingPage() {
             <DialogTitle className="font-headline">Importar Reporte de Ventas</DialogTitle>
             <DialogDescription>Sube un archivo CSV para actualizar los datos de transacciones de los dispositivos existentes.</DialogDescription>
           </DialogHeader>
-          <ImportSalesForm onSalesDataImported={handleSalesDataImported} allCurrentDevices={devices} />
+          <ImportSalesForm onSalesDataImported={handleSalesDataImported} />
         </DialogContent>
       </Dialog>
     </div>

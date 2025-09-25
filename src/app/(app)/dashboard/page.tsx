@@ -8,7 +8,8 @@ import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/ca
 import { MotivationalPopup } from './components/motivational-popup';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
-import { allUsers, allPosDevices } from '@/lib/data';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 import type { User, PosDevice } from '@/lib/types';
 
 import { ExecutiveDashboard } from './components/executive-dashboard';
@@ -25,6 +26,15 @@ export default function DashboardPage() {
   const [inactivePosAlert, setInactivePosAlert] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const firestore = useFirestore();
+
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+
+  const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
+  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+
+
   const openPopup = useCallback(() => {
     setIsPopupOpen(true);
     localStorage.setItem(POPUP_STORAGE_KEY, new Date().toDateString());
@@ -32,7 +42,7 @@ export default function DashboardPage() {
 
   // --- Data Filtering Logic ---
   const { teamMembers, visibleDevices, teamMemberIDs } = useMemo(() => {
-    if (!user) return { teamMembers: [], visibleDevices: [], teamMemberIDs: [] };
+    if (!user || !allUsers || !allPosDevices) return { teamMembers: [], visibleDevices: [], teamMemberIDs: [] };
 
     let members: User[] = [];
     let memberIDs: string[] = [];
@@ -79,7 +89,7 @@ export default function DashboardPage() {
         break;
     }
     return { teamMembers: members, visibleDevices: devices, teamMemberIDs: memberIDs };
-  }, [user]);
+  }, [user, allUsers, allPosDevices]);
 
   // --- End Data Filtering ---
 
@@ -93,7 +103,7 @@ export default function DashboardPage() {
   
   useEffect(() => {
     async function fetchMotivationalData() {
-      if (!user || user.role === 'HR' || visibleDevices.length === 0) {
+      if (!user || user.role === 'HR' || !visibleDevices || visibleDevices.length === 0) {
         setLoading(false);
         return;
       }
@@ -123,7 +133,7 @@ export default function DashboardPage() {
   }, [visibleDevices, user]);
 
   const renderDashboardByRole = () => {
-      if (!user) return null;
+      if (!user || !visibleDevices) return null;
 
       switch(user.role) {
           case 'Executive':

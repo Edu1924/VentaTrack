@@ -9,47 +9,57 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { allPosDevices, allUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { CheckCheck, Loader2 } from 'lucide-react';
-import type { UserRole, PosDevice } from '@/lib/types';
+import type { UserRole, PosDevice, User } from '@/lib/types';
 import { Combobox } from './components/combobox';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, writeBatch } from 'firebase/firestore';
 
 export default function AssignPosToExecutivePage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useDashboard();
+    const firestore = useFirestore();
+
+    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: allUsers } = useCollection<User>(usersCollectionRef);
+
+    const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
+    const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+
     const [selectedDevices, setSelectedDevices] = React.useState<string[]>([]);
     const [selectedExecutive, setSelectedExecutive] = React.useState<string>('');
     const [isAssigning, setIsAssigning] = React.useState(false);
     const [devicesInPossession, setDevicesInPossession] = React.useState<PosDevice[]>([]);
 
     React.useEffect(() => {
-        if (!user) return;
+        if (!user || !allPosDevices) return;
         const allowedRoles: UserRole[] = ['Supervisor', 'Coordinator', 'Administrator'];
         if (!allowedRoles.includes(user.role)) {
             router.push('/inventory');
         } else {
-             // Supervisors can only assign devices they possess
-            const myDevices = allPosDevices.filter(d => d.possessedBy === user.id && d.assignmentStatus === 'In Possession');
+             const myDevices = allPosDevices.filter(d => d.possessedBy === user.id && d.assignmentStatus === 'In Possession');
             setDevicesInPossession(myDevices);
         }
-    }, [user, router]);
+    }, [user, router, allPosDevices]);
 
     const teamMembers = React.useMemo(() => {
-        if (!user) return [];
+        if (!user || !allUsers) return [];
         if (user.role === 'Supervisor') {
             return allUsers.filter(u => u.role === 'Executive' && u.supervisorId === user.id);
         }
         if (user.role === 'Coordinator' || user.role === 'Administrator') {
-             const managedSupervisorIds = user.role === 'Administrator' ? allUsers.filter(u => u.role === 'Supervisor').map(s => s.id) : (user.team || []);
+             const managedSupervisorIds = user.role === 'Administrator' 
+                ? (allUsers.filter(u => u.role === 'Supervisor').map(s => s.id)) 
+                : (user.team || []);
              return allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         }
         return [];
-    }, [user]);
+    }, [user, allUsers]);
 
-    const handleAssign = () => {
-        if (selectedDevices.length === 0 || !selectedExecutive) {
+    const handleAssign = async () => {
+        if (selectedDevices.length === 0 || !selectedExecutive || !firestore || !allUsers) {
             toast({
                 variant: 'destructive',
                 title: 'Error de Asignación',
@@ -59,31 +69,36 @@ export default function AssignPosToExecutivePage() {
         }
 
         setIsAssigning(true);
+        const batch = writeBatch(firestore);
+        const executive = allUsers.find(u => u.id === selectedExecutive);
 
-        setTimeout(() => {
-            const executive = allUsers.find(u => u.id === selectedExecutive);
-            
-            selectedDevices.forEach(deviceSerie => {
-                const device = allPosDevices.find(d => d.num_serie === deviceSerie);
-                if (device && executive) {
-                    device.possessedBy = executive.id;
-                    device.assignmentStatus = 'In Possession';
-                    device.assignmentDate = new Date().toISOString();
-                }
+        selectedDevices.forEach(deviceSerie => {
+            const deviceDocRef = doc(firestore, 'posDevices', deviceSerie);
+            batch.update(deviceDocRef, {
+                possessedBy: executive?.id,
+                assignmentStatus: 'In Possession',
+                assignmentDate: new Date().toISOString(),
             });
+        });
 
+        try {
+            await batch.commit();
             toast({
                 title: '¡Asignación Exitosa!',
                 description: `${selectedDevices.length} dispositivo(s) han sido puestos en posesión de ${executive?.name}.`,
             });
-            setIsAssigning(false);
             
-            // Refresh local data and reset form
+            // Optimistically update local state
             const remainingDevices = devicesInPossession.filter(d => !selectedDevices.includes(d.num_serie));
             setDevicesInPossession(remainingDevices);
             setSelectedDevices([]);
             setSelectedExecutive('');
-        }, 1000);
+        } catch (error) {
+            console.error("Error assigning devices: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'No se pudo completar la asignación.' });
+        } finally {
+            setIsAssigning(false);
+        }
     };
 
     if (!user) return null;

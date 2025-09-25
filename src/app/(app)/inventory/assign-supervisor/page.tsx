@@ -9,16 +9,25 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { allPosDevices, allUsers } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { UserCheck, Loader2 } from 'lucide-react';
-import type { UserRole, PosDevice } from '@/lib/types';
+import type { UserRole, PosDevice, User } from '@/lib/types';
 import { Combobox } from '../assign/components/combobox';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, writeBatch } from 'firebase/firestore';
 
 export default function AssignPosToSupervisorPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useDashboard();
+    const firestore = useFirestore();
+
+    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+    const { data: allUsers } = useCollection<User>(usersCollectionRef);
+
+    const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
+    const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+
     const [selectedDevices, setSelectedDevices] = React.useState<string[]>([]);
     const [selectedSupervisor, setSelectedSupervisor] = React.useState<string>('');
     const [isAssigning, setIsAssigning] = React.useState(false);
@@ -32,7 +41,7 @@ export default function AssignPosToSupervisorPage() {
     }, [user, router]);
 
     const supervisors = React.useMemo(() => {
-        if (!user) return [];
+        if (!user || !allUsers) return [];
         if (user.role === 'Administrator' || user.role === 'HR') {
             return allUsers.filter(u => u.role === 'Supervisor');
         }
@@ -40,19 +49,20 @@ export default function AssignPosToSupervisorPage() {
             return allUsers.filter(u => u.role === 'Supervisor' && user.team?.includes(u.id));
         }
         return [];
-    }, [user]);
+    }, [user, allUsers]);
 
     const unassignedDevices = React.useMemo(() => {
+        if (!allPosDevices) return [];
         return allPosDevices
             .filter(d => d.assignmentStatus === 'Unassigned')
             .map(d => ({
                 value: d.num_serie,
                 label: `${d.num_serie} (${d.producto}) - Sede: ${d.mesa}`,
             }));
-    }, []);
+    }, [allPosDevices]);
 
-    const handleAssign = () => {
-        if (selectedDevices.length === 0 || !selectedSupervisor) {
+    const handleAssign = async () => {
+        if (selectedDevices.length === 0 || !selectedSupervisor || !firestore || !allUsers) {
             toast({
                 variant: 'destructive',
                 title: 'Error de Asignación',
@@ -62,29 +72,32 @@ export default function AssignPosToSupervisorPage() {
         }
 
         setIsAssigning(true);
-
-        setTimeout(() => {
-            const supervisor = allUsers.find(u => u.id === selectedSupervisor);
-            
-            selectedDevices.forEach(deviceSerie => {
-                const device = allPosDevices.find(d => d.num_serie === deviceSerie);
-                if (device && supervisor) {
-                    device.possessedBy = supervisor.id;
-                    device.assignmentStatus = 'In Possession';
-                    device.assignmentDate = new Date().toISOString();
-                    device.mesa = supervisor.mesa || device.mesa; // Assign device to supervisor's mesa
-                }
+        const batch = writeBatch(firestore);
+        const supervisor = allUsers.find(u => u.id === selectedSupervisor);
+        
+        selectedDevices.forEach(deviceSerie => {
+            const deviceDocRef = doc(firestore, 'posDevices', deviceSerie);
+            batch.update(deviceDocRef, {
+                possessedBy: supervisor?.id,
+                assignmentStatus: 'In Possession',
+                assignmentDate: new Date().toISOString(),
+                mesa: supervisor?.mesa,
             });
+        });
 
+        try {
+            await batch.commit();
             toast({
                 title: '¡Asignación Exitosa!',
                 description: `${selectedDevices.length} dispositivo(s) han sido puestos en posesión de ${supervisor?.name}.`,
             });
-
-            // In a real app, you would refetch data. Here we just reset.
             router.push('/inventory');
-
-        }, 1000);
+        } catch (error) {
+            console.error("Error assigning devices: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'No se pudo completar la asignación.' });
+        } finally {
+            setIsAssigning(false);
+        }
     };
 
     if (!user) return null;

@@ -6,9 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { allMesas, posDevices } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
-import type { PosDevice } from '@/lib/types';
+import type { PosDevice, Mesa } from '@/lib/types';
 import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,6 +16,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, setDoc, getDoc } from 'firebase/firestore';
 
 const posDeviceSchema = z.object({
   num_serie: z.string().min(1, 'El número de serie es obligatorio.'),
@@ -29,6 +30,10 @@ export default function NewInventoryPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { user: currentUser } = useDashboard();
+  const firestore = useFirestore();
+
+  const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
+  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
   
   React.useEffect(() => {
     if (currentUser && currentUser.role !== 'Administrator') {
@@ -48,10 +53,13 @@ export default function NewInventoryPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof posDeviceSchema>) {
+  async function onSubmit(values: z.infer<typeof posDeviceSchema>) {
+    if (!firestore) return;
     
-    // Check for duplicate serial number
-    if (posDevices.some(device => device.num_serie === values.num_serie)) {
+    const deviceRef = doc(firestore, 'posDevices', values.num_serie);
+    const deviceSnap = await getDoc(deviceRef);
+
+    if (deviceSnap.exists()) {
         form.setError('num_serie', {
             type: 'manual',
             message: 'Este número de serie ya existe en el inventario.',
@@ -64,34 +72,38 @@ export default function NewInventoryPage() {
         return;
     }
 
-    console.log('Registering new POS device:', values);
-    
-    const newDevice: PosDevice = {
+    const newDevice: Omit<PosDevice, 'id'> = {
         id_merchant: `unassigned_${Date.now()}`,
+        num_serie: values.num_serie,
         nbr_comercial: '',
         gpv_m0: 0, trx_m0: 0,
         gpv_m1: 0, trx_m1: 0,
         gpv_m2: 0, trx_m2: 0,
         gpv_m3: 0, trx_m3: 0,
         assignmentStatus: 'Unassigned',
-        ...values
+        producto: values.producto,
+        mesa: values.mesa,
+        oferta: values.oferta,
     };
-    posDevices.unshift(newDevice); // Add to the beginning of the list
-
-    toast({
-      title: 'Dispositivo Registrado',
-      description: `El POS con serie ${values.num_serie} ha sido agregado al inventario de ${values.mesa}.`,
-    });
-
-    router.push('/inventory');
+    
+    try {
+        await setDoc(deviceRef, newDevice);
+        toast({
+          title: 'Dispositivo Registrado',
+          description: `El POS con serie ${values.num_serie} ha sido agregado al inventario de ${values.mesa}.`,
+        });
+        router.push('/inventory');
+    } catch (error) {
+        console.error("Error creating new device: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo registrar el dispositivo.' });
+    }
   }
 
-  const activeMesas = allMesas.filter(m => m.status === 'active');
+  const activeMesas = allMesas?.filter(m => m.status === 'active') || [];
   
   if (!currentUser || currentUser.role !== 'Administrator') {
-    return null; // Render nothing while redirecting
+    return null;
   }
-
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

@@ -1,33 +1,40 @@
+
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
-import { allPosDevices } from '@/lib/data';
 import { useDashboard } from '@/app/(app)/layout';
 import { PosInventoryTable } from './components/pos-inventory-table';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { HandCoins, PlusCircle, UserCheck, Warehouse, Users, ShoppingCart, Briefcase, List } from 'lucide-react';
+import { List, Warehouse, Briefcase, Users, ShoppingCart } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { User, PosDevice } from '@/lib/types';
-import { allUsers } from '@/lib/data';
 import { cn } from '@/lib/utils';
-
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function InventoryPage() {
   const { user } = useDashboard();
+  const firestore = useFirestore();
   
   const [activeFilter, setActiveFilter] = useState<'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold'>('all');
 
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+
+  const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
+  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef);
+
+
   const usersById = useMemo(() => {
+    if (!allUsers) return {};
     return allUsers.reduce((acc, u) => {
       if (u.id) acc[u.id] = u;
       return acc;
     }, {} as Record<string, User>);
-  }, []);
+  }, [allUsers]);
   
   const getTeamMemberIDs = React.useCallback((currentUser: User): string[] => {
-    if (!currentUser) return [];
+    if (!currentUser || !allUsers) return [];
     
     let teamIDs: string[] = [currentUser.id];
 
@@ -42,10 +49,10 @@ export default function InventoryPage() {
     }
     
     return teamIDs;
-  }, []);
+  }, [allUsers]);
 
   const visibleDevices = useMemo(() => {
-    if (!user) return [];
+    if (!user || !allPosDevices || !allUsers) return [];
     if (user.role === 'Administrator' || user.role === 'HR') {
       return allPosDevices;
     }
@@ -60,7 +67,7 @@ export default function InventoryPage() {
         return isPossessedByTeam || isSoldByTeam;
     });
 
-  }, [user, getTeamMemberIDs]);
+  }, [user, allPosDevices, allUsers, getTeamMemberIDs]);
 
   const inventoryStats = useMemo(() => {
     return (visibleDevices || []).reduce((acc, device) => {
@@ -91,7 +98,6 @@ export default function InventoryPage() {
     { id: 'executives', title: "En Campo (Ejecutivos)", value: inventoryStats.executives, icon: Users, color: 'text-orange-500' },
     { id: 'sold', title: "Dispositivos Vendidos", value: inventoryStats.sold, icon: ShoppingCart, color: 'text-green-500' }
   ];
-
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

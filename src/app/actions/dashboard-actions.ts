@@ -2,50 +2,9 @@
 'use server';
 
 import { generateSalesReport } from '@/ai/flows/sales-report-generation';
-import { allPosDevices, user, getCurrentUser } from '@/lib/data';
 import type { PosDevice } from '@/lib/types';
-import { allUsers } from '@/lib/data';
-
-function getTeamMemberNames(): string[] {
-    const currentUser = getCurrentUser();
-    if (!currentUser) return [];
-
-    const team: string[] = [currentUser.name];
-
-    if (currentUser.role === 'Supervisor') {
-        const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
-        team.push(...myExecutives.map(u => u.name));
-    } else if (currentUser.role === 'Coordinator') {
-        const mySupervisors = allUsers.filter(u => currentUser.team?.includes(u.id!));
-        team.push(...mySupervisors.map(u => u.name));
-        for (const supervisor of mySupervisors) {
-            const supervisorExecutives = allUsers.filter(u => u.supervisorId === supervisor.id);
-            team.push(...supervisorExecutives.map(u => u.name));
-        }
-    }
-    
-    return team;
-}
-
-function getVisibleDevices(): PosDevice[] {
-     const currentUser = getCurrentUser();
-     if (!currentUser) return [];
-
-     switch (currentUser.role) {
-      case 'Administrator':
-        return allPosDevices;
-      case 'Coordinator':
-      case 'Supervisor':
-        const teamMemberNames = getTeamMemberNames();
-        return allPosDevices.filter(d => d.assignedTo && teamMemberNames.includes(d.assignedTo));
-      case 'Executive':
-        return allPosDevices.filter(d => d.assignedTo === currentUser.name);
-      case 'HR':
-        return [];
-      default:
-        return [];
-    }
-}
+// Note: The data from src/lib/data.ts is deprecated.
+// This action now primarily works with data passed from the client.
 
 function convertToCsv(data: PosDevice[]): string {
     if (data.length === 0) return '';
@@ -67,8 +26,7 @@ export async function generateReportAction(prevState: { summary: string }, formD
             // If data is provided from the client, use it
             devices = JSON.parse(devicesCsv);
         } else {
-            // Otherwise, fall back to the user's default visible devices
-            devices = getVisibleDevices();
+           return { summary: 'No se proporcionaron datos de dispositivos para generar el reporte.' };
         }
 
         if (devices.length === 0) {
