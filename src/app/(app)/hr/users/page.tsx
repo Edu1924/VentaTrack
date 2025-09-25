@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -37,7 +38,7 @@ export default function HrUsersPage() {
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
   
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  const usersCollectionRef = useMemoFirebase(() => (firestore && currentUser) ? collection(firestore, 'users') : null, [firestore, currentUser]);
   const { data: users, isLoading } = useCollection<User>(usersCollectionRef);
 
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
@@ -166,8 +167,8 @@ export default function HrUsersPage() {
                     </CardHeader>
                     <CardContent className="flex flex-wrap gap-x-4 gap-y-1">
                         {userCounts.executivesByMesa.length > 0 ? userCounts.executivesByMesa.map(mesa => (
-                            <div key={mesa} className="text-sm text-muted-foreground">
-                                <span className="font-semibold text-foreground">{mesa}:</span> {mesa.count}
+                            <div key={mesa.name} className="text-sm text-muted-foreground">
+                                <span className="font-semibold text-foreground">{mesa.name}:</span> {mesa.count}
                             </div>
                         )) : <p className="text-sm text-muted-foreground">No hay ejecutivos asignados a mesas.</p>}
                     </CardContent>
@@ -213,7 +214,7 @@ export default function HrUsersPage() {
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">Todas las Mesas</SelectItem>
-                        {allMesas.map(mesa => <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>)}
+                        {allMesas.map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
                     </SelectContent>
                 </Select>
                  <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -322,7 +323,7 @@ export default function HrUsersPage() {
           <DialogHeader>
             <DialogTitle className="font-headline">Importar Usuarios desde CSV</DialogTitle>
             <DialogDescription>Sube un archivo CSV con las columnas requeridas para añadir usuarios masivamente.</DialogDescription>
-          </DialogHeader>
+          </Header>
           <ImportUsersForm onUsersImported={() => setIsImportDialogOpen(false)} allCurrentUsers={users || []} />
         </DialogContent>
       </Dialog>
