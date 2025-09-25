@@ -1,5 +1,6 @@
-// Use a placeholder that is known to work.
-// The user can later update this URL in the settings page.
+
+// This file is now deprecated for the logo URL.
+// The logo is loaded directly from /public/evang-logo.png
 export const APP_CONFIG = {
-  logoUrl: 'https://picsum.photos/seed/evanglogo/200/50',
+  logoUrl: '/evang-logo.png',
 };

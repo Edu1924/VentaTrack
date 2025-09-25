@@ -9,59 +9,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useDashboard } from '@/app/(app)/layout';
-import { Save, Mail, PlusCircle, Edit, ShieldCheck, KeyRound, Bot, Table as TableIcon, Image as ImageIcon } from 'lucide-react';
+import { Save, Mail, PlusCircle, Edit, ShieldCheck, KeyRound, Bot, Table as TableIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { APP_CONFIG } from '@/config';
 
 // --- Sub-components for each settings card ---
-
-function SystemSettingsCard() {
-    const { toast } = useToast();
-    const [logoUrl, setLogoUrl] = React.useState(APP_CONFIG.logoUrl);
-    const [isSaving, setIsSaving] = React.useState(false);
-
-    const handleSave = () => {
-        setIsSaving(true);
-        setTimeout(() => {
-            // In a real app, you'd save this to a database and update the config file
-            // For this prototype, we'll just log it and show a toast
-            console.log('Saving new logo URL:', logoUrl);
-            // This won't update the config in real-time without a server action & page reload
-            toast({
-                title: 'Configuración Guardada',
-                description: 'La URL del logo ha sido guardada. Refresca la página para ver el cambio.',
-            });
-            setIsSaving(false);
-        }, 1000);
-    };
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2"><ImageIcon />Configuración del Sistema</CardTitle>
-                <CardDescription>Ajustes generales de la apariencia de la aplicación.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="logoUrl">URL del Logo</Label>
-                    <Input 
-                        id="logoUrl" 
-                        name="logoUrl" 
-                        value={logoUrl} 
-                        onChange={(e) => setLogoUrl(e.target.value)} 
-                        placeholder="https://example.com/logo.png" 
-                    />
-                     <p className="text-xs text-muted-foreground">Pega aquí la URL pública de la imagen de tu logo.</p>
-                </div>
-                <Button onClick={handleSave} disabled={isSaving}>
-                    <Save />
-                    {isSaving ? 'Guardando...' : 'Guardar URL del Logo'}
-                </Button>
-            </CardContent>
-        </Card>
-    );
-}
-
 
 function SmtpSettingsCard() {
     const { toast } = useToast();
@@ -265,8 +216,6 @@ export default function SettingsPage() {
                 <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-2">
                     
                     <div className="space-y-6">
-                        {/* --- Admin-only settings --- */}
-                        {isAdministrator && <SystemSettingsCard />}
                         <SmtpSettingsCard />
                     </div>
 

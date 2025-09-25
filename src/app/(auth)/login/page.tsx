@@ -13,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail } from 'lucide-react';
 import ReCAPTCHA from 'react-google-recaptcha';
 import Image from 'next/image';
-import { APP_CONFIG } from '@/config';
 
 // In a real app, this setting would come from a database or a global state management solution.
 // For this prototype, we'll simulate it as a simple boolean.
@@ -77,7 +76,7 @@ export default function LoginPage() {
         <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
             <CardHeader className="text-center space-y-4">
                 <Image
-                  src={APP_CONFIG.logoUrl}
+                  src="/evang-logo.png"
                   alt="Evang Logo"
                   width={200}
                   height={50}
