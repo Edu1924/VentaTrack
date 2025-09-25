@@ -35,7 +35,6 @@ import {
 } from '@/components/ui/sidebar';
 import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole } from '@/lib/types';
-import { clearActiveUser } from '@/lib/session';
 import { useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
 
@@ -71,7 +70,7 @@ const allNavItems = [
   
   { href: '/profile', icon: User, label: 'Mi Perfil', group: 'user' },
   { href: '/settings', icon: Cog, label: 'Configuración', group: 'user' },
-  { href: '/logout', icon: LogOut, label: 'Cerrar Sesión', group: 'user', onClick: clearActiveUser },
+  { href: '/logout', icon: LogOut, label: 'Cerrar Sesión', group: 'user' },
 ];
 
 const navGroups = [
@@ -166,7 +165,7 @@ export function Nav() {
     <SidebarMenu>
         {userNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-               <Link href={item.href} onClick={item.onClick}>
+               <Link href={item.href}>
                 <SidebarMenuButton
                   isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
