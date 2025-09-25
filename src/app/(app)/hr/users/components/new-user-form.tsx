@@ -91,6 +91,10 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
         supervisorId: values.role === 'Executive' ? values.supervisorId : undefined,
     };
     
+    // Add to the main data source
+    allUsers.unshift(newUser);
+    
+    // Notify the parent component
     onUserAdded(newUser);
 
     toast({
