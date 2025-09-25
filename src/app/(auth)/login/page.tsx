@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -37,7 +38,7 @@ function Logo() {
 export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const auth = useAuth();
+    const auth = useAuth(); // Get the auth instance
     const [email, setEmail] = React.useState('');
     const [password, setPassword] = React.useState('');
     const [recaptchaToken, setRecaptchaToken] = React.useState<string | null>(null);
@@ -47,6 +48,16 @@ export default function LoginPage() {
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
+        
+        if (!auth) {
+            toast({
+                variant: 'destructive',
+                title: 'Error de Inicialización',
+                description: 'El servicio de autenticación no está listo. Por favor, recarga la página.',
+            });
+            return;
+        }
+
         setIsLoading(true);
 
         if (!email || !password) {
@@ -70,7 +81,7 @@ export default function LoginPage() {
         }
         
         try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            await signInWithEmailAndPassword(auth, email, password);
             
             toast({
                 title: '¡Sesión Iniciada!',
@@ -151,7 +162,7 @@ export default function LoginPage() {
                         </div>
                     )}
 
-                    <Button type="submit" className="w-full" disabled={isLoading}>
+                    <Button type="submit" className="w-full" disabled={isLoading || !auth}>
                         {isLoading ? <Loader2 className="animate-spin" /> : <LogIn />}
                         {isLoading ? 'Ingresando...' : 'Iniciar Sesión'}
                     </Button>
