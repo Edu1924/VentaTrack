@@ -9,9 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useDashboard } from '@/app/(app)/layout';
-import { Save, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Save, Image as ImageIcon, Loader2, Link as LinkIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { uploadLogo, useLogo } from '@/lib/firebase/logo';
+import { updateLogoUrl, useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
 import { useFirestore } from '@/firebase';
 
@@ -19,9 +19,10 @@ function LogoSettingsCard() {
     const { toast } = useToast();
     const firestore = useFirestore();
     const { logoUrl, isLoading: isLogoLoading } = useLogo();
-    const [newLogoFile, setNewLogoFile] = React.useState<File | null>(null);
+    
+    const [newLogoUrl, setNewLogoUrl] = React.useState('');
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
-    const [isUploading, setIsUploading] = React.useState(false);
+    const [isSaving, setIsSaving] = React.useState(false);
 
     React.useEffect(() => {
         if (logoUrl) {
@@ -29,45 +30,42 @@ function LogoSettingsCard() {
         }
     }, [logoUrl]);
     
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            setNewLogoFile(file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviewUrl(reader.result as string);
-            };
-            reader.readAsDataURL(file);
+    const handleUrlChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const url = event.target.value;
+        setNewLogoUrl(url);
+        // Basic validation to show preview instantly if it's a plausible image URL
+        if (url.startsWith('http') && (url.endsWith('.png') || url.endsWith('.jpg') || url.endsWith('.jpeg') || url.endsWith('.svg') || url.endsWith('.gif') || url.endsWith('.webp'))) {
+           setPreviewUrl(url);
         }
     };
 
     const handleSaveLogo = async () => {
-        if (!newLogoFile) {
+        if (!newLogoUrl || !newLogoUrl.startsWith('http')) {
             toast({
                 variant: 'destructive',
-                title: 'No se ha seleccionado ningún archivo',
-                description: 'Por favor, elige un logo para subir.',
+                title: 'URL Inválida',
+                description: 'Por favor, ingresa una URL de imagen válida.',
             });
             return;
         }
 
-        setIsUploading(true);
+        setIsSaving(true);
         try {
-            await uploadLogo(firestore, newLogoFile);
+            await updateLogoUrl(firestore, newLogoUrl);
             toast({
                 title: '¡Logo actualizado!',
-                description: 'El nuevo logo se mostrará en toda la aplicación en breve.',
+                description: 'El nuevo logo se mostrará en toda la aplicación.',
             });
-            setNewLogoFile(null);
+            setNewLogoUrl(''); // Clear input after saving
         } catch (error: any) {
-            console.error('Error uploading logo:', error);
+            console.error('Error updating logo URL:', error);
             toast({
                 variant: 'destructive',
-                title: 'Error al subir el logo',
-                description: error.message || 'Hubo un problema al guardar el nuevo logo. Revisa las reglas de Storage e inténtalo de nuevo.',
+                title: 'Error al guardar la URL',
+                description: error.message || 'Hubo un problema al guardar la nueva URL del logo. Revisa las reglas de Firestore.',
             });
         } finally {
-            setIsUploading(false);
+            setIsSaving(false);
         }
     };
 
@@ -75,11 +73,11 @@ function LogoSettingsCard() {
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline flex items-center gap-2"><ImageIcon />Logo del Sistema</CardTitle>
-                <CardDescription>Sube y gestiona el logo que se muestra en el inicio de sesión y la barra de navegación.</CardDescription>
+                <CardDescription>Gestiona el logo que se muestra en toda la aplicación pegando una URL de imagen.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="space-y-4">
-                    <Label>Vista Previa del Logo Actual</Label>
+                    <Label>Vista Previa del Logo</Label>
                     <div className="relative flex h-24 w-full items-center justify-center rounded-md border bg-muted/50 p-4">
                         {previewUrl ? (
                             <NextImage src={previewUrl} alt="Logo preview" layout="fill" objectFit="contain" />
@@ -91,13 +89,22 @@ function LogoSettingsCard() {
                     </div>
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="logo-upload">Subir Nuevo Logo</Label>
-                    <Input id="logo-upload" type="file" accept="image/png, image/jpeg, image/svg+xml, image/webp, image/gif" onChange={handleFileChange} />
-                    <p className="text-xs text-muted-foreground">Recomendado: archivo PNG o SVG con fondo transparente.</p>
+                    <Label htmlFor="logo-url">URL del Nuevo Logo</Label>
+                    <div className='flex items-center gap-2'>
+                        <LinkIcon className='text-muted-foreground' />
+                        <Input 
+                            id="logo-url" 
+                            type="url"
+                            placeholder="https://ejemplo.com/mi-logo.png"
+                            value={newLogoUrl}
+                            onChange={handleUrlChange}
+                        />
+                    </div>
+                    <p className="text-xs text-muted-foreground">Sube tu logo a un servicio como Imgur y pega la dirección de la imagen aquí.</p>
                 </div>
-                <Button onClick={handleSaveLogo} disabled={isUploading || !newLogoFile}>
-                    {isUploading ? <Loader2 className="animate-spin" /> : <Save />}
-                    {isUploading ? 'Guardando...' : 'Guardar Nuevo Logo'}
+                <Button onClick={handleSaveLogo} disabled={isSaving || !newLogoUrl}>
+                    {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+                    {isSaving ? 'Guardando...' : 'Guardar Nuevo Logo'}
                 </Button>
             </CardContent>
         </Card>

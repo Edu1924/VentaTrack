@@ -4,7 +4,6 @@
 import { useState, useEffect } from 'react';
 import { useFirestore, useMemoFirebase } from '@/firebase/provider';
 import { doc, serverTimestamp, Firestore, setDoc } from 'firebase/firestore';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { LogoConfig } from '@/lib/types';
 
@@ -32,45 +31,34 @@ export function useLogo() {
 
 
 /**
- * Uploads a new logo to Firebase Storage and updates the URL in Firestore.
+ * Updates the logo URL in Firestore.
  * @param firestore The Firestore instance.
- * @param file The logo file to upload.
+ * @param newUrl The new public URL of the logo.
  */
-export async function uploadLogo(firestore: Firestore, file: File): Promise<void> {
-    const storage = getStorage();
+export async function updateLogoUrl(firestore: Firestore, newUrl: string): Promise<void> {
 
     if (!firestore) {
         throw new Error("Firestore is not initialized.");
     }
     
-    // Create a storage reference with a consistent path to overwrite the old logo
-    const storageRef = ref(storage, `logos/app-logo/${file.name}`);
+    // Get a reference to the Firestore document
+    const logoConfigRef = doc(firestore, 'config', 'logo');
+
+    // Prepare the data to save
+    const logoData: LogoConfig = {
+        url: newUrl,
+        updatedAt: serverTimestamp(),
+    };
 
     try {
-        // Upload the file and wait for it to complete
-        const snapshot = await uploadBytes(storageRef, file);
-        
-        // Get the public URL and wait for it
-        const downloadURL = await getDownloadURL(snapshot.ref);
-
-        // Get a reference to the Firestore document
-        const logoConfigRef = doc(firestore, 'config', 'logo');
-
-        // Prepare the data to save
-        const logoData: LogoConfig = {
-            url: downloadURL,
-            updatedAt: serverTimestamp(),
-        };
-
         // Save the URL to Firestore and wait for the operation to complete
         await setDoc(logoConfigRef, logoData, { merge: true });
 
     } catch (error: any) {
-        console.error("Error uploading file and updating Firestore:", error);
-        // Re-throw a more user-friendly error
-        if (error.code === 'storage/unauthorized') {
-            throw new Error('No tienes permiso para subir archivos. Revisa las reglas de seguridad de Firebase Storage.');
+        console.error("Error updating Firestore:", error);
+        if (error.code === 'permission-denied') {
+             throw new Error('No tienes permiso para guardar la configuración. Revisa las reglas de seguridad de Firestore.');
         }
-        throw new Error(error.message || "An unknown error occurred during upload.");
+        throw new Error(error.message || "An unknown error occurred while saving.");
     }
 }
