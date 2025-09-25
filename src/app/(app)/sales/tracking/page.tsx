@@ -30,7 +30,9 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, writeBatch } from 'firebase/firestore';
+import { collection, writeBatch, doc } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const initialState = { summary: '' };
 
@@ -44,7 +46,7 @@ export default function SalesTrackingPage() {
   const { data: allUsers } = useCollection<User>(usersCollectionRef);
 
   const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: devices, isLoading: areDevicesLoading } = useCollection<PosDevice>(devicesCollectionRef);
+  const { data: devices, isLoading: areDevicesLoading, error: devicesError, forceRefresh: refreshDevices } = useCollection<PosDevice>(devicesCollectionRef);
 
   const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
   const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
@@ -139,30 +141,49 @@ export default function SalesTrackingPage() {
     }, 100);
   };
   
-  const handleSalesDataImported = async (updatedData: any[]) => {
+ const handleSalesDataImported = (updatedData: any[]) => {
       if (!firestore) return;
+
       const batch = writeBatch(firestore);
-      let updatedCount = 0;
+      
       updatedData.forEach(row => {
-          const deviceRef = doc(firestore, 'posDevices', row.num_serie);
-          const updatePayload: Partial<PosDevice> = {
-            gpv_m0: parseFloat(row.gpv_m0) || 0,
-            trx_m0: parseInt(row.trx_m0, 10) || 0,
-            gpv_m1: parseFloat(row.gpv_m1) || 0,
-            trx_m1: parseInt(row.trx_m1, 10) || 0,
-            gpv_m2: parseFloat(row.gpv_m2) || 0,
-            trx_m2: parseInt(row.trx_m2, 10) || 0,
-          };
-          batch.update(deviceRef, updatePayload);
-          updatedCount++;
+          if (row.num_serie) {
+              const deviceRef = doc(firestore, 'posDevices', row.num_serie);
+              const updatePayload: Partial<PosDevice> = {};
+              
+              const fieldsToUpdate = ['gpv_m0', 'trx_m0', 'gpv_m1', 'trx_m1', 'gpv_m2', 'trx_m2'];
+              fieldsToUpdate.forEach(field => {
+                  if (row[field] !== undefined && row[field] !== null) {
+                      const value = field.startsWith('gpv') ? parseFloat(row[field]) : parseInt(row[field], 10);
+                      if (!isNaN(value)) {
+                         (updatePayload as any)[field] = value;
+                      }
+                  }
+              });
+              
+              if (Object.keys(updatePayload).length > 0) {
+                 batch.update(deviceRef, updatePayload);
+              }
+          }
       });
       
-      try {
-          await batch.commit();
-          setIsImportDialogOpen(false);
-      } catch (error) {
-          console.error("Error updating sales data: ", error);
-      }
+      batch.commit()
+        .then(() => {
+            setIsImportDialogOpen(false);
+            refreshDevices(); // Force a re-fetch of the collection data
+        })
+        .catch(error => {
+            console.error("Error updating sales data: ", error);
+            // Emit the contextual error
+            errorEmitter.emit(
+                'permission-error',
+                new FirestorePermissionError({
+                    path: '/posDevices/[multiple]',
+                    operation: 'update',
+                    requestResourceData: { info: 'Batch update from CSV import.' }
+                })
+            );
+        });
   };
   
   const canImportData = user && ['Administrator', 'Coordinator'].includes(user.role);
