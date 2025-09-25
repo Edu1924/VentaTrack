@@ -1,4 +1,3 @@
-
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
@@ -10,7 +9,7 @@ import Link from 'next/link';
 import { HandCoins, PlusCircle, UserCheck, Warehouse, Users, ShoppingCart, Briefcase, List } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import type { User } from '@/lib/types';
+import type { User, PosDevice } from '@/lib/types';
 import { allUsers } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
@@ -55,9 +54,7 @@ export default function InventoryPage() {
     
     return allPosDevices.filter(d => {
         const isPossessedByTeam = d.possessedBy && teamIDs.includes(d.possessedBy);
-        // Find the user who sold the device by their deaxCode
         const sellingUser = allUsers.find(u => u.deaxCode === d.cod_vendedor);
-        // Check if that user is part of the team
         const isSoldByTeam = sellingUser && teamIDs.includes(sellingUser.id);
         
         return isPossessedByTeam || isSoldByTeam;
@@ -77,7 +74,6 @@ export default function InventoryPage() {
             } else if (possessor?.role === 'Executive') {
                 acc.executives++;
             } else {
-                // If possessor is unknown or another role, count it as warehouse/unassigned for stats
                 acc.warehouse++;
             }
         } else if (device.assignmentStatus === 'Accepted') {
@@ -119,7 +115,7 @@ export default function InventoryPage() {
                     >
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                            <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-                           <stat.icon className={`h-4 w-4 text-muted-foreground ${stat.color}`} />
+                           <stat.icon className={cn("h-4 w-4 text-muted-foreground", stat.color)} />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold">{stat.value}</div>

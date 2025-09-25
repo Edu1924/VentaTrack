@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -15,12 +14,15 @@ function FileUploadButton({ label, fieldName }: { label: string; fieldName: any 
     const { control, setValue, formState: { errors } } = useFormContext();
     const fileList = useWatch({ control, name: fieldName });
     const fileName = fileList && fileList.length > 0 ? fileList[0].name : `Seleccionar archivo...`;
+    
+    // Check if the field has an error. The error object can be nested.
+    const hasError = !!errors[fieldName];
 
     return (
       <div className="space-y-2">
-        <Label htmlFor={fieldName} className={errors[fieldName] ? 'text-destructive' : ''}>{label}</Label>
+        <Label htmlFor={fieldName} className={hasError ? 'text-destructive' : ''}>{label}</Label>
         <div className="flex items-center gap-2">
-          <Button asChild variant="outline" className="w-full justify-start text-muted-foreground">
+          <Button asChild variant="outline" className={`w-full justify-start text-muted-foreground ${hasError ? 'border-destructive' : ''}`}>
             <Label htmlFor={fieldName} className='cursor-pointer'>
               <UploadCloud className="mr-2" />
               {fileName}
@@ -35,7 +37,7 @@ function FileUploadButton({ label, fieldName }: { label: string; fieldName: any 
           />
           {fileList && fileList.length > 0 && <FileText className="text-primary" />}
         </div>
-        {errors[fieldName] && <FormMessage>{errors[fieldName]?.message as React.ReactNode}</FormMessage>}
+        {hasError && <FormMessage>{errors[fieldName]?.message as React.ReactNode}</FormMessage>}
       </div>
     );
 }

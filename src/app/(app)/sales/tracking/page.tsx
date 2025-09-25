@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -36,20 +35,16 @@ const initialState = { summary: '' };
 export default function SalesTrackingPage() {
   const { user } = useDashboard();
   
-  // State for the page
   const [devices, setDevices] = React.useState<PosDevice[]>(allPosDevices);
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
 
-  // State for filter options
   const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
   const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);
   
-  // State for selected filters
   const [mesaFilter, setMesaFilter] = React.useState<string>('all');
   const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>(undefined);
 
-  // AI Report State
   const [state, formAction] = useActionState(generateReportAction, initialState);
   const [isReportVisible, setIsReportVisible] = React.useState(false);
   const [isReportLoading, setIsReportLoading] = React.useState(false);
@@ -81,33 +76,36 @@ export default function SalesTrackingPage() {
     }
     setVisibleExecutives(executives);
     setVisibleMesas(mesas);
+    // Reset filters when user changes to avoid inconsistent state
+    setMesaFilter('all');
+    setExecutiveFilter('all');
+    setDateRange(undefined);
   }, [user]);
 
   const filteredData = React.useMemo(() => {
     if (!user) return [];
 
-    // 1. Get base visible devices based on user role
-    let initialVisibleDevices: PosDevice[] = [];
+    let data = devices.filter(d => d.assignmentStatus === 'Accepted' && d.saleDate);
+
     switch (user.role) {
-      case 'Administrator':
-        initialVisibleDevices = devices.filter(d => d.assignmentStatus === 'Accepted');
-        break;
       case 'Coordinator':
         const managedSupervisorIds = user.team || [];
         const coordExecutives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
-        initialVisibleDevices = devices.filter(d => d.cod_vendedor && coordExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        data = data.filter(d => d.cod_vendedor && coordExecutives.some(e => e.deaxCode === d.cod_vendedor));
         break;
       case 'Supervisor':
         const supExecutives = allUsers.filter(u => u.supervisorId === user.id);
-        initialVisibleDevices = devices.filter(d => d.cod_vendedor && supExecutives.some(e => e.deaxCode === d.cod_vendedor) && d.assignmentStatus === 'Accepted');
+        data = data.filter(d => d.cod_vendedor && supExecutives.some(e => e.deaxCode === d.cod_vendedor));
         break;
       case 'Executive':
-        initialVisibleDevices = devices.filter(d => d.cod_vendedor === user.deaxCode && d.assignmentStatus === 'Accepted');
+        data = data.filter(d => d.cod_vendedor === user.deaxCode);
+        break;
+      case 'Administrator':
+      default:
+        // Admin sees all, no initial filtering needed
         break;
     }
 
-    // 2. Apply filters to the base list
-    let data = initialVisibleDevices;
     if (mesaFilter !== 'all') {
       data = data.filter(d => d.mesa === mesaFilter);
     }
@@ -117,12 +115,11 @@ export default function SalesTrackingPage() {
             data = data.filter(d => d.cod_vendedor === executive.deaxCode);
         }
     }
-    if (dateRange?.from && dateRange?.to) {
-        data = data.filter(d => {
-            if (!d.saleDate) return false;
-            const saleDate = new Date(d.saleDate);
-            return saleDate >= dateRange.from! && saleDate <= dateRange.to!;
-        });
+    if (dateRange?.from) {
+        data = data.filter(d => new Date(d.saleDate!) >= dateRange.from!);
+    }
+    if (dateRange?.to) {
+        data = data.filter(d => new Date(d.saleDate!) <= dateRange.to!);
     }
 
     return data.sort((a, b) => new Date(b.saleDate!).getTime() - new Date(a.saleDate!).getTime());
@@ -157,7 +154,7 @@ export default function SalesTrackingPage() {
   };
   
   const canImportData = user && ['Administrator', 'Coordinator'].includes(user.role);
-  const canFilterByMesa = user && ['Administrator', 'Coordinator'].includes(user.role);
+  const canFilterByMesa = user && ['Administrator', 'Coordinator', 'Supervisor'].includes(user.role);
   const canFilterByExecutive = user && ['Administrator', 'Coordinator', 'Supervisor'].includes(user.role);
 
   return (
@@ -304,7 +301,7 @@ export default function SalesTrackingPage() {
               </div>
                <div className="border-t pt-4">
                     <form action={handleGenerateReport}>
-                        <Button type="submit" disabled={isReportLoading} className="w-full sm:w-auto">
+                        <Button type="submit" disabled={isReportLoading || filteredData.length === 0} className="w-full sm:w-auto">
                             {isReportLoading ? <Loader2 className="animate-spin" /> : <Rocket />}
                             Generar Análisis con IA de la Vista Actual
                         </Button>

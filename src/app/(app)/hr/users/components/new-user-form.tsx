@@ -30,7 +30,9 @@ const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'C
 
 const userCreateSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
-  email: z.string().email("Email inválido."),
+  email: z.string().email("Email inválido.").refine(email => !allUsers.some(u => u.email === email), {
+    message: "Este email ya está en uso."
+  }),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres."),
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
@@ -80,8 +82,9 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
     
     const newUser: User = {
         id: `usr_${Date.now()}`,
-        avatarUrl: `https://picsum.photos/seed/${Date.now()}/100/100`,
+        avatarUrl: `https://picsum.photos/seed/${values.email}/100/100`,
         startDate: new Date().toISOString(),
+        deaxCode: `DEAX${Date.now().toString().slice(-8)}`,
         name: values.name,
         email: values.email,
         password: values.password,
@@ -91,10 +94,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
         supervisorId: values.role === 'Executive' ? values.supervisorId : undefined,
     };
     
-    // Add to the main data source
     allUsers.unshift(newUser);
-    
-    // Notify the parent component
     onUserAdded(newUser);
 
     toast({
