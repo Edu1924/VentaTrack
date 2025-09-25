@@ -1,15 +1,17 @@
+
 'use client';
 
 import * as React from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { UploadCloud, Loader2, Download } from 'lucide-react';
+import { UploadCloud, Loader2, Download, AlertTriangle } from 'lucide-react';
 import Papa, { unparse } from 'papaparse';
 import type { User, UserRole } from '@/lib/types';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { collection, doc, setDoc, writeBatch } from 'firebase/firestore';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 interface ImportUsersFormProps {
     onUsersImported: () => void;
@@ -79,8 +81,8 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
     };
 
     const processAndImport = () => {
-        if (!file || !firestore) {
-            toast({ variant: 'destructive', title: 'Error', description: !file ? 'No hay archivo seleccionado.' : 'Firestore no está disponible.' });
+        if (!file || !firestore || !auth) {
+            toast({ variant: 'destructive', title: 'Error', description: !file ? 'No hay archivo seleccionado.' : 'Servicios de Firebase no están disponibles.' });
             return;
         }
 
@@ -114,16 +116,18 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                 
                 const batch = writeBatch(firestore);
                 let usersProcessed = 0;
+                const defaultPassword = 'password123';
 
                 for (const row of (results.data as any[])) {
                     try {
                         const supervisor = allCurrentUsers.find(u => u.email === row.supervisorEmail);
+                        
+                        // Step 1: Create user in Firebase Auth
+                        const userCredential = await createUserWithEmailAndPassword(auth, row.email, defaultPassword);
+                        const newAuthUser = userCredential.user;
 
-                        // In a real scenario with many users, you would not create auth users in a loop like this
-                        // due to rate limiting. This is a simplified example.
-                        // A more robust solution would use the Admin SDK in a backend function.
-                        const newUserProfile: User = {
-                            id: `usr_${row.deaxCode || Date.now()}`,
+                        // Step 2: Create user profile document in Firestore
+                        const newUserProfile: Omit<User, 'id'> = {
                             name: row.name,
                             email: row.email,
                             avatarUrl: `https://picsum.photos/seed/${row.email}/100/100`,
@@ -135,24 +139,37 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                             startDate: new Date().toISOString(),
                         };
                         
-                        const userDocRef = doc(firestore, "users", newUserProfile.id);
+                        const userDocRef = doc(firestore, "users", newAuthUser.uid);
                         batch.set(userDocRef, newUserProfile);
                         usersProcessed++;
 
-                    } catch (e) {
+                    } catch (e: any) {
+                         let errorMessage = `No se pudo procesar la fila para el email ${row.email}.`;
+                         if (e.code === 'auth/email-already-in-use') {
+                             errorMessage += ' El email ya existe.';
+                         }
                          console.error(`Failed to process row:`, row, e);
+                         toast({ variant: 'destructive', title: 'Error en Fila', description: errorMessage, duration: 5000 });
                     }
                 }
 
                 try {
                     await batch.commit();
-                    toast({
-                        title: '¡Importación Exitosa!',
-                        description: `Se han añadido ${usersProcessed} nuevos perfiles de usuario al sistema. La contraseña por defecto es 'password123'.`
-                    });
-                    onUsersImported();
+                    if (usersProcessed > 0) {
+                        toast({
+                            title: '¡Importación Exitosa!',
+                            description: `Se han creado ${usersProcessed} nuevos usuarios. La contraseña por defecto es 'password123'.`
+                        });
+                        onUsersImported();
+                    } else {
+                        toast({
+                            variant: 'destructive',
+                            title: 'Importación Fallida',
+                            description: 'No se crearon nuevos usuarios. Revisa los errores y el archivo CSV.'
+                        });
+                    }
                 } catch (e) {
-                     toast({ variant: 'destructive', title: 'Error al Guardar', description: 'No se pudieron guardar los usuarios en la base de datos.' });
+                     toast({ variant: 'destructive', title: 'Error al Guardar en Lote', description: 'No se pudieron guardar los perfiles en la base de datos.' });
                 }
 
 
@@ -173,6 +190,13 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
 
     return (
         <div className="space-y-6 py-4">
+            <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Advertencia Importante</AlertTitle>
+                <AlertDescription>
+                    La creación de usuarios masiva desde el navegador es un proceso lento y puede fallar si se excede el límite de peticiones de la API de Firebase. Para grandes cantidades de usuarios, se recomienda usar una función de backend (Firebase Functions).
+                </AlertDescription>
+            </Alert>
             <div className="space-y-2">
                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <p className="text-sm text-muted-foreground flex-1">
@@ -195,9 +219,8 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                     {isProcessing ? 'Procesando...' : (fileName || 'Seleccionar archivo CSV...')}
                 </Button>
             </div>
-            <p className="text-xs text-destructive text-center">Nota: La importación solo creará perfiles de usuario en la base de datos. Las cuentas de autenticación deben crearse por separado para que puedan iniciar sesión.</p>
             <Button onClick={processAndImport} className="w-full" disabled={!file || isProcessing}>
-                {isProcessing ? <Loader2 className="animate-spin" /> : 'Procesar e Importar Perfiles'}
+                {isProcessing ? <Loader2 className="animate-spin" /> : 'Procesar e Importar Usuarios'}
             </Button>
         </div>
     );
