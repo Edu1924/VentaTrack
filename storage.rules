@@ -1,15 +1,22 @@
 rules_version = '2';
+
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow read access to all files for all users
-    match /{allPaths=**} {
+    // Reglas para la carpeta de logos
+    match /logos/{allPaths=**} {
+      // Cualquiera puede leer (descargar) las imágenes de los logos.
+      // Esto es necesario para que se muestren en la página de inicio de sesión.
       allow read;
-    }
-    
-    // Allow write access only to the logos/app-logo/ path for authenticated users
-    // and ensure the file is an image.
-    match /logos/app-logo/{allPaths=**} {
+
+      // Solo un usuario autenticado puede escribir (subir, actualizar, eliminar)
+      // y solo si el archivo es un tipo de imagen.
       allow write: if request.auth != null && request.resource.contentType.matches('image/.*');
+    }
+
+    // Opcional: Bloquea el resto del bucket por defecto.
+    // Esta es una buena práctica de seguridad.
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
