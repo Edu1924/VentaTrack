@@ -159,7 +159,9 @@ export default function DashboardPage() {
         }
       } catch (error) {
         console.error("Failed to fetch motivational data:", error);
+        // Set a fallback phrase if the API call fails
         setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
+        setInactivePosAlert("No se pudieron cargar las alertas de IA. Revisa la configuración de la API.");
       }
     }
     if (visibleDevices) {
