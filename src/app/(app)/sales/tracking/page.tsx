@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -44,10 +45,8 @@ export default function SalesTrackingPage() {
 
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(true);
-
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef);
-
+  
+  const [allUsers, setAllUsers] = React.useState<User[]>([]);
   const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
   const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
 
@@ -64,8 +63,20 @@ export default function SalesTrackingPage() {
   const [state, formAction, isReportLoading] = useActionState(generateReportAction, initialState);
   const [isReportVisible, setIsReportVisible] = React.useState(false);
 
+  // Effect to fetch all users (for filtering and display)
   React.useEffect(() => {
-    if (!user || !allUsers || !allMesas) return;
+    if (!firestore) return;
+    const usersCollectionRef = collection(firestore, 'users');
+    getDocs(query(usersCollectionRef)).then(snapshot => {
+        const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+        setAllUsers(usersData);
+    }).catch(error => console.error("Error fetching all users:", error));
+  }, [firestore]);
+
+
+  // Effect to determine visible executives and mesas based on current user role
+  React.useEffect(() => {
+    if (!user || allUsers.length === 0 || !allMesas) return;
 
     let executives: User[] = [];
     let mesas: string[] = [];
@@ -96,8 +107,9 @@ export default function SalesTrackingPage() {
     setDateRange(undefined);
   }, [user, allUsers, allMesas]);
   
+  // Effect to fetch POS devices based on user role
   React.useEffect(() => {
-    if (!user || !allUsers || !firestore) return;
+    if (!user || allUsers.length === 0 || !firestore) return;
 
     const fetchDevices = async () => {
         setIsLoading(true);
@@ -111,10 +123,13 @@ export default function SalesTrackingPage() {
                  break;
             case 'Coordinator':
                  const managedSupervisorIds = user.team || [];
-                 teamDeaxCodes = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId)).map(u => u.deaxCode).filter(Boolean) as string[];
+                 const coordTeamMembers = allUsers.filter(u => (u.supervisorId && managedSupervisorIds.includes(u.supervisorId)) || managedSupervisorIds.includes(u.id));
+                 teamDeaxCodes = coordTeamMembers.map(u => u.deaxCode).filter(Boolean) as string[];
                  break;
             case 'Supervisor':
-                 teamDeaxCodes = allUsers.filter(u => u.supervisorId === user.id).map(u => u.deaxCode).filter(Boolean) as string[];
+                 const supTeamMembers = allUsers.filter(u => u.supervisorId === user.id);
+                 teamDeaxCodes = supTeamMembers.map(u => u.deaxCode).filter(Boolean) as string[];
+                 if (user.deaxCode) teamDeaxCodes.push(user.deaxCode);
                  break;
             case 'Executive':
                 if (user.deaxCode) teamDeaxCodes = [user.deaxCode];
@@ -127,7 +142,6 @@ export default function SalesTrackingPage() {
             return;
         }
 
-        // Firestore 'in' queries are limited to 30 items per query.
         const chunkArray = <T>(arr: T[], size: number) =>
             Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
                 arr.slice(i * size, i * size + size)
@@ -426,3 +440,5 @@ export default function SalesTrackingPage() {
     </div>
   );
 }
+
+    

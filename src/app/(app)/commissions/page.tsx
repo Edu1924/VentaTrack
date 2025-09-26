@@ -67,23 +67,47 @@ export default function CommissionsPage() {
 
         const fetchData = async () => {
             const usersCollectionRef = collection(firestore, 'users');
-            const devicesCollectionRef = collection(firestore, 'posDevices');
             
-            // Fetch all users and devices - needed for calculations across teams
-            const userQuery = query(usersCollectionRef);
-            const devicesQuery = query(devicesCollectionRef);
+            let userQueries: any[] = [];
+
+            if (user.role === 'Administrator') {
+                userQueries.push(query(usersCollectionRef));
+            } else if (user.role === 'Coordinator') {
+                 const managedSupervisorIds = user.team || [];
+                 if (managedSupervisorIds.length > 0) {
+                    userQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
+                    userQueries.push(query(usersCollectionRef, where('id', 'in', managedSupervisorIds))); // also fetch supervisors themselves
+                 }
+            } else {
+                // No data needed for other roles on this page currently.
+                setAllUsers([]);
+                setPosDevices([]);
+                return;
+            }
 
             try {
-                const [userSnapshot, deviceSnapshot] = await Promise.all([
-                    getDocs(userQuery),
-                    getDocs(devicesQuery)
-                ]);
-
-                const usersData = userSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+                const userSnapshots = await Promise.all(userQueries.map(q => getDocs(q)));
+                const usersMap = new Map<string, User>();
+                userSnapshots.forEach(snapshot => {
+                    snapshot.docs.forEach(doc => {
+                        usersMap.set(doc.id, { id: doc.id, ...doc.data() } as User);
+                    });
+                });
+                const usersData = Array.from(usersMap.values());
                 setAllUsers(usersData);
+                
+                // Fetch devices for the visible users
+                const visibleDeaxCodes = usersData.map(u => u.deaxCode).filter(Boolean) as string[];
+                if (visibleDeaxCodes.length > 0) {
+                    const devicesCollectionRef = collection(firestore, 'posDevices');
+                    const devicesQuery = query(devicesCollectionRef, where('cod_vendedor', 'in', visibleDeaxCodes));
+                    const deviceSnapshot = await getDocs(devicesQuery);
+                    const devicesData = deviceSnapshot.docs.map(doc => ({ num_serie: doc.id, ...doc.data() } as PosDevice));
+                    setPosDevices(devicesData);
+                } else {
+                    setPosDevices([]);
+                }
 
-                const devicesData = deviceSnapshot.docs.map(doc => ({ num_serie: doc.id, ...doc.data() } as PosDevice));
-                setPosDevices(devicesData);
 
             } catch (error) {
                 console.error("Error fetching data for commissions:", error);
@@ -131,7 +155,7 @@ export default function CommissionsPage() {
     const calculateCommissionsForExecutive = (executive: User, calculationTime: Date): ExecutiveCommissionDetails => {
         if (!posDevices) return { executiveName: executive.name, details: [], total: 0 };
         
-        const devices = posDevices.filter(d => d.assignedTo === executive.name && d.saleDate);
+        const devices = posDevices.filter(d => d.cod_vendedor === executive.deaxCode && d.saleDate);
         let details: CommissionDetail[] = [];
         let total = 0;
 
@@ -387,3 +411,5 @@ export default function CommissionsPage() {
         </div>
     );
 }
+
+    
