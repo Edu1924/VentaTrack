@@ -90,10 +90,14 @@ export async function ensureAdminUser() {
     const defaultPassword = '919191';
 
     try {
+        // Check if user exists in Auth
         await auth.getUserByEmail(adminEmail);
+        console.log('Admin user already exists in Firebase Auth.');
     } catch (error: any) {
+        // If user not found, create them
         if (error.code === 'auth/user-not-found') {
             try {
+                console.log('Admin user not found. Creating...');
                 const newAuthUser = await auth.createUser({
                     email: adminEmail,
                     password: defaultPassword,
@@ -111,17 +115,19 @@ export async function ensureAdminUser() {
                     mesa: 'Global',
                     status: 'active',
                     startDate: new Date().toISOString(),
-                    deaxCode: `DEAX-ADMIN`,
+                    deaxCode: 'DEAX-ADMIN',
                 };
                 
                 await firestore.collection("users").doc(newAuthUser.uid).set(newUserProfile);
-                console.log('Admin user created successfully.');
+                console.log('Admin user created successfully in Auth and Firestore.');
                 return { message: 'Admin user created successfully.' };
             } catch (creationError) {
                 console.error("Error creating admin user:", creationError);
-                return { error: 'Failed to create admin user.' };
+                return { error: 'Failed to create admin user during startup.' };
             }
         } else {
+            // Some other error occurred during the check
+            console.error("Error checking for admin user:", error);
             return { error: 'An error occurred while checking for admin user.' };
         }
     }

@@ -8,12 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus, ShieldCheck } from 'lucide-react';
+import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useAuth } from '@/firebase/provider';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useLogo } from '@/lib/firebase/logo';
-import { createUserAction } from '@/app/actions/user-actions';
 
 
 function Logo() {
@@ -41,7 +40,6 @@ export default function LoginPage() {
     const [email, setEmail] = React.useState('');
     const [password, setPassword] = React.useState('');
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isCreatingAdmin, setIsCreatingAdmin] = React.useState(false);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -94,34 +92,6 @@ export default function LoginPage() {
         }
     };
 
-    const handleCreateSuperAdmin = async () => {
-        setIsCreatingAdmin(true);
-        const formData = new FormData();
-        formData.append('name', 'Franco Cardenas');
-        formData.append('email', 'franco.cardenas@evangcorp.com');
-        formData.append('role', 'Administrator');
-        formData.append('mesa', 'Global');
-        formData.append('status', 'active');
-        formData.append('deaxCode', 'ADMIN-001');
-
-        const result = await createUserAction(null, formData);
-
-        if (result?.error) {
-            toast({
-                variant: 'destructive',
-                title: 'Error al Crear Superadmin',
-                description: result.error,
-            });
-        } else {
-            toast({
-                title: '¡Superadmin Creado!',
-                description: 'Inicia sesión con franco.cardenas@evangcorp.com y la contraseña "919191".',
-            });
-            setEmail('franco.cardenas@evangcorp.com');
-            setPassword('919191');
-        }
-        setIsCreatingAdmin(false);
-    }
 
     return (
         <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
@@ -172,18 +142,7 @@ export default function LoginPage() {
                 </form>
             </CardContent>
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
-                <div className="w-full">
-                     <p className="mb-2">¿Primer uso o necesitas acceso de administrador?</p>
-                     <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={handleCreateSuperAdmin}
-                        disabled={isCreatingAdmin}
-                    >
-                        {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
-                        {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
-                    </Button>
-                </div>
+                <p>El superadministrador (`franco.cardenas@evangcorp.com`) se creará automáticamente la primera vez que se ejecute la aplicación si el entorno está configurado correctamente.</p>
             </CardFooter>
         </Card>
     );
