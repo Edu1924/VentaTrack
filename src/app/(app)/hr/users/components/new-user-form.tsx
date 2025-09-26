@@ -1,7 +1,8 @@
+
 'use client';
 
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -78,7 +79,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
 
-  const [state, formAction] = useFormState(createUserAction, initialState);
+  const [state, formAction] = useActionState(createUserAction, initialState);
 
   const usersCollectionRef = React.useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: allUsers = [] } = useCollection(useMemoFirebase(() => usersCollectionRef, [usersCollectionRef]));

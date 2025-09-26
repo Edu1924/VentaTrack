@@ -17,7 +17,7 @@ function convertToCsv(data: PosDevice[]): string {
     return [header, ...rows].join('\\n');
 }
 
-export async function generateReportAction(prevState: { summary: string }, formData: FormData) {
+export async function generateReportAction(prevState: { summary: string }, formData: FormData): Promise<{ summary: string; }> {
     try {
         const devicesCsv = formData.get('devicesCsv') as string;
         let devices: PosDevice[];

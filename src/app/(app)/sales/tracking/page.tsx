@@ -43,13 +43,13 @@ export default function SalesTrackingPage() {
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
 
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
+  const { data: allUsers } = useCollection<User>(usersCollectionRef);
 
   const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: devices, isLoading: areDevicesLoading, error: devicesError, forceRefresh: refreshDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
+  const { data: devices, isLoading: areDevicesLoading, error: devicesError, forceRefresh: refreshDevices } = useCollection<PosDevice>(devicesCollectionRef);
 
   const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
-  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef, !!firestore);
+  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
 
   const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
   const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);
@@ -58,9 +58,8 @@ export default function SalesTrackingPage() {
   const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
   const [dateRange, setDateRange] = React.useState<DateRange | undefined>(undefined);
 
-  const [state, formAction] = useActionState(generateReportAction, initialState);
+  const [state, formAction, isReportLoading] = useActionState(generateReportAction, initialState);
   const [isReportVisible, setIsReportVisible] = React.useState(false);
-  const [isReportLoading, setIsReportLoading] = React.useState(false);
 
   React.useEffect(() => {
     if (!user || !allUsers || !allMesas) return;
@@ -131,14 +130,9 @@ export default function SalesTrackingPage() {
   
   const handleGenerateReport = () => {
     setIsReportVisible(true);
-    setIsReportLoading(true);
     const formData = new FormData();
     formData.append('devicesCsv', JSON.stringify(filteredData));
-    
-    setTimeout(() => {
-        formAction(formData);
-        setIsReportLoading(false);
-    }, 100);
+    formAction(formData);
   };
   
  const handleSalesDataImported = (updatedData: any[]) => {
@@ -333,12 +327,10 @@ export default function SalesTrackingPage() {
                 </Table>
               </div>
                <div className="border-t pt-4">
-                    <form action={handleGenerateReport}>
-                        <Button type="submit" disabled={isReportLoading || filteredData.length === 0} className="w-full sm:w-auto">
-                            {isReportLoading ? <Loader2 className="animate-spin" /> : <Rocket />}
-                            Generar Análisis con IA de la Vista Actual
-                        </Button>
-                    </form>
+                    <Button onClick={handleGenerateReport} disabled={isReportLoading || filteredData.length === 0} className="w-full sm:w-auto">
+                        {isReportLoading ? <Loader2 className="animate-spin" /> : <Rocket />}
+                        Generar Análisis con IA de la Vista Actual
+                    </Button>
                     {isReportVisible && (
                         <Alert className="mt-4">
                             <FileText className="h-4 w-4" />

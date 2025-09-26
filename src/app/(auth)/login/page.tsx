@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -43,9 +43,8 @@ export default function LoginPage() {
     const [email, setEmail] = React.useState('franco.cardenas@evangcorp.com');
     const [password, setPassword] = React.useState('919191');
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isCreatingAdmin, setIsCreatingAdmin] = React.useState(false);
     
-    const [createState, createFormAction] = useFormState(createUserAction, initialCreateState);
+    const [createState, createFormAction, isCreatingAdmin] = useActionState(createUserAction, initialCreateState);
 
     React.useEffect(() => {
         if (createState.message) {
@@ -53,9 +52,6 @@ export default function LoginPage() {
         }
         if (createState.error) {
             toast({ variant: 'destructive', title: 'Error', description: createState.error });
-        }
-        if (createState.message || createState.error) {
-            setIsCreatingAdmin(false);
         }
     }, [createState, toast]);
 
@@ -112,7 +108,6 @@ export default function LoginPage() {
     };
 
     const handleCreateAdminUser = () => {
-        setIsCreatingAdmin(true);
         const formData = new FormData();
         formData.append('name', 'Franco Cardenas');
         formData.append('email', 'franco.cardenas@evangcorp.com');

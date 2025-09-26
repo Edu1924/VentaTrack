@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useActionState } from 'react';
+import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,11 +24,9 @@ function SubmitButton() {
 }
 
 export function SalesReport() {
-  const [state, formAction] = useActionState(generateReportAction, initialState);
-  const [showReport, setShowReport] = useState(false);
+  const [state, formAction, isPending] = useActionState(generateReportAction, initialState);
 
   const handleFormAction = (payload: FormData) => {
-    setShowReport(true);
     formAction(payload);
   }
 
@@ -43,12 +41,12 @@ export function SalesReport() {
           <SubmitButton />
         </form>
 
-        {showReport && (
+        {(isPending || state.summary) && (
           <Alert>
             <FileText className="h-4 w-4" />
             <AlertTitle>Resumen de Ventas</AlertTitle>
             <AlertDescription className="whitespace-pre-wrap">
-              {state.summary || 'Generando tu reporte...'}
+              {isPending ? 'Generando tu reporte...' : state.summary}
             </AlertDescription>
           </Alert>
         )}
