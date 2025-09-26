@@ -1,8 +1,6 @@
-import 'dotenv/config';
 import { initializeApp, getApp, getApps, credential, App } from 'firebase-admin/app';
 import { getAuth, Auth } from 'firebase-admin/auth';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
-import { firebaseConfig } from './config';
 
 interface FirebaseServerServices {
     app: App;
@@ -10,49 +8,48 @@ interface FirebaseServerServices {
     firestore: Firestore;
 }
 
-// Function to safely parse the service account JSON from the environment variable
-function getServiceAccount() {
-    const serviceAccountJson = process.env.SERVICE_ACCOUNT;
-    if (!serviceAccountJson) {
-        console.warn(
-            'CRITICAL: SERVICE_ACCOUNT environment variable is not set. ' +
-            'Admin features will not work. Please check your .env file.'
-        );
-        return null;
-    }
-    try {
-        const parsed = JSON.parse(serviceAccountJson);
-        // Basic validation
-        if (parsed.type !== 'service_account' || !parsed.project_id || !parsed.private_key || !parsed.client_email) {
-            console.error('CRITICAL: SERVICE_ACCOUNT environment variable contains invalid JSON.');
-            return null;
-        }
-        return parsed;
-    } catch (e) {
-        console.error('CRITICAL: Failed to parse SERVICE_ACCOUNT environment variable. Ensure it is a valid JSON string.', e);
-        return null;
-    }
+// --- CREDENCIALES DE CUENTA DE SERVICIO ---
+// REEMPLAZA EL CONTENIDO DE ESTE OBJETO con el contenido completo de tu archivo JSON
+// de credenciales de cuenta de servicio descargado desde la Consola de Firebase.
+// Ve a Project Settings > Service accounts > Generate new private key.
+const serviceAccount = {
+  "type": "service_account",
+  "project_id": "TU_PROJECT_ID",
+  "private_key_id": "TU_PRIVATE_KEY_ID",
+  "private_key": "TU_PRIVATE_KEY",
+  "client_email": "TU_CLIENT_EMAIL",
+  "client_id": "TU_CLIENT_ID",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "TU_CLIENT_X509_CERT_URL"
+};
+// -----------------------------------------
+
+function isServiceAccountValid(account: any): boolean {
+    return account &&
+           account.type === 'service_account' &&
+           account.project_id &&
+           account.private_key &&
+           account.client_email;
 }
+
 
 export function initializeFirebase(): FirebaseServerServices {
     if (getApps().length === 0) {
-        const serviceAccount = getServiceAccount();
-
-        if (serviceAccount) {
+        if (isServiceAccountValid(serviceAccount)) {
              initializeApp({
                 credential: credential.cert(serviceAccount),
                 projectId: serviceAccount.project_id,
             });
         } else {
-            // Fallback initialization without credentials if the env var is missing/invalid.
-            // This will allow the app to run, but admin operations will fail with clear permission errors.
-            initializeApp({
-                projectId: firebaseConfig.projectId,
-            });
              console.error(
-                'Firebase Admin SDK initialized without credentials. ' +
-                'Operations requiring admin privileges will fail.'
+                'CRITICAL: Las credenciales de la cuenta de servicio en src/firebase/server.ts no son válidas. ' +
+                'Por favor, pega el contenido de tu archivo JSON de credenciales de Firebase. ' + 
+                'Las operaciones de administrador fallarán.'
             );
+            // Throw an error to stop the server-side process if credentials are not set
+            throw new Error("Configuración de Firebase Admin incompleta.");
         }
     }
     

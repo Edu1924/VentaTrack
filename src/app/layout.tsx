@@ -21,11 +21,13 @@ export const metadata: Metadata = {
   description: 'CRM for payment method distributors',
 };
 
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
   return (
     <html lang="es" suppressHydrationWarning>
       <body className={`${poppins.variable} ${ptSans.variable} font-body bg-background text-foreground antialiased`}>
