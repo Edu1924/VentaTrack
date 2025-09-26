@@ -47,8 +47,7 @@ export default function SalesTrackingPage() {
   const [isLoading, setIsLoading] = React.useState(true);
   
   const [allUsers, setAllUsers] = React.useState<User[]>([]);
-  const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
-  const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
+  const [allMesas, setAllMesas] = React.useState<Mesa[]>([]);
 
   const [devices, setDevices] = React.useState<PosDevice[]>([]);
   const [refreshKey, setRefreshKey] = React.useState(0);
@@ -63,20 +62,50 @@ export default function SalesTrackingPage() {
   const [state, formAction, isReportLoading] = useActionState(generateReportAction, initialState);
   const [isReportVisible, setIsReportVisible] = React.useState(false);
 
-  // Effect to fetch all users (for filtering and display)
+  // Effect to fetch all users and mesas (only for roles that can see them)
   React.useEffect(() => {
-    if (!firestore) return;
-    const usersCollectionRef = collection(firestore, 'users');
-    getDocs(query(usersCollectionRef)).then(snapshot => {
-        const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
-        setAllUsers(usersData);
-    }).catch(error => console.error("Error fetching all users:", error));
-  }, [firestore]);
+    if (!user || !firestore) return;
+    
+    const fetchData = async () => {
+        const usersCollectionRef = collection(firestore, 'users');
+        let userQueries: any[] = [];
+        
+        if (user.role === 'Administrator' || user.role === 'HR') {
+            userQueries.push(query(usersCollectionRef));
+        } else if (user.role === 'Coordinator') {
+            const managedSupervisorIds = user.team || [];
+            if(managedSupervisorIds.length > 0) {
+                userQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
+                userQueries.push(query(usersCollectionRef, where('id', 'in', managedSupervisorIds)));
+            }
+        } else if (user.role === 'Supervisor') {
+            userQueries.push(query(usersCollectionRef, where('supervisorId', '==', user.id)));
+            userQueries.push(query(usersCollectionRef, where('id', '==', user.id)));
+        } else { // Executive
+             userQueries.push(query(usersCollectionRef, where('id', '==', user.id)));
+        }
+
+        try {
+            const userSnapshots = await Promise.all(userQueries.map(q => getDocs(q)));
+            const usersData = userSnapshots.flatMap(snap => snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+            setAllUsers(usersData);
+
+            const mesasCollectionRef = collection(firestore, 'mesas');
+            const mesasSnapshot = await getDocs(mesasCollectionRef);
+            const mesasData = mesasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data()} as Mesa));
+            setAllMesas(mesasData);
+
+        } catch (error) {
+            console.error("Error fetching initial data for filters:", error);
+        }
+    }
+    fetchData();
+  }, [user, firestore]);
 
 
-  // Effect to determine visible executives and mesas based on current user role
+  // Effect to determine visible executives and mesas based on current user role and fetched users
   React.useEffect(() => {
-    if (!user || allUsers.length === 0 || !allMesas) return;
+    if (!user || allUsers.length === 0 || allMesas.length === 0) return;
 
     let executives: User[] = [];
     let mesas: string[] = [];
@@ -88,11 +117,11 @@ export default function SalesTrackingPage() {
         break;
       case 'Coordinator':
         const managedSupervisorIds = user.team || [];
-        executives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
+        executives = allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
         break;
       case 'Supervisor':
-        executives = allUsers.filter(u => u.supervisorId === user.id);
+        executives = allUsers.filter(u => u.role === 'Executive' && u.supervisorId === user.id);
         mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
         break;
       case 'Executive':
@@ -115,26 +144,19 @@ export default function SalesTrackingPage() {
         setIsLoading(true);
         const devicesCollectionRef = collection(firestore, 'posDevices');
         let teamDeaxCodes: string[] = [];
+        
+        const relevantUsers = allUsers.filter(u => {
+            if (user.role === 'Administrator' || user.role === 'HR') return true;
+            if (user.role === 'Coordinator') {
+                const managedSupervisorIds = user.team || [];
+                return (u.supervisorId && managedSupervisorIds.includes(u.supervisorId)) || managedSupervisorIds.includes(u.id);
+            }
+            if (user.role === 'Supervisor') return u.supervisorId === user.id || u.id === user.id;
+            if (user.role === 'Executive') return u.id === user.id;
+            return false;
+        });
 
-        switch(user.role) {
-            case 'Administrator':
-            case 'HR':
-                 teamDeaxCodes = allUsers.map(u => u.deaxCode).filter(Boolean) as string[];
-                 break;
-            case 'Coordinator':
-                 const managedSupervisorIds = user.team || [];
-                 const coordTeamMembers = allUsers.filter(u => (u.supervisorId && managedSupervisorIds.includes(u.supervisorId)) || managedSupervisorIds.includes(u.id));
-                 teamDeaxCodes = coordTeamMembers.map(u => u.deaxCode).filter(Boolean) as string[];
-                 break;
-            case 'Supervisor':
-                 const supTeamMembers = allUsers.filter(u => u.supervisorId === user.id);
-                 teamDeaxCodes = supTeamMembers.map(u => u.deaxCode).filter(Boolean) as string[];
-                 if (user.deaxCode) teamDeaxCodes.push(user.deaxCode);
-                 break;
-            case 'Executive':
-                if (user.deaxCode) teamDeaxCodes = [user.deaxCode];
-                break;
-        }
+        teamDeaxCodes = relevantUsers.map(u => u.deaxCode).filter(Boolean) as string[];
 
         if (teamDeaxCodes.length === 0) {
             setDevices([]);
