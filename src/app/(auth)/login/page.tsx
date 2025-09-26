@@ -15,6 +15,7 @@ import { useAuth } from '@/firebase/provider';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useLogo } from '@/lib/firebase/logo';
 import { createUserAction } from '@/app/actions/user-actions';
+import { useFormStatus } from 'react-dom';
 
 
 function Logo() {
@@ -26,7 +27,7 @@ function Logo() {
         ) : logoUrl ? (
             <NextImage src={logoUrl} alt="VentaTrack Logo" layout="fill" objectFit="contain" />
         ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-md bg-sidebar-accent p-2">
+            <div className="flex h-full w-full items-center justify-center rounded-md bg-sidebar p-2">
                 <ImageIcon className="h-8 w-8 text-sidebar-foreground/50" />
             </div>
         )}
@@ -36,6 +37,16 @@ function Logo() {
 
 const initialCreateState = { error: '', message: '' };
 
+function CreateAdminButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" variant="outline" className="w-full" disabled={pending}>
+             {pending ? <Loader2 className="animate-spin" /> : <UserPlus />}
+             {pending ? 'Creando...' : 'Crear Superadmin'}
+        </Button>
+    )
+}
+
 export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
@@ -44,7 +55,7 @@ export default function LoginPage() {
     const [password, setPassword] = React.useState('919191');
     const [isLoading, setIsLoading] = React.useState(false);
     
-    const [createState, createFormAction, isCreatingAdmin] = useActionState(createUserAction, initialCreateState);
+    const [createState, createFormAction] = useActionState(createUserAction, initialCreateState);
 
     React.useEffect(() => {
         if (createState.message) {
@@ -95,7 +106,7 @@ export default function LoginPage() {
             if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
                 description = 'No se encontró un usuario con esas credenciales. Por favor, verifica el email y la contraseña.';
             } else if (error.code === 'auth/too-many-requests') {
-                description = 'Acceso bloqueado temporalmente por demasiados intentos fallidos. Por favor, espera unos minutos o crea un usuario de prueba.';
+                description = 'Acceso bloqueado temporalmente por demasiados intentos fallidos. Considera esperar o crear un usuario de prueba.';
             }
              toast({
                 variant: 'destructive',
@@ -106,18 +117,6 @@ export default function LoginPage() {
             setIsLoading(false);
         }
     };
-
-    const handleCreateAdminUser = () => {
-        const formData = new FormData();
-        formData.append('name', 'Franco Cardenas');
-        formData.append('email', 'franco.cardenas@evangcorp.com');
-        formData.append('password', '919191');
-        formData.append('role', 'Administrator');
-        formData.append('mesa', 'Global');
-        formData.append('status', 'active');
-        createFormAction(formData);
-    }
-
 
     return (
         <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
@@ -170,10 +169,15 @@ export default function LoginPage() {
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
                 <div className="w-full space-y-2">
                     <p>Si es la primera vez que inicias la aplicación, crea el superadmin:</p>
-                    <Button onClick={handleCreateAdminUser} variant="outline" className="w-full" disabled={isCreatingAdmin}>
-                         {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                         {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
-                    </Button>
+                    <form action={createFormAction}>
+                         <input type="hidden" name="name" value="Franco Cardenas" />
+                        <input type="hidden" name="email" value="franco.cardenas@evangcorp.com" />
+                        <input type="hidden" name="password" value="919191" />
+                        <input type="hidden" name="role" value="Administrator" />
+                        <input type="hidden" name="mesa" value="Global" />
+                        <input type="hidden" name="status" value="active" />
+                        <CreateAdminButton />
+                    </form>
                 </div>
             </CardFooter>
         </Card>

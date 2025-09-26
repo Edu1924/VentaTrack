@@ -11,6 +11,7 @@ const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'C
 const userCreateSchema = z.object({
   name: z.string().min(1, 'El nombre es obligatorio.'),
   email: z.string().email("Email inválido."),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
@@ -25,13 +26,12 @@ export async function createUserAction(prevState: any, formData: FormData) {
 
     if (!validatedFields.success) {
         return {
-            error: "Datos inválidos para crear el usuario.",
+            error: "Datos inválidos para crear el usuario. Revisa los campos.",
             fieldErrors: validatedFields.error.flatten().fieldErrors,
         };
     }
     
-    const { name, email, role, mesa, status, supervisorId } = validatedFields.data;
-    const defaultPassword = 'password123';
+    const { name, email, password, role, mesa, status, supervisorId } = validatedFields.data;
 
     try {
         const existingUser = await auth.getUserByEmail(email).catch(() => null);
@@ -41,9 +41,9 @@ export async function createUserAction(prevState: any, formData: FormData) {
 
         const newAuthUser = await auth.createUser({
             email,
-            password: defaultPassword,
+            password: password,
             displayName: name,
-            emailVerified: true, // Auto-verify for simplicity
+            emailVerified: true, 
         });
 
         await auth.setCustomUserClaims(newAuthUser.uid, { role });
@@ -57,7 +57,7 @@ export async function createUserAction(prevState: any, formData: FormData) {
             status,
             supervisorId: role === 'Executive' && supervisorId ? supervisorId : undefined,
             startDate: new Date().toISOString(),
-            deaxCode: `DEAX${Date.now().toString().slice(-8)}`, // Unique DEAX code
+            deaxCode: `DEAX${Date.now().toString().slice(-8)}`, 
         };
         
         await firestore.collection("users").doc(newAuthUser.uid).set(newUserProfile);
@@ -65,7 +65,7 @@ export async function createUserAction(prevState: any, formData: FormData) {
         revalidatePath('/hr/users');
 
         return {
-            message: `Usuario ${name} creado con éxito. La contraseña por defecto es '${defaultPassword}'.`,
+            message: `Usuario ${name} (${role}) creado con éxito.`,
         };
 
     } catch (error: any) {
@@ -80,51 +80,5 @@ export async function createUserAction(prevState: any, formData: FormData) {
         return {
             error: errorMessage,
         };
-    }
-}
-
-export async function ensureAdminUser() {
-    const { auth, firestore } = initializeFirebase();
-    const adminEmail = 'franco.cardenas@evangcorp.com';
-    const defaultPassword = '919191';
-
-    try {
-        // Check if user exists in Auth
-        await auth.getUserByEmail(adminEmail);
-    } catch (error: any) {
-        if (error.code === 'auth/user-not-found') {
-            try {
-                const newAuthUser = await auth.createUser({
-                    email: adminEmail,
-                    password: defaultPassword,
-                    displayName: 'Franco Cardenas',
-                    emailVerified: true,
-                });
-                
-                await auth.setCustomUserClaims(newAuthUser.uid, { role: 'Administrator' });
-
-                const newUserProfile: Omit<User, 'id'> = {
-                    name: 'Franco Cardenas',
-                    email: adminEmail,
-                    avatarUrl: `https://picsum.photos/seed/${adminEmail}/100/100`,
-                    role: 'Administrator',
-                    mesa: 'Global',
-                    status: 'active',
-                    startDate: new Date().toISOString(),
-                    deaxCode: 'DEAX-ADMIN',
-                };
-                
-                await firestore.collection("users").doc(newAuthUser.uid).set(newUserProfile);
-                console.log('Admin user created successfully.');
-                return { message: 'Admin user created successfully.' };
-            } catch (creationError) {
-                console.error("Error creating admin user:", creationError);
-                return { error: 'Failed to create admin user during startup.' };
-            }
-        } else {
-            // Some other error occurred during the check
-            console.error("Error checking for admin user:", error);
-            return { error: 'An error occurred while checking for admin user.' };
-        }
     }
 }
