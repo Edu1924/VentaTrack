@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { updateLogoUrl, useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
 import { useFirestore } from '@/firebase';
+import { MesaSettingsCard } from './components/mesa-settings-card';
 
 function LogoSettingsCard() {
     const { toast } = useToast();
@@ -148,11 +149,15 @@ export default function SettingsPage() {
   
     return (
         <div className="flex min-h-0 flex-1 flex-col">
-            <Header title="Configuración" />
+            <Header title="Configuración del Sistema" />
             <div className="flex-1 space-y-6 p-4 md:p-6">
                 <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-2">
                     <div className="space-y-6">
+                        <MesaSettingsCard />
+                    </div>
+                    <div className="space-y-6">
                         <LogoSettingsCard />
+                        {/* More settings cards can be added here */}
                     </div>
                 </div>
             </div>

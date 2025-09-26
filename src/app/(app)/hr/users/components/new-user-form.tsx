@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useDashboard } from '@/app/(app)/layout';
-import type { User, UserRole} from '@/lib/types';
+import type { User, UserRole, Mesa} from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -85,7 +85,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
 
 
   const [supervisors, setSupervisors] = React.useState<User[]>([]);
-  const [activeMesas, setActiveMesas] = React.useState<string[]>([]);
+  const [activeMesas, setActiveMesas] = React.useState<Mesa[]>([]);
   
   const form = useForm<z.infer<typeof userCreateSchema>>({
     resolver: zodResolver(userCreateSchema),
@@ -120,7 +120,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
             const supervisorData = supervisorSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
             setSupervisors(supervisorData);
 
-            const mesasData = mesasSnapshot.docs.map(doc => doc.data().name as string);
+            const mesasData = mesasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mesa));
             setActiveMesas(mesasData);
 
         } catch (error) {
@@ -239,7 +239,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                     </FormControl>
                     <SelectContent>
                        {activeMesas.map(mesa => (
-                        <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>
+                        <SelectItem key={mesa.id} value={mesa.name}>{mesa.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
