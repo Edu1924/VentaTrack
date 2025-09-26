@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { initializeFirebase } from '@/firebase/server';
 import type { User } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
+import { getAuth } from 'firebase-admin/auth';
 
 const roles: readonly [User['role'], ...User['role'][]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
@@ -24,6 +26,34 @@ export async function createUserAction(
     formData: FormData
 ) {
     
+    const { auth, firestore } = initializeFirebase();
+
+    // --- Server-side permission check ---
+    try {
+        const idToken = headers().get('Authorization')?.split('Bearer ')[1];
+        if (!idToken) {
+            return { error: 'No autorizado: Token no proporcionado.', message: '', fieldErrors: {} };
+        }
+        const decodedToken = await auth.verifyIdToken(idToken);
+        const callerUid = decodedToken.uid;
+        const callerDoc = await firestore.collection('users').doc(callerUid).get();
+        
+        if (!callerDoc.exists) {
+            return { error: 'No autorizado: El usuario que realiza la llamada no existe.', message: '', fieldErrors: {} };
+        }
+        
+        const callerRole = (callerDoc.data() as User).role;
+        if (callerRole !== 'Administrator' && callerRole !== 'HR') {
+            return { error: 'Permiso denegado: Se requiere rol de Administrador o RR.HH.', message: '', fieldErrors: {} };
+        }
+
+    } catch (error) {
+        console.error("Error de validación de permisos:", error);
+        return { error: 'No autorizado: Sesión inválida.', message: '', fieldErrors: {} };
+    }
+    // --- End permission check ---
+
+
     const validatedFields = userCreateSchema.safeParse(Object.fromEntries(formData.entries()));
 
     if (!validatedFields.success) {
@@ -34,12 +64,11 @@ export async function createUserAction(
         };
     }
     
-    const { auth, firestore } = initializeFirebase();
     const { name, email, role, mesa, status, deaxCode, supervisorId } = validatedFields.data;
     const password = 'password123'; // Default password
 
     try {
-        // Check if user already exists
+        // Check if user already exists in Auth
         try {
             await auth.getUserByEmail(email);
             return { error: 'Este email ya está registrado.', message: '' , fieldErrors: { email: ['Este email ya está registrado.'] }};
@@ -71,6 +100,8 @@ export async function createUserAction(
         };
 
         await firestore.collection('users').doc(userRecord.uid).set(newUserProfile);
+        
+        revalidatePath('/hr/users');
 
         return { message: `El usuario ${name} fue creado con éxito.`, error: '', fieldErrors: {} };
 

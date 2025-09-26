@@ -22,7 +22,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useAuth } from '@/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { createUserAction } from '@/app/actions/user-actions';
 
@@ -60,6 +60,7 @@ const initialState = {
 export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const [isPending, startTransition] = React.useTransition();
@@ -130,7 +131,22 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
       });
       
       startTransition(async () => {
-          const result = await createUserAction(null, formData);
+          // Pass the auth token to the server action
+          const idToken = await auth.currentUser?.getIdToken();
+          const headers = new Headers();
+          if (idToken) {
+            headers.append('Authorization', `Bearer ${idToken}`);
+          }
+          
+          // We must manually create a Request object to pass headers
+          const request = new Request(window.location.href, {
+            method: 'POST',
+            headers,
+            body: formData,
+          });
+
+          const result = await createUserAction(null, request.formData());
+
           if (result.message) {
               toast({
                 title: 'Usuario Creado',
