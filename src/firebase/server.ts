@@ -1,4 +1,6 @@
-import { initializeApp, getApp, getApps, credential, App } from 'firebase-admin/app';
+
+import * as admin from 'firebase-admin';
+import { initializeApp, getApp, getApps, App } from 'firebase-admin/app';
 import { getAuth, Auth } from 'firebase-admin/auth';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 
@@ -39,7 +41,7 @@ export function initializeFirebase(): FirebaseServerServices {
     if (getApps().length === 0) {
         if (isServiceAccountValid(serviceAccount)) {
              initializeApp({
-                credential: credential.cert(serviceAccount),
+                credential: admin.credential.cert(serviceAccount),
                 projectId: serviceAccount.project_id,
             });
         } else {
