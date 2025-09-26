@@ -10,7 +10,7 @@ import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow'
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 import type { User, PosDevice } from '@/lib/types';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 
 import { ExecutiveDashboard } from './components/executive-dashboard';
 import { SupervisorDashboard } from './components/supervisor-dashboard';
