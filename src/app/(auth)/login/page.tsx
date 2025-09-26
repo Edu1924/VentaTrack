@@ -4,15 +4,16 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus } from 'lucide-react';
 import NextImage from 'next/image';
 import { useAuth } from '@/firebase/provider';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useLogo } from '@/lib/firebase/logo';
+import { createUserAction } from '@/app/actions/user-actions';
 
 
 function Logo() {
@@ -40,6 +41,7 @@ export default function LoginPage() {
     const [email, setEmail] = React.useState('admin@ventatrack.com'); // Default user for demo
     const [password, setPassword] = React.useState('password123'); // Default password for demo
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isCreatingTestUser, setIsCreatingTestUser] = React.useState(false);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -84,12 +86,41 @@ export default function LoginPage() {
             }
              toast({
                 variant: 'destructive',
-                title: 'Credenciales Inválidas',
+                title: 'Error al Iniciar Sesión',
                 description: description,
             });
+        } finally {
             setIsLoading(false);
         }
     };
+
+    const handleCreateTestUser = async () => {
+        setIsCreatingTestUser(true);
+        const formData = new FormData();
+        formData.append('name', 'Usuario de Prueba');
+        formData.append('email', 'test@ventatrack.com');
+        formData.append('role', 'Executive');
+        formData.append('mesa', 'Lima');
+        formData.append('status', 'active');
+        
+        const result = await createUserAction(null, formData);
+
+        if (result?.error) {
+            toast({
+                variant: 'destructive',
+                title: 'Error al Crear Usuario de Prueba',
+                description: result.error,
+            });
+        } else {
+            toast({
+                title: 'Usuario de Prueba Creado',
+                description: 'Puedes iniciar sesión con test@ventatrack.com y la contraseña "password123".',
+            });
+            setEmail('test@ventatrack.com');
+            setPassword('password123');
+        }
+        setIsCreatingTestUser(false);
+    }
 
     return (
         <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
@@ -139,6 +170,26 @@ export default function LoginPage() {
                     </Button>
                 </form>
             </CardContent>
+             <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
+                <div>
+                    <p>Usuario por defecto: <span className="font-mono">admin@ventatrack.com</span></p>
+                    <p>Contraseña por defecto: <span className="font-mono">password123</span></p>
+                </div>
+                <div className="w-full">
+                     <p className="mb-2">¿Cuenta bloqueada?</p>
+                     <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={handleCreateTestUser}
+                        disabled={isCreatingTestUser}
+                    >
+                        {isCreatingTestUser ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                        {isCreatingTestUser ? 'Creando...' : 'Crear Usuario de Prueba'}
+                    </Button>
+                </div>
+            </CardFooter>
         </Card>
     );
 }
+
+    
