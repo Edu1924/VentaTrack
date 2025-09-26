@@ -13,10 +13,14 @@ interface FirebaseServerServices {
 export function initializeFirebase(): FirebaseServerServices {
     if (getApps().length === 0) {
         // Explicitly use the client-side config to ensure project consistency.
-        const serviceAccount: AppOptions = {
+        const appOptions: AppOptions = {
             projectId: firebaseConfig.projectId,
+            // These are typically client-side configs, but providing them can help
+            // the Admin SDK in some environments.
+            apiKey: firebaseConfig.apiKey,
+            authDomain: firebaseConfig.authDomain,
         };
-        initializeApp(serviceAccount);
+        initializeApp(appOptions);
     }
     
     const app = getApp();

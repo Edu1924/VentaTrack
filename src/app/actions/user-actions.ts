@@ -136,7 +136,6 @@ export async function ensureAdminUser() {
             }
         } else {
             // Some other error occurred
-            console.error("Error checking for admin user:", error);
             return { error: 'An error occurred while checking for admin user.' };
         }
     }
