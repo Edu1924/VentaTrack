@@ -15,11 +15,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus } from 'lucide-react';
+import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase/provider';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 import { useLogo } from '@/lib/firebase/logo';
 import type { User, RecaptchaConfig } from '@/lib/types';
 import ReCAPTCHA from "react-google-recaptcha";
@@ -117,67 +117,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleCreateAdminUser = async () => {
-    setIsLoading(true);
-    const adminEmail = 'franco.cardenas@evangcorp.com';
-    const adminPassword = '919191';
-
-    if (!auth || !firestore) {
-      toast({
-        variant: 'destructive',
-        title: 'Error de Configuración',
-        description: 'Los servicios de Firebase no están disponibles.',
-      });
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      // 1. Create user in Firebase Authentication
-      const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
-      const { user } = userCredential;
-
-      // 2. Create user document in Firestore
-      const newUserProfile: Omit<User, 'id'> = {
-          name: 'Franco Cardenas',
-          email: adminEmail,
-          avatarUrl: `https://picsum.photos/seed/${adminEmail}/100/100`,
-          role: 'Administrator',
-          mesa: 'Global',
-          status: 'active',
-          startDate: new Date().toISOString(),
-          deaxCode: `DEAX${Date.now().toString().slice(-8)}`,
-      };
-      
-      await setDoc(doc(firestore, "users", user.uid), newUserProfile);
-      
-      toast({
-        title: '¡Superadmin Creado!',
-        description: 'El usuario administrador ha sido creado. Ahora puedes iniciar sesión.',
-      });
-
-    } catch (error: any) {
-        let description = "Ocurrió un error inesperado.";
-        if (error.code === 'auth/email-already-in-use') {
-            description = 'Este email ya está registrado. Intenta iniciar sesión.';
-        } else if (error.code === 'auth/invalid-credential') {
-            description = 'La credencial proporcionada no es válida. Revisa la configuración del proyecto.';
-        }
-        else {
-            console.error("Error creating admin user:", error);
-            description = error.message;
-        }
-        toast({
-          variant: 'destructive',
-          title: 'Error al Crear Superadmin',
-          description: description,
-        });
-    } finally {
-        setIsLoading(false);
-    }
-  };
-
-
   return (
     <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
       <CardHeader className="text-center space-y-4">
@@ -236,15 +175,10 @@ export default function LoginPage() {
           </Button>
         </form>
       </CardContent>
-      <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
-        <div className="w-full space-y-2">
-          <p>Si es la primera vez que usas la app, crea tu superadmin:</p>
-           <Button onClick={handleCreateAdminUser} variant="outline" className="w-full" disabled={isLoading}>
-             {isLoading ? <Loader2 className="animate-spin" /> : <UserPlus />}
-             {isLoading ? 'Creando...' : 'Crear Superadmin'}
-           </Button>
-           <p className="text-xs text-muted-foreground">Usuario: franco.cardenas@evangcorp.com | Pass: 919191</p>
-        </div>
+      <CardFooter>
+        <p className="w-full text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} VentaTrack. Todos los derechos reservados.
+        </p>
       </CardFooter>
     </Card>
   );
