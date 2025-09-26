@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { createUserAction } from '@/app/actions/user-actions';
 
 interface NewUserFormProps {
@@ -81,8 +81,8 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
 
   const [state, formAction] = useActionState(createUserAction, initialState);
 
-  const usersCollectionRef = React.useMemo(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers = [] } = useCollection(useMemoFirebase(() => usersCollectionRef, [usersCollectionRef]));
+  const [supervisors, setSupervisors] = React.useState<User[]>([]);
+  const [activeMesas, setActiveMesas] = React.useState<string[]>([]);
   
   const form = useForm<z.infer<typeof userCreateSchema>>({
     resolver: zodResolver(userCreateSchema),
@@ -98,8 +98,37 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
 
   const watchedRole = form.watch('role');
 
-  const supervisors = React.useMemo(() => allUsers.filter((u: User) => u.role === 'Supervisor' || u.role === 'Coordinator'), [allUsers]);
-  const activeMesas = React.useMemo(() => [...new Set(allUsers.map((u: User) => u.mesa).filter(Boolean))], [allUsers]);
+  React.useEffect(() => {
+    if (!firestore) return;
+
+    const fetchFormData = async () => {
+        const usersCollectionRef = collection(firestore, 'users');
+        const mesasCollectionRef = collection(firestore, 'mesas');
+
+        const supervisorQuery = query(usersCollectionRef, where('role', 'in', ['Supervisor', 'Coordinator']));
+        const mesasQuery = query(mesasCollectionRef, where('status', '==', 'active'));
+
+        try {
+            const [supervisorSnapshot, mesasSnapshot] = await Promise.all([
+                getDocs(supervisorQuery),
+                getDocs(mesasQuery),
+            ]);
+
+            const supervisorData = supervisorSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+            setSupervisors(supervisorData);
+
+            const mesasData = mesasSnapshot.docs.map(doc => doc.data().name as string);
+            setActiveMesas(mesasData);
+
+        } catch (error) {
+            console.error("Error fetching form data:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar los datos para el formulario.' });
+        }
+    };
+
+    fetchFormData();
+  }, [firestore, toast]);
+
 
   React.useEffect(() => {
     if (watchedRole !== 'Executive' && form.getValues('supervisorId') !== 'none') {
@@ -196,7 +225,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                       {(activeMesas as string[]).map(mesa => (
+                       {activeMesas.map(mesa => (
                         <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>
                       ))}
                     </SelectContent>

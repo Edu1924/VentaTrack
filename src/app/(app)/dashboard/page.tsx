@@ -27,11 +27,7 @@ export default function DashboardPage() {
   const [motivationalPhrase, setMotivationalPhrase] = useState('');
   const [inactivePosAlert, setInactivePosAlert] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
   
-  // This state will hold the devices fetched via secure, role-based queries
   const [visibleDevices, setVisibleDevices] = useState<PosDevice[] | null>(null);
   const [teamMembers, setTeamMembers] = useState<User[]>([]);
 
@@ -42,62 +38,82 @@ export default function DashboardPage() {
 
   // --- Data Fetching Logic ---
   useEffect(() => {
-    if (!user || !allUsers || !firestore) return;
+    if (!user || !firestore) return;
 
     setLoading(true);
 
-    const devicesCollectionRef = collection(firestore, 'posDevices');
-    let members: User[] = [];
-    const queries: any[] = [];
-
-    switch (user.role) {
-        case 'Executive':
-            members = [user];
-            if (user.deaxCode) queries.push(query(devicesCollectionRef, where('cod_vendedor', '==', user.deaxCode)));
-            queries.push(query(devicesCollectionRef, where('possessedBy', '==', user.id)));
-            break;
-
-        case 'Supervisor':
-            const myExecutivesS = allUsers.filter(u => u.supervisorId === user.id);
-            members = [user, ...myExecutivesS];
-            const teamDeaxCodesS = members.map(m => m.deaxCode).filter(Boolean) as string[];
-            const teamMemberIDsS = members.map(m => m.id);
-            
-            if (teamDeaxCodesS.length > 0) queries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', teamDeaxCodesS)));
-            if (teamMemberIDsS.length > 0) queries.push(query(devicesCollectionRef, where('possessedBy', 'in', teamMemberIDsS)));
-            break;
-
-        case 'Coordinator':
-            const managedSupervisorIds = user.team || [];
-            const mySupervisorsC = allUsers.filter(u => managedSupervisorIds.includes(u.id));
-            const coordExecutives = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
-            members = [user, ...mySupervisorsC, ...coordExecutives];
-            const teamDeaxCodesC = members.map(m => m.deaxCode).filter(Boolean) as string[];
-            const teamMemberIDsC = members.map(m => m.id);
-            if (teamDeaxCodesC.length > 0) queries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', teamDeaxCodesC)));
-            if (teamMemberIDsC.length > 0) queries.push(query(devicesCollectionRef, where('possessedBy', 'in', teamMemberIDsC)));
-            break;
+    const fetchAllData = async () => {
+        const usersCollectionRef = collection(firestore, 'users');
+        const devicesCollectionRef = collection(firestore, 'posDevices');
         
-        case 'Administrator':
-        case 'HR':
-             members = allUsers;
-             queries.push(query(devicesCollectionRef)); // Admins/HR can see all
-             break;
-    }
-    
-    setTeamMembers(members);
+        let memberQueries: any[] = [];
+        let deviceQueries: any[] = [];
+        let members: User[] = [user];
 
-    const fetchDevices = async () => {
-        if(queries.length === 0) {
-            setVisibleDevices([]);
-            setLoading(false);
-            return;
+        switch (user.role) {
+            case 'Executive':
+                if (user.deaxCode) deviceQueries.push(query(devicesCollectionRef, where('cod_vendedor', '==', user.deaxCode)));
+                deviceQueries.push(query(devicesCollectionRef, where('possessedBy', '==', user.id)));
+                break;
+
+            case 'Supervisor':
+                memberQueries.push(query(usersCollectionRef, where('supervisorId', '==', user.id)));
+                break;
+
+            case 'Coordinator':
+                const managedSupervisorIds = user.team || [];
+                if (managedSupervisorIds.length > 0) {
+                    memberQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
+                    memberQueries.push(query(usersCollectionRef, where('id', 'in', managedSupervisorIds)));
+                }
+                break;
+            
+            case 'Administrator':
+            case 'HR':
+                 memberQueries.push(query(usersCollectionRef));
+                 break;
         }
 
         try {
-            const querySnapshots = await Promise.all(queries.map(q => getDocs(q)));
+            if (memberQueries.length > 0) {
+                const memberSnapshots = await Promise.all(memberQueries.map(q => getDocs(q)));
+                const usersMap = new Map<string, User>();
+                usersMap.set(user.id, user);
+                memberSnapshots.forEach(snapshot => {
+                    snapshot.forEach(doc => {
+                        if (!usersMap.has(doc.id)) {
+                             usersMap.set(doc.id, { id: doc.id, ...doc.data() } as User);
+                        }
+                    });
+                });
+                members = Array.from(usersMap.values());
+            }
+
+            setTeamMembers(members);
+            
+            // Now build device queries based on the fetched team members
+            if (user.role !== 'Executive') { // Executive queries already built
+                const teamDeaxCodes = members.map(m => m.deaxCode).filter(Boolean) as string[];
+                const teamMemberIDs = members.map(m => m.id);
+
+                if (user.role === 'Administrator' || user.role === 'HR') {
+                    deviceQueries.push(query(devicesCollectionRef));
+                } else {
+                    if (teamDeaxCodes.length > 0) deviceQueries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', teamDeaxCodes)));
+                    if (teamMemberIDs.length > 0) deviceQueries.push(query(devicesCollectionRef, where('possessedBy', 'in', teamMemberIDs)));
+                }
+            }
+
+
+            if(deviceQueries.length === 0) {
+                setVisibleDevices([]);
+                setLoading(false);
+                return;
+            }
+
+            const deviceSnapshots = await Promise.all(deviceQueries.map(q => getDocs(q)));
             const devicesMap = new Map<string, PosDevice>();
-            querySnapshots.forEach(snapshot => {
+            deviceSnapshots.forEach(snapshot => {
                 snapshot.forEach(doc => {
                     if (!devicesMap.has(doc.id)) {
                         devicesMap.set(doc.id, { num_serie: doc.id, ...doc.data() } as PosDevice);
@@ -105,17 +121,19 @@ export default function DashboardPage() {
                 });
             });
             setVisibleDevices(Array.from(devicesMap.values()));
+
         } catch (error) {
-            console.error("Error fetching visible devices:", error);
-            setVisibleDevices([]); // Set to empty on error
+            console.error("Error fetching dashboard data:", error);
+            setVisibleDevices([]);
+            setTeamMembers([]);
         } finally {
             setLoading(false);
         }
     };
     
-    fetchDevices();
+    fetchAllData();
 
-  }, [user, allUsers, firestore]);
+  }, [user, firestore]);
   // --- End Data Fetching ---
 
   useEffect(() => {

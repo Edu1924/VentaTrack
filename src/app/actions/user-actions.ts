@@ -1,0 +1,86 @@
+
+'use server';
+
+import { z } from 'zod';
+import { initializeFirebase } from '@/firebase/server';
+import type { User } from '@/lib/types';
+
+const roles: readonly [User['role'], ...User['role'][]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
+
+const userCreateSchema = z.object({
+  name: z.string().min(1, 'El nombre es obligatorio.'),
+  email: z.string().email("Email inválido."),
+  role: z.enum(roles),
+  mesa: z.string().min(1, "La mesa es obligatoria."),
+  status: z.enum(['active', 'inactive']),
+  deaxCode: z.string().min(1, "El código DEAX es obligatorio."),
+  supervisorId: z.string().optional(),
+});
+
+
+export async function createUserAction(
+    prevState: { message: string, error: string, fieldErrors: any } | null, 
+    formData: FormData
+) {
+    
+    const validatedFields = userCreateSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            error: "Datos de formulario inválidos.",
+            fieldErrors: validatedFields.error.flatten().fieldErrors,
+            message: '',
+        };
+    }
+    
+    const { auth, firestore } = initializeFirebase();
+    const { name, email, role, mesa, status, deaxCode, supervisorId } = validatedFields.data;
+    const password = 'password123'; // Default password
+
+    try {
+        // Check if user already exists
+        try {
+            await auth.getUserByEmail(email);
+            return { error: 'Este email ya está registrado.', message: '' , fieldErrors: { email: ['Este email ya está registrado.'] }};
+        } catch (error: any) {
+            if (error.code !== 'auth/user-not-found') {
+                throw error; // Re-throw unexpected errors
+            }
+            // If user-not-found, continue with creation
+        }
+
+        // Create user in Firebase Auth
+        const userRecord = await auth.createUser({
+            email,
+            password,
+            displayName: name,
+        });
+
+        // Create user profile in Firestore
+        const newUserProfile: Omit<User, 'id'> = {
+            name,
+            email,
+            avatarUrl: `https://picsum.photos/seed/${email}/100/100`,
+            role,
+            mesa,
+            status,
+            deaxCode,
+            supervisorId: supervisorId && supervisorId !== 'none' ? supervisorId : '',
+            startDate: new Date().toISOString(),
+        };
+
+        await firestore.collection('users').doc(userRecord.uid).set(newUserProfile);
+
+        return { message: `El usuario ${name} fue creado con éxito.`, error: '', fieldErrors: {} };
+
+    } catch (error: any) {
+        console.error("Error creating user:", error);
+        let errorMessage = 'Ocurrió un error inesperado en el servidor.';
+        if (error.code === 'auth/email-already-exists') {
+            errorMessage = 'Este email ya está registrado. Por favor, usa otro.';
+        } else if (error.code === 'auth/invalid-password') {
+            errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
+        }
+        return { error: errorMessage, message: '', fieldErrors: {} };
+    }
+}

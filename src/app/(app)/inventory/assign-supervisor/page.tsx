@@ -14,7 +14,7 @@ import { UserCheck, Loader2 } from 'lucide-react';
 import type { UserRole, PosDevice, User } from '@/lib/types';
 import { Combobox } from '../assign/components/combobox';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch } from 'firebase/firestore';
+import { collection, doc, writeBatch, query, where, getDocs } from 'firebase/firestore';
 
 export default function AssignPosToSupervisorPage() {
     const router = useRouter();
@@ -22,47 +22,54 @@ export default function AssignPosToSupervisorPage() {
     const { user } = useDashboard();
     const firestore = useFirestore();
 
-    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-    const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
-
-    const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-    const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
+    const [supervisors, setSupervisors] = React.useState<User[]>([]);
+    const [unassignedDevices, setUnassignedDevices] = React.useState<PosDevice[]>([]);
 
     const [selectedDevices, setSelectedDevices] = React.useState<string[]>([]);
     const [selectedSupervisor, setSelectedSupervisor] = React.useState<string>('');
     const [isAssigning, setIsAssigning] = React.useState(false);
 
     React.useEffect(() => {
-        if (!user) return;
+        if (!user || !firestore) return;
+
         const allowedRoles: UserRole[] = ['Coordinator', 'Administrator', 'HR'];
         if (!allowedRoles.includes(user.role)) {
             router.push('/inventory');
+            return;
         }
-    }, [user, router]);
 
-    const supervisors = React.useMemo(() => {
-        if (!user || !allUsers) return [];
-        if (user.role === 'Administrator' || user.role === 'HR') {
-            return allUsers.filter(u => u.role === 'Supervisor');
-        }
-        if (user.role === 'Coordinator') {
-            return allUsers.filter(u => u.role === 'Supervisor' && user.team?.includes(u.id));
-        }
-        return [];
-    }, [user, allUsers]);
+        const fetchData = async () => {
+            // Fetch supervisors
+            const usersCollectionRef = collection(firestore, 'users');
+            let supervisorQueries: any[] = [];
+            if (user.role === 'Administrator' || user.role === 'HR') {
+                 supervisorQueries.push(query(usersCollectionRef, where('role', '==', 'Supervisor')));
+            }
+            if (user.role === 'Coordinator') {
+                 if (user.team && user.team.length > 0) {
+                    supervisorQueries.push(query(usersCollectionRef, where('id', 'in', user.team)));
+                }
+            }
+            if(supervisorQueries.length > 0) {
+                 const supervisorSnapshots = await Promise.all(supervisorQueries.map(q => getDocs(q)));
+                 const supervisorData = supervisorSnapshots.flatMap(snap => snap.docs.map(d => ({ id: d.id, ...d.data() } as User)));
+                 setSupervisors(supervisorData);
+            }
 
-    const unassignedDevices = React.useMemo(() => {
-        if (!allPosDevices) return [];
-        return allPosDevices
-            .filter(d => d.assignmentStatus === 'Unassigned')
-            .map(d => ({
-                value: d.num_serie,
-                label: `${d.num_serie} (${d.producto}) - Sede: ${d.mesa}`,
-            }));
-    }, [allPosDevices]);
+            // Fetch unassigned devices
+            const devicesCollectionRef = collection(firestore, 'posDevices');
+            const devicesQuery = query(devicesCollectionRef, where('assignmentStatus', '==', 'Unassigned'));
+            const deviceSnapshot = await getDocs(devicesQuery);
+            const deviceData = deviceSnapshot.docs.map(d => ({ num_serie: d.id, ...d.data() } as PosDevice));
+            setUnassignedDevices(deviceData);
+        };
+
+        fetchData();
+    }, [user, firestore, router]);
+
 
     const handleAssign = async () => {
-        if (selectedDevices.length === 0 || !selectedSupervisor || !firestore || !allUsers) {
+        if (selectedDevices.length === 0 || !selectedSupervisor || !firestore ) {
             toast({
                 variant: 'destructive',
                 title: 'Error de Asignación',
@@ -73,7 +80,7 @@ export default function AssignPosToSupervisorPage() {
 
         setIsAssigning(true);
         const batch = writeBatch(firestore);
-        const supervisor = allUsers.find(u => u.id === selectedSupervisor);
+        const supervisor = supervisors.find(u => u.id === selectedSupervisor);
         
         selectedDevices.forEach(deviceSerie => {
             const deviceDocRef = doc(firestore, 'posDevices', deviceSerie);
@@ -101,6 +108,11 @@ export default function AssignPosToSupervisorPage() {
     };
 
     if (!user) return null;
+    
+    const unassignedDeviceOptions = unassignedDevices.map(d => ({
+        value: d.num_serie,
+        label: `${d.num_serie} (${d.producto}) - Sede: ${d.mesa}`,
+    }));
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -115,9 +127,9 @@ export default function AssignPosToSupervisorPage() {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                            <Label>Dispositivos en Almacén ({unassignedDevices.length})</Label>
+                            <Label>Dispositivos en Almacén ({unassignedDeviceOptions.length})</Label>
                             <Combobox
-                                options={unassignedDevices}
+                                options={unassignedDeviceOptions}
                                 selectedValues={selectedDevices}
                                 onSelectedValuesChange={setSelectedDevices}
                                 placeholder="Busca y selecciona dispositivos..."
@@ -133,7 +145,7 @@ export default function AssignPosToSupervisorPage() {
                                 <SelectContent>
                                      {supervisors.length > 0 ? (
                                         supervisors.map(member => (
-                                            <SelectItem key={member.id} value={member.id}>
+                                            <SelectItem key={member.id} value={member.id!}>
                                                 {member.name}
                                             </SelectItem>
                                         ))

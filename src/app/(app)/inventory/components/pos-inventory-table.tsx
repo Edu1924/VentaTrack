@@ -26,7 +26,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Search } from 'lucide-react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, getDocs, query } from 'firebase/firestore';
 
 interface PosInventoryTableProps {
   devices: PosDevice[];
@@ -35,8 +35,7 @@ interface PosInventoryTableProps {
 
 export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableProps) {
   const firestore = useFirestore();
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
+  const [allUsers, setAllUsers] = React.useState<User[]>([]);
   
   const [searchTerm, setSearchTerm] = React.useState('');
   const [operationalStatusFilter, setOperationalStatusFilter] = React.useState('all');
@@ -46,8 +45,16 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
   const [appliedOperationalStatus, setAppliedOperationalStatus] = React.useState('all');
   const [appliedAssignmentStatus, setAppliedAssignmentStatus] = React.useState('all');
 
+  React.useEffect(() => {
+    if (!firestore) return;
+    const usersCollectionRef = collection(firestore, 'users');
+    getDocs(query(usersCollectionRef)).then(snapshot => {
+        const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+        setAllUsers(usersData);
+    });
+  }, [firestore]);
+
   const usersById = React.useMemo(() => {
-    if (!allUsers) return {};
     return allUsers.reduce((acc, u) => {
         if (u.id) acc[u.id] = u;
         return acc;
@@ -85,7 +92,7 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
   };
   
   const filteredDevices = React.useMemo(() => {
-    if (!devices || !allUsers) return [];
+    if (!devices || allUsers.length === 0) return [];
     
     return devices
       .filter((device) => {

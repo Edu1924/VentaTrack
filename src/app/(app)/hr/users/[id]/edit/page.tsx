@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -16,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Save, Loader2 } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, updateDoc } from 'firebase/firestore';
+import { doc, collection, updateDoc, query, where, getDocs } from 'firebase/firestore';
 
 const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
@@ -48,9 +49,16 @@ export default function EditUserPage() {
   const userDocRef = useMemoFirebase(() => firestore ? doc(firestore, 'users', userId) : null, [firestore, userId]);
   const { data: userToEdit, isLoading: isUserLoading } = useDoc<User>(userDocRef);
 
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers = [] } = useCollection<User>(usersCollectionRef);
+  const [allUsers, setAllUsers] = React.useState<User[]>([]);
   
+  React.useEffect(() => {
+    if (!firestore) return;
+    const usersCollectionRef = collection(firestore, 'users');
+    getDocs(query(usersCollectionRef)).then(snap => {
+      setAllUsers(snap.docs.map(d => ({id: d.id, ...d.data()} as User)))
+    })
+  }, [firestore]);
+
   const form = useForm<z.infer<typeof userEditSchema>>({
     resolver: zodResolver(userEditSchema),
     defaultValues: {

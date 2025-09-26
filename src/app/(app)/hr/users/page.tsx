@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -27,7 +28,7 @@ import { ImportUsersForm } from './components/import-users-form';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, query, getDocs, where } from 'firebase/firestore';
 
 const roles: UserRole[] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
@@ -37,8 +38,8 @@ export default function HrUsersPage() {
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
 
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: users, isLoading } = useCollection<User>(usersCollectionRef);
+  const [users, setUsers] = useState<User[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
@@ -58,6 +59,25 @@ export default function HrUsersPage() {
       router.push('/dashboard');
     }
   }, [currentUser, router]);
+
+  useEffect(() => {
+    if (!firestore) return;
+    setIsLoading(true);
+
+    const usersCollectionRef = collection(firestore, 'users');
+    const q = query(usersCollectionRef); // Admins/HR can see all users
+
+    getDocs(q).then(snapshot => {
+        const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+        setUsers(usersData);
+    }).catch(error => {
+        console.error("Error fetching users:", error);
+        toast({ variant: 'destructive', title: "Error", description: "No se pudieron cargar los usuarios."});
+    }).finally(() => {
+        setIsLoading(false);
+    });
+
+  }, [firestore, toast, isNewUserDialogOpen]); // Re-fetch when a new user might have been added
 
   const canEdit = (user: User) => {
       if (!currentUser) return false;
@@ -83,10 +103,10 @@ export default function HrUsersPage() {
   const handleStatusToggle = async (userId: string | undefined, currentStatus: 'active' | 'inactive') => {
     if (!userId || !firestore) return;
     const userDocRef = doc(firestore, 'users', userId);
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
     try {
-      await updateDoc(userDocRef, {
-        status: currentStatus === 'active' ? 'inactive' : 'active',
-      });
+      await updateDoc(userDocRef, { status: newStatus });
+      setUsers(prevUsers => prevUsers.map(u => u.id === userId ? { ...u, status: newStatus } : u));
       toast({
         title: `Usuario ${currentStatus === 'active' ? 'Deshabilitado' : 'Habilitado'}`,
       });

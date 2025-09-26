@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -15,7 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { differenceInCalendarMonths, parseISO, format } from 'date-fns';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 
 type CommissionPeriod = 'pay_m1' | 'pay_m2' | 'pay_m3';
 
@@ -38,12 +39,8 @@ export default function CommissionsPage() {
     const { user } = useDashboard();
     const firestore = useFirestore();
 
-    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-    const { data: allUsers } = useCollection<User>(usersCollectionRef);
-
-    const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-    const { data: posDevices } = useCollection<PosDevice>(devicesCollectionRef);
-
+    const [allUsers, setAllUsers] = React.useState<User[]>([]);
+    const [posDevices, setPosDevices] = React.useState<PosDevice[]>([]);
     const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
     const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
 
@@ -64,6 +61,38 @@ export default function CommissionsPage() {
             router.push('/dashboard');
         }
     }, [user, router, toast]);
+
+     React.useEffect(() => {
+        if (!user || !firestore) return;
+
+        const fetchData = async () => {
+            const usersCollectionRef = collection(firestore, 'users');
+            const devicesCollectionRef = collection(firestore, 'posDevices');
+            
+            // Fetch all users and devices - needed for calculations across teams
+            const userQuery = query(usersCollectionRef);
+            const devicesQuery = query(devicesCollectionRef);
+
+            try {
+                const [userSnapshot, deviceSnapshot] = await Promise.all([
+                    getDocs(userQuery),
+                    getDocs(devicesQuery)
+                ]);
+
+                const usersData = userSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+                setAllUsers(usersData);
+
+                const devicesData = deviceSnapshot.docs.map(doc => ({ num_serie: doc.id, ...doc.data() } as PosDevice));
+                setPosDevices(devicesData);
+
+            } catch (error) {
+                console.error("Error fetching data for commissions:", error);
+                toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar los datos para el cálculo.'});
+            }
+        };
+
+        fetchData();
+    }, [user, firestore, toast]);
 
     const executives = React.useMemo(() => {
         if (!user || !allUsers) return [];

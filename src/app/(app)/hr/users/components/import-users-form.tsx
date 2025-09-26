@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -121,6 +122,7 @@ export function ImportUsersForm({ onUsersImported, allCurrentUsers }: ImportUser
                     formData.append('role', row.role);
                     formData.append('mesa', row.mesa);
                     formData.append('status', 'active');
+                    formData.append('deaxCode', row.deaxCode);
                     if (supervisor) {
                         formData.append('supervisorId', supervisor.id);
                     }

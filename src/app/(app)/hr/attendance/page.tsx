@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
@@ -14,7 +15,7 @@ import { unparse } from 'papaparse';
 import type { UserRole, User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, getDocs, where } from 'firebase/firestore';
 
 interface AttendanceRecord {
     id: string;
@@ -31,8 +32,7 @@ export default function HrAttendancePage() {
   const [currentMonth, setCurrentMonth] = React.useState(new Date());
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef);
+  const [teamAttendance, setTeamAttendance] = React.useState<{ [key: string]: { date: Date; name: string }[] }>({});
   
   const attendanceCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'attendanceRecords') : null, [firestore]);
   const { data: allAttendanceRecords } = useCollection<AttendanceRecord>(attendanceCollectionRef);
@@ -46,44 +46,54 @@ export default function HrAttendancePage() {
   }, [user, router]);
 
 
-  const teamAttendance = React.useMemo(() => {
-    if (!user || !allUsers || !allAttendanceRecords) return {};
+  React.useEffect(() => {
+    if (!user || !allAttendanceRecords || !firestore) return;
 
-    let visibleUserIds: string[] = [];
+    const fetchAndGroupAttendance = async () => {
+        let visibleUserIds: string[] = [];
 
-    if (user.role === 'HR' || user.role === 'Administrator') {
-      visibleUserIds = allUsers.map(u => u.id);
-    } else {
-      let teamMemberIds: string[] = [];
-      if (user.role === 'Supervisor') {
-          teamMemberIds = allUsers
-              .filter(u => u.supervisorId === user.id)
-              .map(u => u.id);
-      } else if (user.role === 'Coordinator') {
-          const managedSupervisorIds = user.team || [];
-          const executiveIds = allUsers
-              .filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId))
-              .map(u => u.id);
-          teamMemberIds = [...managedSupervisorIds, ...executiveIds];
-      }
-      visibleUserIds = [...teamMemberIds, user.id];
-    }
+        if (user.role === 'HR' || user.role === 'Administrator') {
+            // For these roles, we can use the records directly
+             visibleUserIds = allAttendanceRecords.map(rec => rec.userId);
+        } else {
+            // For Supervisor/Coordinator, we need to find their team members first
+            const usersCollectionRef = collection(firestore, 'users');
+            let memberQueries: any[] = [];
+            if (user.role === 'Supervisor') {
+                memberQueries.push(query(usersCollectionRef, where('supervisorId', '==', user.id)));
+            } else if (user.role === 'Coordinator') {
+                const managedSupervisorIds = user.team || [];
+                if (managedSupervisorIds.length > 0) {
+                   memberQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
+                }
+            }
+
+            if(memberQueries.length > 0) {
+                 const memberSnapshots = await Promise.all(memberQueries.map(q => getDocs(q)));
+                 memberSnapshots.forEach(snapshot => {
+                    snapshot.forEach(doc => visibleUserIds.push(doc.id));
+                });
+            }
+            visibleUserIds.push(user.id);
+        }
+        
+        const visibleRecords = allAttendanceRecords.filter(rec => visibleUserIds.includes(rec.userId));
+
+        const groupedByDate: { [key: string]: { date: Date, name: string }[] } = {};
+        visibleRecords.forEach(record => {
+            const dateKey = format(new Date(record.timestamp), 'yyyy-MM-dd');
+            if (!groupedByDate[dateKey]) {
+                groupedByDate[dateKey] = [];
+            }
+            // Assuming userName is stored on the record
+            groupedByDate[dateKey].push({ date: new Date(record.timestamp), name: record.userName || 'Desconocido' });
+        });
+        setTeamAttendance(groupedByDate);
+    };
     
-    const visibleRecords = allAttendanceRecords.filter(rec => visibleUserIds.includes(rec.userId));
+    fetchAndGroupAttendance();
 
-    const groupedByDate: { [key: string]: { date: Date, name: string }[] } = {};
-    visibleRecords.forEach(record => {
-      const dateKey = format(new Date(record.timestamp), 'yyyy-MM-dd');
-      if (!groupedByDate[dateKey]) {
-        groupedByDate[dateKey] = [];
-      }
-      const userName = allUsers.find(u => u.id === record.userId)?.name || 'Desconocido';
-      groupedByDate[dateKey].push({ date: new Date(record.timestamp), name: userName });
-    });
-
-    return groupedByDate;
-
-  }, [user, allUsers, allAttendanceRecords]);
+  }, [user, allAttendanceRecords, firestore]);
 
   const handleNextMonth = () => {
     setCurrentMonth(add(currentMonth, { months: 1 }));

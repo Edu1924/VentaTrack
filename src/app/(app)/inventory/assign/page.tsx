@@ -14,7 +14,7 @@ import { CheckCheck, Loader2 } from 'lucide-react';
 import type { UserRole, PosDevice, User } from '@/lib/types';
 import { Combobox } from './components/combobox';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch } from 'firebase/firestore';
+import { collection, doc, writeBatch, query, where, getDocs } from 'firebase/firestore';
 
 export default function AssignPosToExecutivePage() {
     const router = useRouter();
@@ -22,44 +22,63 @@ export default function AssignPosToExecutivePage() {
     const { user } = useDashboard();
     const firestore = useFirestore();
 
-    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-    const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
-
-    const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-    const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
+    const [teamMembers, setTeamMembers] = React.useState<User[]>([]);
+    const [allPosDevices, setAllPosDevices] = React.useState<PosDevice[]>([]);
 
     const [selectedDevices, setSelectedDevices] = React.useState<string[]>([]);
     const [selectedExecutive, setSelectedExecutive] = React.useState<string>('');
     const [isAssigning, setIsAssigning] = React.useState(false);
     const [devicesInPossession, setDevicesInPossession] = React.useState<PosDevice[]>([]);
-
+    
     React.useEffect(() => {
-        if (!user || !allPosDevices) return;
+        if (!user || !firestore) return;
+
         const allowedRoles: UserRole[] = ['Supervisor', 'Coordinator', 'Administrator'];
         if (!allowedRoles.includes(user.role)) {
             router.push('/inventory');
-        } else {
-             const myDevices = allPosDevices.filter(d => d.possessedBy === user.id && d.assignmentStatus === 'In Possession');
-            setDevicesInPossession(myDevices);
+            return;
         }
-    }, [user, router, allPosDevices]);
 
-    const teamMembers = React.useMemo(() => {
-        if (!user || !allUsers) return [];
-        if (user.role === 'Supervisor') {
-            return allUsers.filter(u => u.role === 'Executive' && u.supervisorId === user.id);
-        }
-        if (user.role === 'Coordinator' || user.role === 'Administrator') {
-             const managedSupervisorIds = user.role === 'Administrator' 
-                ? (allUsers.filter(u => u.role === 'Supervisor').map(s => s.id)) 
-                : (user.team || []);
-             return allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
-        }
-        return [];
-    }, [user, allUsers]);
+        const fetchData = async () => {
+            // Fetch team members
+            const usersCollectionRef = collection(firestore, 'users');
+            let memberQueries: any[] = [];
+             if (user.role === 'Supervisor') {
+                memberQueries.push(query(usersCollectionRef, where('role', '==', 'Executive'), where('supervisorId', '==', user.id)));
+            }
+            if (user.role === 'Coordinator' || user.role === 'Administrator') {
+                const teamFilter = (user.role === 'Administrator') 
+                    ? [] 
+                    : user.team || [];
+
+                if (user.role === 'Administrator') {
+                    memberQueries.push(query(usersCollectionRef, where('role', '==', 'Executive')));
+                } else if (teamFilter.length > 0) {
+                    memberQueries.push(query(usersCollectionRef, where('role', '==', 'Executive'), where('supervisorId', 'in', teamFilter)));
+                }
+            }
+            
+            if (memberQueries.length > 0) {
+                const memberSnapshots = await Promise.all(memberQueries.map(q => getDocs(q)));
+                const members = memberSnapshots.flatMap(snap => snap.docs.map(d => ({ id: d.id, ...d.data() } as User)));
+                setTeamMembers(members);
+            }
+            
+            // Fetch devices in current user's possession
+            const devicesCollectionRef = collection(firestore, 'posDevices');
+            const devicesQuery = query(devicesCollectionRef, where('possessedBy', '==', user.id), where('assignmentStatus', '==', 'In Possession'));
+            const deviceSnapshot = await getDocs(devicesQuery);
+            const myDevices = deviceSnapshot.docs.map(d => ({ num_serie: d.id, ...d.data() } as PosDevice));
+            setDevicesInPossession(myDevices);
+        };
+
+        fetchData();
+
+    }, [user, firestore, router]);
+
 
     const handleAssign = async () => {
-        if (selectedDevices.length === 0 || !selectedExecutive || !firestore || !allUsers) {
+        if (selectedDevices.length === 0 || !selectedExecutive || !firestore) {
             toast({
                 variant: 'destructive',
                 title: 'Error de Asignación',
@@ -70,7 +89,7 @@ export default function AssignPosToExecutivePage() {
 
         setIsAssigning(true);
         const batch = writeBatch(firestore);
-        const executive = allUsers.find(u => u.id === selectedExecutive);
+        const executive = teamMembers.find(u => u.id === selectedExecutive);
 
         selectedDevices.forEach(deviceSerie => {
             const deviceDocRef = doc(firestore, 'posDevices', deviceSerie);
