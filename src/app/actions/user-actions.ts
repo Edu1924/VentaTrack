@@ -86,8 +86,8 @@ export async function createUserAction(prevState: any, formData: FormData) {
 // This is a new function to be called from the client to seed the admin user
 export async function ensureAdminUser() {
     const { auth, firestore } = initializeFirebase();
-    const adminEmail = 'admin@ventatrack.com';
-    const defaultPassword = 'password123';
+    const adminEmail = 'franco.cardenas@evangcorp.com';
+    const defaultPassword = '919191';
 
     try {
         // Check if the admin user already exists in Auth
@@ -102,14 +102,14 @@ export async function ensureAdminUser() {
                 const newAuthUser = await auth.createUser({
                     email: adminEmail,
                     password: defaultPassword,
-                    displayName: 'Admin VentaTrack',
+                    displayName: 'Franco Cardenas',
                     emailVerified: true,
                 });
                 
                 await auth.setCustomUserClaims(newAuthUser.uid, { role: 'Administrator' });
 
                 const newUserProfile: Omit<User, 'id'> = {
-                    name: 'Admin VentaTrack',
+                    name: 'Franco Cardenas',
                     email: adminEmail,
                     avatarUrl: `https://picsum.photos/seed/${adminEmail}/100/100`,
                     role: 'Administrator',

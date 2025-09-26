@@ -38,8 +38,8 @@ export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
     const auth = useAuth();
-    const [email, setEmail] = React.useState('admin@ventatrack.com'); // Default user for demo
-    const [password, setPassword] = React.useState('password123'); // Default password for demo
+    const [email, setEmail] = React.useState('franco.cardenas@evangcorp.com'); // Default user for demo
+    const [password, setPassword] = React.useState('919191'); // Default password for demo
     const [isLoading, setIsLoading] = React.useState(false);
     const [isCreatingTestUser, setIsCreatingTestUser] = React.useState(false);
 
@@ -172,8 +172,8 @@ export default function LoginPage() {
             </CardContent>
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
                 <div>
-                    <p>Usuario por defecto: <span className="font-mono">admin@ventatrack.com</span></p>
-                    <p>Contraseña por defecto: <span className="font-mono">password123</span></p>
+                    <p>Usuario Administrador: <span className="font-mono">franco.cardenas@evangcorp.com</span></p>
+                    <p>Contraseña: <span className="font-mono">919191</span></p>
                 </div>
                 <div className="w-full">
                      <p className="mb-2">¿Cuenta bloqueada?</p>
