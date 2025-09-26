@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -30,26 +29,30 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, writeBatch, doc } from 'firebase/firestore';
+import { collection, writeBatch, doc, query, getDocs, where } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
+
 
 const initialState = { summary: '' };
 
 export default function SalesTrackingPage() {
   const { user } = useDashboard();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const [isImportDialogOpen, setIsImportDialogOpen] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(true);
 
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: allUsers } = useCollection<User>(usersCollectionRef);
 
-  const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: devices, isLoading: areDevicesLoading, error: devicesError, forceRefresh: refreshDevices } = useCollection<PosDevice>(devicesCollectionRef);
-
   const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
   const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
+
+  const [devices, setDevices] = React.useState<PosDevice[]>([]);
+  const [refreshKey, setRefreshKey] = React.useState(0);
 
   const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
   const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);
@@ -92,6 +95,65 @@ export default function SalesTrackingPage() {
     setExecutiveFilter('all');
     setDateRange(undefined);
   }, [user, allUsers, allMesas]);
+  
+  React.useEffect(() => {
+    if (!user || !allUsers || !firestore) return;
+
+    const fetchDevices = async () => {
+        setIsLoading(true);
+        const devicesCollectionRef = collection(firestore, 'posDevices');
+        let teamDeaxCodes: string[] = [];
+
+        switch(user.role) {
+            case 'Administrator':
+            case 'HR':
+                 teamDeaxCodes = allUsers.map(u => u.deaxCode).filter(Boolean) as string[];
+                 break;
+            case 'Coordinator':
+                 const managedSupervisorIds = user.team || [];
+                 teamDeaxCodes = allUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId)).map(u => u.deaxCode).filter(Boolean) as string[];
+                 break;
+            case 'Supervisor':
+                 teamDeaxCodes = allUsers.filter(u => u.supervisorId === user.id).map(u => u.deaxCode).filter(Boolean) as string[];
+                 break;
+            case 'Executive':
+                if (user.deaxCode) teamDeaxCodes = [user.deaxCode];
+                break;
+        }
+
+        if (teamDeaxCodes.length === 0) {
+            setDevices([]);
+            setIsLoading(false);
+            return;
+        }
+
+        // Firestore 'in' queries are limited to 30 items per query.
+        const chunkArray = <T>(arr: T[], size: number) =>
+            Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+                arr.slice(i * size, i * size + size)
+        );
+
+        const deaxCodeChunks = chunkArray(teamDeaxCodes, 30);
+        
+        try {
+            const queryPromises = deaxCodeChunks.map(chunk => 
+                getDocs(query(devicesCollectionRef, where('cod_vendedor', 'in', chunk)))
+            );
+
+            const querySnapshots = await Promise.all(queryPromises);
+            const fetchedDevices = querySnapshots.flatMap(snap => snap.docs.map(doc => ({ num_serie: doc.id, ...doc.data() } as PosDevice)));
+            setDevices(fetchedDevices);
+        } catch (error) {
+            console.error("Error fetching devices for sales tracking:", error);
+            setDevices([]);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+    
+    fetchDevices();
+  }, [user, allUsers, firestore, refreshKey]);
+
 
   const filteredData = React.useMemo(() => {
     if (!devices) return [];
@@ -164,11 +226,14 @@ export default function SalesTrackingPage() {
       batch.commit()
         .then(() => {
             setIsImportDialogOpen(false);
-            refreshDevices(); // Force a re-fetch of the collection data
+            setRefreshKey(k => k + 1);
+            toast({
+                title: 'Actualización Exitosa',
+                description: 'Los datos de ventas han sido actualizados en la base de datos.',
+            });
         })
         .catch(error => {
             console.error("Error updating sales data: ", error);
-            // Emit the contextual error
             errorEmitter.emit(
                 'permission-error',
                 new FirestorePermissionError({
@@ -241,108 +306,112 @@ export default function SalesTrackingPage() {
             </CardContent>
         </Card>
         
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Ventas (GPV M0)</CardTitle>
-                    <DollarSign className="h-4 w-4 text-muted-foreground text-green-500" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">S/ {kpiData.totalGpv.toLocaleString('es-PE')}</div>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Dispositivos Activos</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground text-blue-500" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{kpiData.activeDevices}</div>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Ticket Promedio</CardTitle>
-                    <LineChart className="h-4 w-4 text-muted-foreground text-orange-500" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">S/ {kpiData.averageTicket.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                </CardContent>
-            </Card>
-             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Meta Membresía (4k)</CardTitle>
-                    <Trophy className="h-4 w-4 text-muted-foreground text-amber-500" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{kpiData.reached4kGoal}</div>
-                </CardContent>
-            </Card>
-        </div>
+        { isLoading ? <Card><CardContent className="p-6">Cargando datos...</CardContent></Card> : 
+        <>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Ventas (GPV M0)</CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground text-green-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">S/ {kpiData.totalGpv.toLocaleString('es-PE')}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Dispositivos Activos</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground text-blue-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{kpiData.activeDevices}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Ticket Promedio</CardTitle>
+                        <LineChart className="h-4 w-4 text-muted-foreground text-orange-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">S/ {kpiData.averageTicket.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Meta Membresía (4k)</CardTitle>
+                        <Trophy className="h-4 w-4 text-muted-foreground text-amber-500" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{kpiData.reached4kGoal}</div>
+                    </CardContent>
+                </Card>
+            </div>
 
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-headline">
-              <FileText />
-              Ventas Activas ({filteredData.length})
-            </CardTitle>
-            <CardDescription>
-              Esta tabla muestra todos los dispositivos vendidos que coinciden con los filtros aplicados.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             <div className="max-h-[60vh] overflow-auto">
-                <Table>
-                  <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
-                    <TableRow>
-                      <TableHead>Fecha Venta</TableHead>
-                      <TableHead>N° RUC</TableHead>
-                      <TableHead>Nombre Comercial</TableHead>
-                      <TableHead>Vendedor</TableHead>
-                      <TableHead>Serie</TableHead>
-                      <TableHead className="text-right">GPV M0</TableHead>
-                      <TableHead className="text-right">Trx M0</TableHead>
-                      <TableHead className="text-right">GPV M1</TableHead>
-                      <TableHead className="text-right">GPV M2</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredData.map((device) => (
-                      <TableRow key={device.num_serie}>
-                         <TableCell>
-                            {device.saleDate ? format(new Date(device.saleDate), 'dd/MM/yyyy', { locale: es }) : 'N/A'}
-                         </TableCell>
-                        <TableCell className="text-muted-foreground">{device.id_merchant}</TableCell>
-                        <TableCell className='font-medium'>{device.nbr_comercial}</TableCell>
-                        <TableCell>{device.assignedTo}</TableCell>
-                        <TableCell className="text-muted-foreground">{device.num_serie}</TableCell>
-                        <TableCell className="text-right font-mono font-semibold">S/ {device.gpv_m0.toLocaleString('es-PE')}</TableCell>
-                        <TableCell className="text-right font-mono">{device.trx_m0}</TableCell>
-                        <TableCell className="text-right font-mono">S/ {device.gpv_m1.toLocaleString('es-PE')}</TableCell>
-                        <TableCell className="text-right font-mono">S/ {device.gpv_m2.toLocaleString('es-PE')}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-               <div className="border-t pt-4">
-                    <Button onClick={handleGenerateReport} disabled={isReportLoading || filteredData.length === 0} className="w-full sm:w-auto">
-                        {isReportLoading ? <Loader2 className="animate-spin" /> : <Rocket />}
-                        Generar Análisis con IA de la Vista Actual
-                    </Button>
-                    {isReportVisible && (
-                        <Alert className="mt-4">
-                            <FileText className="h-4 w-4" />
-                            <AlertTitle>Análisis de Ventas por IA</AlertTitle>
-                            <AlertDescription className="whitespace-pre-wrap">
-                                {isReportLoading ? 'Generando tu reporte...' : (state.summary || 'No se pudo generar el reporte.')}
-                            </AlertDescription>
-                        </Alert>
-                    )}
-               </div>
-          </CardContent>
-        </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <FileText />
+                  Ventas Activas ({filteredData.length})
+                </CardTitle>
+                <CardDescription>
+                  Esta tabla muestra todos los dispositivos vendidos que coinciden con los filtros aplicados.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 <div className="max-h-[60vh] overflow-auto">
+                    <Table>
+                      <TableHeader className="sticky top-0 bg-card/95 backdrop-blur-sm">
+                        <TableRow>
+                          <TableHead>Fecha Venta</TableHead>
+                          <TableHead>N° RUC</TableHead>
+                          <TableHead>Nombre Comercial</TableHead>
+                          <TableHead>Vendedor</TableHead>
+                          <TableHead>Serie</TableHead>
+                          <TableHead className="text-right">GPV M0</TableHead>
+                          <TableHead className="text-right">Trx M0</TableHead>
+                          <TableHead className="text-right">GPV M1</TableHead>
+                          <TableHead className="text-right">GPV M2</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredData.map((device) => (
+                          <TableRow key={device.num_serie}>
+                             <TableCell>
+                                {device.saleDate ? format(new Date(device.saleDate), 'dd/MM/yyyy', { locale: es }) : 'N/A'}
+                             </TableCell>
+                            <TableCell className="text-muted-foreground">{device.id_merchant}</TableCell>
+                            <TableCell className='font-medium'>{device.nbr_comercial}</TableCell>
+                            <TableCell>{device.assignedTo}</TableCell>
+                            <TableCell className="text-muted-foreground">{device.num_serie}</TableCell>
+                            <TableCell className="text-right font-mono font-semibold">S/ {device.gpv_m0.toLocaleString('es-PE')}</TableCell>
+                            <TableCell className="text-right font-mono">{device.trx_m0}</TableCell>
+                            <TableCell className="text-right font-mono">S/ {device.gpv_m1.toLocaleString('es-PE')}</TableCell>
+                            <TableCell className="text-right font-mono">S/ {device.gpv_m2.toLocaleString('es-PE')}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                   <div className="border-t pt-4">
+                        <Button onClick={handleGenerateReport} disabled={isReportLoading || filteredData.length === 0} className="w-full sm:w-auto">
+                            {isReportLoading ? <Loader2 className="animate-spin" /> : <Rocket />}
+                            Generar Análisis con IA de la Vista Actual
+                        </Button>
+                        {isReportVisible && (
+                            <Alert className="mt-4">
+                                <FileText className="h-4 w-4" />
+                                <AlertTitle>Análisis de Ventas por IA</AlertTitle>
+                                <AlertDescription className="whitespace-pre-wrap">
+                                    {isReportLoading ? 'Generando tu reporte...' : (state.summary || 'No se pudo generar el reporte.')}
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                   </div>
+              </CardContent>
+            </Card>
+        </>
+        }
       </div>
 
        <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
