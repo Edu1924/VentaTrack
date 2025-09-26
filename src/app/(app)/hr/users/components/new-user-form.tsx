@@ -38,6 +38,7 @@ const userCreateSchema = z.object({
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
+  deaxCode: z.string().min(1, "El código DEAX es obligatorio."),
   supervisorId: z.string().optional(),
 }).refine(data => {
     if (data.role === 'Executive') {
@@ -95,6 +96,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
         role: 'Executive',
         mesa: '',
         status: 'active',
+        deaxCode: '',
         supervisorId: 'none',
     },
   });
@@ -186,20 +188,37 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                    <Input type="email" {...field} placeholder="usuario@example.com" />
-                </FormControl>
-                 <FormDescription className='text-xs text-muted-foreground'>La contraseña por defecto será 'password123'.</FormDescription>
-                <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                        <Input type="email" {...field} placeholder="usuario@example.com" />
+                    </FormControl>
+                    <FormDescription className='text-xs text-muted-foreground'>La contraseña por defecto será 'password123'.</FormDescription>
+                    <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+                control={form.control}
+                name="deaxCode"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Código DEAX</FormLabel>
+                    <FormControl>
+                        <Input {...field} placeholder="Ej. DEAX123456" />
+                    </FormControl>
+                     <FormDescription className='text-xs text-muted-foreground'>El código de vendedor único.</FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+        </div>
+
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
            <FormField
