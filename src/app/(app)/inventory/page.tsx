@@ -5,12 +5,12 @@ import { Header } from '@/components/layout/header';
 import { useDashboard } from '@/app/(app)/layout';
 import { PosInventoryTable } from './components/pos-inventory-table';
 import { List, Warehouse, Briefcase, Users, ShoppingCart } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { User, PosDevice } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 
 export default function InventoryPage() {
   const { user } = useDashboard();
@@ -20,9 +20,8 @@ export default function InventoryPage() {
   const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
   const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
 
-  const devicesCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'posDevices') : null, [firestore]);
-  const { data: allPosDevices } = useCollection<PosDevice>(devicesCollectionRef, !!firestore);
-
+  const [visibleDevices, setVisibleDevices] = useState<PosDevice[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const usersById = useMemo(() => {
     if (!allUsers) return {};
@@ -31,42 +30,69 @@ export default function InventoryPage() {
       return acc;
     }, {} as Record<string, User>);
   }, [allUsers]);
-  
-  const getTeamMemberIDs = React.useCallback((currentUser: User): string[] => {
-    if (!currentUser || !allUsers) return [];
-    
-    let teamIDs: string[] = [currentUser.id];
 
-    if (currentUser.role === 'Supervisor') {
-        const myExecutives = allUsers.filter(u => u.supervisorId === currentUser.id);
+  useEffect(() => {
+    if (!user || !allUsers || !firestore) return;
+
+    setLoading(true);
+    const devicesCollectionRef = collection(firestore, 'posDevices');
+    const queries: any[] = [];
+    
+    // Admins and HR can see everything.
+    if (user.role === 'Administrator' || user.role === 'HR') {
+      queries.push(query(devicesCollectionRef));
+    } else {
+      let teamIDs: string[] = [user.id];
+      if (user.role === 'Supervisor') {
+        const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
         teamIDs.push(...myExecutives.map(u => u.id));
-    } else if (currentUser.role === 'Coordinator') {
-        const mySupervisorIDs = currentUser.team || [];
+      } else if (user.role === 'Coordinator') {
+        const mySupervisorIDs = user.team || [];
         teamIDs.push(...mySupervisorIDs);
         const myExecutives = allUsers.filter(u => u.supervisorId && mySupervisorIDs.includes(u.supervisorId));
         teamIDs.push(...myExecutives.map(u => u.id));
+      }
+
+      // Fetch devices possessed by team members
+      if (teamIDs.length > 0) {
+        queries.push(query(devicesCollectionRef, where('possessedBy', 'in', teamIDs)));
+      }
+      
+      // Fetch devices sold by team members
+      const teamDeaxCodes = allUsers.filter(u => teamIDs.includes(u.id)).map(u => u.deaxCode).filter(Boolean);
+      if (teamDeaxCodes.length > 0) {
+         queries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', teamDeaxCodes)));
+      }
     }
     
-    return teamIDs;
-  }, [allUsers]);
+    const fetchDevices = async () => {
+       if (queries.length === 0) {
+           setVisibleDevices([]);
+           setLoading(false);
+           return;
+       }
+        try {
+            const querySnapshots = await Promise.all(queries.map(q => getDocs(q)));
+            const devicesMap = new Map<string, PosDevice>();
+            querySnapshots.forEach(snapshot => {
+                snapshot.forEach(doc => {
+                    if (!devicesMap.has(doc.id)) {
+                        devicesMap.set(doc.id, { num_serie: doc.id, ...doc.data() } as PosDevice);
+                    }
+                });
+            });
+            setVisibleDevices(Array.from(devicesMap.values()));
+        } catch (error) {
+            console.error("Error fetching inventory devices:", error);
+            setVisibleDevices([]);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  const visibleDevices = useMemo(() => {
-    if (!user || !allPosDevices || !allUsers) return [];
-    if (user.role === 'Administrator' || user.role === 'HR') {
-      return allPosDevices;
-    }
-    
-    const teamIDs = getTeamMemberIDs(user);
-    
-    return allPosDevices.filter(d => {
-        const isPossessedByTeam = d.possessedBy && teamIDs.includes(d.possessedBy);
-        const sellingUser = allUsers.find(u => u.deaxCode === d.cod_vendedor);
-        const isSoldByTeam = sellingUser && teamIDs.includes(sellingUser.id);
-        
-        return isPossessedByTeam || isSoldByTeam;
-    });
+    fetchDevices();
 
-  }, [user, allPosDevices, allUsers, getTeamMemberIDs]);
+  }, [user, allUsers, firestore]);
 
   const inventoryStats = useMemo(() => {
     return (visibleDevices || []).reduce((acc, device) => {
@@ -80,7 +106,8 @@ export default function InventoryPage() {
             } else if (possessor?.role === 'Executive') {
                 acc.executives++;
             } else {
-                acc.warehouse++;
+                // If possessed by someone else (e.g. admin) or no possessor info, count as warehouse for simplicity
+                 acc.warehouse++;
             }
         } else if (device.assignmentStatus === 'Accepted') {
             acc.sold++;
@@ -130,8 +157,16 @@ export default function InventoryPage() {
                 ))}
             </CardContent>
         </Card>
-        <PosInventoryTable devices={visibleDevices} summaryFilter={activeFilter} />
+        {loading ? (
+          <Card>
+            <CardContent className='p-6'>Cargando inventario...</CardContent>
+          </Card>
+        ) : (
+          <PosInventoryTable devices={visibleDevices} summaryFilter={activeFilter} />
+        )}
       </div>
     </div>
   );
 }
+
+    
