@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -161,7 +162,7 @@ export default function DashboardPage() {
         console.error("Failed to fetch motivational data:", error);
         // Set a fallback phrase if the API call fails
         setMotivationalPhrase("¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!");
-        setInactivePosAlert("No se pudieron cargar las alertas de IA. Revisa la configuración de la API.");
+        setInactivePosAlert("No se pudieron cargar las alertas de IA. Revisa la configuración de tu clave de API de Gemini.");
       }
     }
     if (visibleDevices) {
