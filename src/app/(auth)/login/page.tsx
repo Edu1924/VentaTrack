@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus } from 'lucide-react';
+import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus, ShieldCheck } from 'lucide-react';
 import NextImage from 'next/image';
 import { useAuth } from '@/firebase/provider';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -38,10 +38,10 @@ export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
     const auth = useAuth();
-    const [email, setEmail] = React.useState('franco.cardenas@evangcorp.com'); // Default user for demo
-    const [password, setPassword] = React.useState('919191'); // Default password for demo
+    const [email, setEmail] = React.useState('');
+    const [password, setPassword] = React.useState('');
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isCreatingTestUser, setIsCreatingTestUser] = React.useState(false);
+    const [isCreatingAdmin, setIsCreatingAdmin] = React.useState(false);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -94,32 +94,33 @@ export default function LoginPage() {
         }
     };
 
-    const handleCreateTestUser = async () => {
-        setIsCreatingTestUser(true);
+    const handleCreateSuperAdmin = async () => {
+        setIsCreatingAdmin(true);
         const formData = new FormData();
-        formData.append('name', 'Usuario de Prueba');
-        formData.append('email', 'test@ventatrack.com');
-        formData.append('role', 'Executive');
-        formData.append('mesa', 'Lima');
+        formData.append('name', 'Franco Cardenas');
+        formData.append('email', 'franco.cardenas@evangcorp.com');
+        formData.append('role', 'Administrator');
+        formData.append('mesa', 'Global');
         formData.append('status', 'active');
-        
+        formData.append('deaxCode', 'ADMIN-001');
+
         const result = await createUserAction(null, formData);
 
         if (result?.error) {
             toast({
                 variant: 'destructive',
-                title: 'Error al Crear Usuario de Prueba',
+                title: 'Error al Crear Superadmin',
                 description: result.error,
             });
         } else {
             toast({
-                title: 'Usuario de Prueba Creado',
-                description: 'Puedes iniciar sesión con test@ventatrack.com y la contraseña "password123".',
+                title: '¡Superadmin Creado!',
+                description: 'Inicia sesión con franco.cardenas@evangcorp.com y la contraseña "919191".',
             });
-            setEmail('test@ventatrack.com');
-            setPassword('password123');
+            setEmail('franco.cardenas@evangcorp.com');
+            setPassword('919191');
         }
-        setIsCreatingTestUser(false);
+        setIsCreatingAdmin(false);
     }
 
     return (
@@ -171,19 +172,16 @@ export default function LoginPage() {
                 </form>
             </CardContent>
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
-                <div>
-                    <p>Usuario Administrador: <span className="font-mono">{email}</span></p>
-                </div>
                 <div className="w-full">
-                     <p className="mb-2">¿Cuenta principal bloqueada?</p>
+                     <p className="mb-2">¿Primer uso o necesitas acceso de administrador?</p>
                      <Button
                         variant="outline"
                         className="w-full"
-                        onClick={handleCreateTestUser}
-                        disabled={isCreatingTestUser}
+                        onClick={handleCreateSuperAdmin}
+                        disabled={isCreatingAdmin}
                     >
-                        {isCreatingTestUser ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                        {isCreatingTestUser ? 'Creando...' : 'Crear Usuario de Prueba'}
+                        {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
+                        {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
                     </Button>
                 </div>
             </CardFooter>

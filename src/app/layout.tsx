@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { Poppins, PT_Sans } from 'next/font/google';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { ensureAdminUser } from '@/app/actions/user-actions';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -22,14 +21,13 @@ export const metadata: Metadata = {
   description: 'CRM for payment method distributors',
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Ensure the admin user exists on application startup.
-  // This is a server-side operation that runs once.
-  await ensureAdminUser();
+  // NOTE: The automatic admin user creation has been removed from here
+  // to avoid silent errors and give control to the user via the login page.
 
   return (
     <html lang="es" suppressHydrationWarning>
