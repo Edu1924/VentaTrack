@@ -18,11 +18,12 @@ import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { useLogo } from '@/lib/firebase/logo';
 import type { User, RecaptchaConfig } from '@/lib/types';
 import ReCAPTCHA from "react-google-recaptcha";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 
 
 function Logo() {
@@ -55,6 +56,11 @@ export default function LoginPage() {
   const [password, setPassword] = React.useState('password123');
   const [isLoading, setIsLoading] = React.useState(false);
   const [recaptchaToken, setRecaptchaToken] = React.useState<string | null>(null);
+
+  const [isResetDialogOpen, setIsResetDialogOpen] = React.useState(false);
+  const [resetEmail, setResetEmail] = React.useState('');
+  const [isResetting, setIsResetting] = React.useState(false);
+
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,7 +123,35 @@ export default function LoginPage() {
     }
   };
 
+  const handlePasswordReset = async () => {
+    if (!resetEmail) {
+        toast({ variant: 'destructive', title: 'Email requerido', description: 'Por favor, ingresa tu dirección de email.' });
+        return;
+    }
+    setIsResetting(true);
+    try {
+        await sendPasswordResetEmail(auth, resetEmail);
+        toast({
+            title: 'Correo Enviado',
+            description: 'Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.',
+        });
+        setIsResetDialogOpen(false);
+        setResetEmail('');
+    } catch (error: any) {
+        console.error("Password reset error:", error);
+        // Avoid giving away info about which emails exist
+        toast({
+            title: 'Correo Enviado',
+            description: 'Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.',
+        });
+    } finally {
+        setIsResetting(false);
+    }
+  };
+
+
   return (
+    <>
     <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
       <CardHeader className="text-center space-y-4">
         <div className="mx-auto rounded-md bg-sidebar p-2">
@@ -144,7 +178,12 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Contraseña</Label>
+            <div className='flex justify-between items-center'>
+                <Label htmlFor="password">Contraseña</Label>
+                <Button variant="link" type="button" className="p-0 h-auto text-xs" onClick={() => setIsResetDialogOpen(true)}>
+                    ¿Olvidaste tu contraseña?
+                </Button>
+            </div>
             <div className="relative">
               <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -181,5 +220,35 @@ export default function LoginPage() {
         </p>
       </CardFooter>
     </Card>
+
+    <Dialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Restablecer Contraseña</DialogTitle>
+                <DialogDescription>
+                    Ingresa tu dirección de correo electrónico y te enviaremos un enlace para restablecer tu contraseña.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+                <Label htmlFor="reset-email">Email</Label>
+                <Input
+                    id="reset-email"
+                    type="email"
+                    placeholder="tu@email.com"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                />
+            </div>
+            <DialogFooter>
+                <DialogClose asChild>
+                    <Button variant="outline">Cancelar</Button>
+                </DialogClose>
+                <Button onClick={handlePasswordReset} disabled={isResetting}>
+                    {isResetting ? <Loader2 className="animate-spin" /> : "Enviar Enlace"}
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }
