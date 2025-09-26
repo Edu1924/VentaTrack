@@ -1,3 +1,4 @@
+
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
 
@@ -12,6 +13,8 @@ if (!process.env.GEMINI_API_KEY) {
 
 export const ai = genkit({
   plugins: [
-    googleAI(),
+    googleAI({
+      textGenerationModel: 'gemini-pro',
+    }),
   ],
 });
