@@ -56,33 +56,13 @@ const initialState = {
   fieldErrors: {},
 };
 
-function SubmitButton() {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? (
-                <>
-                <Loader2 className="animate-spin" />
-                Creando Usuario...
-                </>
-            ) : (
-                <>
-                <UserPlus />
-                Crear Usuario
-                </>
-            )}
-        </Button>
-    )
-}
 
 export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { toast } = useToast();
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
 
-  const [state, setState] = React.useState(initialState);
   const [isPending, startTransition] = React.useTransition();
-  const formRef = React.useRef<HTMLFormElement>(null);
 
 
   const [supervisors, setSupervisors] = React.useState<User[]>([]);
@@ -141,10 +121,16 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
     }
   }, [watchedRole, form]);
 
-  const handleAction = (formData: FormData) => {
+  const onSubmit = (values: z.infer<typeof userCreateSchema>) => {
+      const formData = new FormData();
+      Object.entries(values).forEach(([key, value]) => {
+          if (value) {
+            formData.append(key, value as string);
+          }
+      });
+      
       startTransition(async () => {
-          const result = await createUserAction(state, formData);
-          setState(result);
+          const result = await createUserAction(null, formData);
           if (result.message) {
               toast({
                 title: 'Usuario Creado',
@@ -152,7 +138,6 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
               });
               onUserAdded();
               form.reset();
-              formRef.current?.reset();
           }
           if (result.error) {
               toast({
@@ -169,9 +154,7 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   return (
     <Form {...form}>
       <form 
-        ref={formRef}
-        action={handleAction} 
-        onSubmit={form.handleSubmit(() => formRef.current?.requestSubmit())}
+        onSubmit={form.handleSubmit(onSubmit)}
         className="space-y-6 py-4"
       >
         <FormField
@@ -304,7 +287,19 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
           />
         )}
         
-        <SubmitButton />
+        <Button type="submit" className="w-full" disabled={isPending}>
+            {isPending ? (
+                <>
+                <Loader2 className="animate-spin" />
+                Creando Usuario...
+                </>
+            ) : (
+                <>
+                <UserPlus />
+                Crear Usuario
+                </>
+            )}
+        </Button>
       </form>
     </Form>
   );
