@@ -42,6 +42,14 @@ export async function createUserAction(prevState: any, formData: FormData) {
             emailVerified: true,
         });
 
+        // Step 1.5: Set custom claims for role-based access if needed
+        if (role === 'Administrator') {
+            await auth.setCustomUserClaims(newAuthUser.uid, { role: 'Administrator' });
+        } else {
+            await auth.setCustomUserClaims(newAuthUser.uid, { role: role });
+        }
+
+
         // Step 2: Create user profile document in Firestore
         const newUserProfile: Omit<User, 'id'> = {
             name,
