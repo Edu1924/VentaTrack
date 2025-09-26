@@ -41,16 +41,6 @@ function Logo() {
 
 const initialCreateState = { error: '', message: '' };
 
-function CreateAdminButton() {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" variant="outline" className="w-full" disabled={pending}>
-             {pending ? <Loader2 className="animate-spin" /> : <UserPlus />}
-             {pending ? 'Creando...' : 'Crear Superadmin'}
-        </Button>
-    )
-}
-
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -120,6 +110,16 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+
+  function CreateAdminButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" variant="outline" className="w-full" disabled={pending}>
+             {pending ? <Loader2 className="animate-spin" /> : <UserPlus />}
+             {pending ? 'Creando...' : 'Crear Superadmin'}
+        </Button>
+    )
+  }
 
   return (
     <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
