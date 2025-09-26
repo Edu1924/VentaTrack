@@ -1,3 +1,4 @@
+
 'use server';
 
 import { initializeFirebase } from '@/firebase/server';
@@ -67,6 +68,8 @@ export async function createUserAction(prevState: any, formData: FormData) {
         let errorMessage = "Ocurrió un error inesperado en el servidor.";
         if (error.code === 'auth/email-already-exists') {
             errorMessage = "Este email ya está registrado en Firebase Authentication.";
+        } else if (error.code === 'auth/invalid-password') {
+            errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
         }
         
         // If the auth user was created but firestore failed, we should ideally delete the auth user
@@ -77,5 +80,56 @@ export async function createUserAction(prevState: any, formData: FormData) {
         return {
             error: errorMessage,
         };
+    }
+}
+
+// This is a new function to be called from the client to seed the admin user
+export async function ensureAdminUser() {
+    const { auth, firestore } = initializeFirebase();
+    const adminEmail = 'admin@ventatrack.com';
+    const defaultPassword = 'password123';
+
+    try {
+        // Check if the admin user already exists in Auth
+        await auth.getUserByEmail(adminEmail);
+        console.log('Admin user already exists in Auth.');
+        return { message: 'Admin user already exists.' };
+    } catch (error: any) {
+        if (error.code === 'auth/user-not-found') {
+            // User does not exist, so create them
+            console.log('Admin user not found, creating...');
+            try {
+                const newAuthUser = await auth.createUser({
+                    email: adminEmail,
+                    password: defaultPassword,
+                    displayName: 'Admin VentaTrack',
+                    emailVerified: true,
+                });
+                
+                await auth.setCustomUserClaims(newAuthUser.uid, { role: 'Administrator' });
+
+                const newUserProfile: Omit<User, 'id'> = {
+                    name: 'Admin VentaTrack',
+                    email: adminEmail,
+                    avatarUrl: `https://picsum.photos/seed/${adminEmail}/100/100`,
+                    role: 'Administrator',
+                    mesa: 'Global',
+                    status: 'active',
+                    startDate: new Date().toISOString(),
+                    deaxCode: `DEAX-ADMIN`,
+                };
+                
+                await firestore.collection("users").doc(newAuthUser.uid).set(newUserProfile);
+                console.log('Admin user created successfully.');
+                return { message: 'Admin user created successfully.' };
+            } catch (creationError) {
+                console.error("Error creating admin user:", creationError);
+                return { error: 'Failed to create admin user.' };
+            }
+        } else {
+            // Some other error occurred
+            console.error("Error checking for admin user:", error);
+            return { error: 'An error occurred while checking for admin user.' };
+        }
     }
 }
