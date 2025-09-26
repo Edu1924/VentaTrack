@@ -17,11 +17,12 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus } from 'lucide-react';
 import NextImage from 'next/image';
-import { useAuth, useFirestore } from '@/firebase/provider';
+import { useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase/provider';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { useLogo } from '@/lib/firebase/logo';
-import type { User } from '@/lib/types';
+import type { User, RecaptchaConfig } from '@/lib/types';
+import ReCAPTCHA from "react-google-recaptcha";
 
 
 function Logo() {
@@ -47,13 +48,27 @@ export default function LoginPage() {
   const auth = useAuth();
   const firestore = useFirestore();
 
+  const recaptchaConfigRef = useMemoFirebase(() => firestore ? doc(firestore, 'config', 'recaptcha') : null, [firestore]);
+  const { data: recaptchaConfig } = useDoc<RecaptchaConfig>(recaptchaConfigRef);
+
   const [email, setEmail] = React.useState('admin@superadmin.com');
   const [password, setPassword] = React.useState('password123');
   const [isLoading, setIsLoading] = React.useState(false);
+  const [recaptchaToken, setRecaptchaToken] = React.useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    if (recaptchaConfig?.enabled && !recaptchaToken) {
+      toast({
+        variant: 'destructive',
+        title: 'Verificación Requerida',
+        description: 'Por favor, completa el reCAPTCHA.',
+      });
+      setIsLoading(false);
+      return;
+    }
 
     if (!auth) {
       toast({
@@ -204,6 +219,16 @@ export default function LoginPage() {
               />
             </div>
           </div>
+
+          {recaptchaConfig?.enabled && recaptchaConfig.siteKey && (
+            <div className="flex justify-center">
+              <ReCAPTCHA
+                sitekey={recaptchaConfig.siteKey}
+                onChange={(token) => setRecaptchaToken(token)}
+                onExpired={() => setRecaptchaToken(null)}
+              />
+            </div>
+          )}
 
           <Button type="submit" className="w-full" disabled={isLoading || !auth}>
             {isLoading ? <Loader2 className="animate-spin" /> : <LogIn />}

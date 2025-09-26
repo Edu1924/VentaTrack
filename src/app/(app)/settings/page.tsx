@@ -9,12 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useDashboard } from '@/app/(app)/layout';
-import { Save, Image as ImageIcon, Loader2, Link as LinkIcon } from 'lucide-react';
+import { Save, Image as ImageIcon, Loader2, Link as LinkIcon, Shield, KeyRound, Server } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { updateLogoUrl, useLogo } from '@/lib/firebase/logo';
 import NextImage from 'next/image';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { MesaSettingsCard } from './components/mesa-settings-card';
+import { Switch } from '@/components/ui/switch';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import type { RecaptchaConfig, ApiKeysConfig } from '@/lib/types';
 
 function LogoSettingsCard() {
     const { toast } = useToast();
@@ -112,6 +115,125 @@ function LogoSettingsCard() {
     );
 }
 
+function RecaptchaSettingsCard() {
+    const { toast } = useToast();
+    const firestore = useFirestore();
+    const recaptchaConfigRef = useMemoFirebase(() => firestore ? doc(firestore, 'config', 'recaptcha') : null, [firestore]);
+    const { data: config, isLoading } = useDoc<RecaptchaConfig>(recaptchaConfigRef);
+
+    const [enabled, setEnabled] = React.useState(false);
+    const [siteKey, setSiteKey] = React.useState('');
+    const [secretKey, setSecretKey] = React.useState('');
+    const [isSaving, setIsSaving] = React.useState(false);
+
+    React.useEffect(() => {
+        if (config) {
+            setEnabled(config.enabled);
+            setSiteKey(config.siteKey);
+            setSecretKey(config.secretKey);
+        }
+    }, [config]);
+
+    const handleSave = async () => {
+        if (!firestore) return;
+        setIsSaving(true);
+        const newConfig: RecaptchaConfig = {
+            enabled,
+            siteKey,
+            secretKey,
+            updatedAt: serverTimestamp(),
+        };
+        try {
+            await setDoc(recaptchaConfigRef, newConfig, { merge: true });
+            toast({ title: 'Configuración de reCAPTCHA guardada.' });
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Error al guardar', description: 'No se pudo guardar la configuración de reCAPTCHA.' });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2"><Shield />Google reCAPTCHA</CardTitle>
+                <CardDescription>Protege tu página de inicio de sesión contra bots.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                    <Label htmlFor="recaptcha-enabled">Habilitar reCAPTCHA en el Login</Label>
+                    <Switch id="recaptcha-enabled" checked={enabled} onCheckedChange={setEnabled} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="siteKey">Clave del Sitio (Site Key)</Label>
+                    <Input id="siteKey" value={siteKey} onChange={(e) => setSiteKey(e.target.value)} placeholder="6L..." />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="secretKey">Clave Secreta (Secret Key)</Label>
+                    <Input id="secretKey" type="password" value={secretKey} onChange={(e) => setSecretKey(e.target.value)} placeholder="••••••••" />
+                </div>
+                <Button onClick={handleSave} disabled={isSaving || isLoading}>
+                    {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+                    {isSaving ? 'Guardando...' : 'Guardar Configuración de reCAPTCHA'}
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+function ApiKeysSettingsCard() {
+    const { toast } = useToast();
+    const firestore = useFirestore();
+    const apiKeysConfigRef = useMemoFirebase(() => firestore ? doc(firestore, 'config', 'apiKeys') : null, [firestore]);
+    const { data: config, isLoading } = useDoc<ApiKeysConfig>(apiKeysConfigRef);
+
+    const [sunatApiKey, setSunatApiKey] = React.useState('');
+    const [isSaving, setIsSaving] = React.useState(false);
+
+    React.useEffect(() => {
+        if (config) {
+            setSunatApiKey(config.sunat);
+        }
+    }, [config]);
+
+    const handleSave = async () => {
+        if (!firestore) return;
+        setIsSaving(true);
+        const newConfig: ApiKeysConfig = {
+            sunat: sunatApiKey,
+            updatedAt: serverTimestamp(),
+        };
+        try {
+            await setDoc(apiKeysConfigRef, newConfig, { merge: true });
+            toast({ title: 'Claves de API guardadas.' });
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Error al guardar', description: 'No se pudo guardar la configuración de API.' });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2"><KeyRound />Claves de API de Terceros</CardTitle>
+                <CardDescription>Gestiona las claves para integraciones con servicios externos.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-2">
+                    <Label htmlFor="sunat-key">API Key de SUNAT</Label>
+                    <Input id="sunat-key" type="password" value={sunatApiKey} onChange={(e) => setSunatApiKey(e.target.value)} placeholder="Pega tu clave de API de SUNAT aquí" />
+                    <p className="text-xs text-muted-foreground">Esta clave se usará para la búsqueda de RUC.</p>
+                </div>
+                <Button onClick={handleSave} disabled={isSaving || isLoading}>
+                    {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+                    {isSaving ? 'Guardando...' : 'Guardar Claves de API'}
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
+
 
 // --- Main Settings Page Component ---
 
@@ -154,9 +276,11 @@ export default function SettingsPage() {
                 <div className="grid gap-6 lg:grid-cols-1 xl:grid-cols-2">
                     <div className="space-y-6">
                         <MesaSettingsCard />
+                        <ApiKeysSettingsCard />
                     </div>
                     <div className="space-y-6">
                         <LogoSettingsCard />
+                        <RecaptchaSettingsCard />
                         {/* More settings cards can be added here */}
                     </div>
                 </div>

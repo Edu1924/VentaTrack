@@ -93,3 +93,15 @@ export interface LogoConfig {
   url: string;
   updatedAt: any; // Use 'any' for serverTimestamp compatibility
 }
+
+export interface RecaptchaConfig {
+    enabled: boolean;
+    siteKey: string;
+    secretKey: string;
+    updatedAt: any;
+}
+
+export interface ApiKeysConfig {
+    sunat: string;
+    updatedAt: any;
+}
