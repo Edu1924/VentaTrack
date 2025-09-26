@@ -1,3 +1,4 @@
+
 'use client';
 
 // This file is currently not used in the mock data version of the app.

@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
 import NextImage from 'next/image';
-import { useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase/provider';
+import { useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { useLogo } from '@/lib/firebase/logo';
