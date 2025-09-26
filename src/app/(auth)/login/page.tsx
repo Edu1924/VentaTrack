@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -18,10 +16,12 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus } from 'lucide-react';
 import NextImage from 'next/image';
-import { useAuth } from '@/firebase/provider';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useAuth, useFirestore } from '@/firebase/provider';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { useLogo } from '@/lib/firebase/logo';
-import { createUserAction } from '@/app/actions/user-actions';
+import type { User } from '@/lib/types';
+
 
 function Logo() {
   const { logoUrl, isLoading } = useLogo();
@@ -40,26 +40,16 @@ function Logo() {
   );
 }
 
-const initialCreateState = { error: '', message: '' };
-
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
-  const [email, setEmail] = React.useState('franco.cardenas@evangcorp.com');
-  const [password, setPassword] = React.useState('919191');
+  const firestore = useFirestore();
+
+  const [email, setEmail] = React.useState('admin@superadmin.com');
+  const [password, setPassword] = React.useState('password123');
   const [isLoading, setIsLoading] = React.useState(false);
-
-  const [createState, createFormAction] = useActionState(createUserAction, initialCreateState);
-
-  React.useEffect(() => {
-    if (createState.message) {
-      toast({ title: 'Éxito', description: createState.message });
-    }
-    if (createState.error) {
-      toast({ variant: 'destructive', title: 'Error', description: createState.error });
-    }
-  }, [createState, toast]);
+  const [isCreatingAdmin, setIsCreatingAdmin] = React.useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,15 +102,63 @@ export default function LoginPage() {
     }
   };
 
-  function CreateAdminButton() {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" variant="outline" className="w-full" disabled={pending}>
-             {pending ? <Loader2 className="animate-spin" /> : <UserPlus />}
-             {pending ? 'Creando...' : 'Crear Superadmin'}
-        </Button>
-    )
-  }
+  const handleCreateAdminUser = async () => {
+    setIsCreatingAdmin(true);
+    const adminEmail = 'franco.cardenas@evangcorp.com';
+    const adminPassword = '919191';
+
+    if (!auth || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'Error de Configuración',
+        description: 'Los servicios de Firebase no están disponibles.',
+      });
+      setIsCreatingAdmin(false);
+      return;
+    }
+
+    try {
+      // 1. Create user in Firebase Authentication
+      const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
+      const { user } = userCredential;
+
+      // 2. Create user document in Firestore
+      const newUserProfile: Omit<User, 'id'> = {
+          name: 'Franco Cardenas',
+          email: adminEmail,
+          avatarUrl: `https://picsum.photos/seed/${adminEmail}/100/100`,
+          role: 'Administrator',
+          mesa: 'Global',
+          status: 'active',
+          startDate: new Date().toISOString(),
+          deaxCode: `DEAX${Date.now().toString().slice(-8)}`,
+      };
+      
+      await setDoc(doc(firestore, "users", user.uid), newUserProfile);
+      
+      toast({
+        title: '¡Superadmin Creado!',
+        description: 'El usuario administrador ha sido creado. Ahora puedes iniciar sesión.',
+      });
+
+    } catch (error: any) {
+        let description = "Ocurrió un error inesperado.";
+        if (error.code === 'auth/email-already-in-use') {
+            description = 'Este email ya está registrado. Intenta iniciar sesión.';
+        } else {
+            console.error("Error creating admin user:", error);
+            description = error.message;
+        }
+        toast({
+          variant: 'destructive',
+          title: 'Error al Crear Superadmin',
+          description: description,
+        });
+    } finally {
+        setIsCreatingAdmin(false);
+    }
+  };
+
 
   return (
     <Card className="w-full max-w-md bg-card/90 backdrop-blur-sm">
@@ -173,15 +211,10 @@ export default function LoginPage() {
       <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
         <div className="w-full space-y-2">
           <p>Si es la primera vez que usas la app, crea tu superadmin:</p>
-          <form action={createFormAction}>
-            <input type="hidden" name="name" value="Franco Cardenas" />
-            <input type="hidden" name="email" value="franco.cardenas@evangcorp.com" />
-            <input type="hidden" name="password" value="919191" />
-            <input type="hidden" name="role" value="Administrator" />
-            <input type="hidden" name="mesa" value="Global" />
-            <input type="hidden" name="status" value="active" />
-            <CreateAdminButton />
-          </form>
+           <Button onClick={handleCreateAdminUser} variant="outline" className="w-full" disabled={isCreatingAdmin}>
+             {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <UserPlus />}
+             {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
+           </Button>
         </div>
       </CardFooter>
     </Card>
