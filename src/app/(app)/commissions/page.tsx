@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -15,8 +14,8 @@ import type { User, UserRole, PosDevice, Mesa } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { differenceInCalendarMonths, parseISO, format } from 'date-fns';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { collection, query, where, getDocs, CollectionReference, DocumentData } from 'firebase/firestore';
 
 type CommissionPeriod = 'pay_m1' | 'pay_m2' | 'pay_m3';
 
@@ -33,6 +32,20 @@ interface ExecutiveCommissionDetails {
     details: CommissionDetail[];
 }
 
+const chunkArray = <T,>(arr: T[], size: number) =>
+    Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+        arr.slice(i * size, i * size + size)
+);
+
+const getDocsInChunks = async (ids: string[], collectionRef: CollectionReference<DocumentData>) => {
+    if (ids.length === 0) return [];
+    const idChunks = chunkArray(ids, 30);
+    const queryPromises = idChunks.map(chunk => getDocs(query(collectionRef, where('__name__', 'in', chunk))));
+    const querySnapshots = await Promise.all(queryPromises);
+    return querySnapshots.flatMap(snap => snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+}
+
+
 export default function CommissionsPage() {
     const router = useRouter();
     const { toast } = useToast();
@@ -41,8 +54,7 @@ export default function CommissionsPage() {
 
     const [allUsers, setAllUsers] = React.useState<User[]>([]);
     const [posDevices, setPosDevices] = React.useState<PosDevice[]>([]);
-    const mesasCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'mesas') : null, [firestore]);
-    const { data: allMesas } = useCollection<Mesa>(mesasCollectionRef);
+    const [allMesas, setAllMesas] = React.useState<Mesa[]>([]);
 
     const [selectedPeriod, setSelectedPeriod] = React.useState<CommissionPeriod>('pay_m1');
     const [selectedMesa, setSelectedMesa] = React.useState<string>('all');
@@ -68,54 +80,52 @@ export default function CommissionsPage() {
         const fetchData = async () => {
             const usersCollectionRef = collection(firestore, 'users');
             
-            let userQueries: any[] = [];
+            let visibleUsers: User[] = [];
 
             if (user.role === 'Administrator') {
-                userQueries.push(query(usersCollectionRef));
+                const allUsersSnapshot = await getDocs(usersCollectionRef);
+                visibleUsers = allUsersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
             } else if (user.role === 'Coordinator') {
                  const managedSupervisorIds = user.team || [];
                  if (managedSupervisorIds.length > 0) {
-                    userQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
-                    userQueries.push(query(usersCollectionRef, where('id', 'in', managedSupervisorIds))); // also fetch supervisors themselves
+                    const supervisors = await getDocsInChunks(managedSupervisorIds, usersCollectionRef);
+                    const memberQuery = query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds));
+                    const memberSnapshot = await getDocs(memberQuery);
+                    visibleUsers = [
+                        ...supervisors,
+                        ...memberSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User))
+                    ];
                  }
             } else {
-                // No data needed for other roles on this page currently.
                 setAllUsers([]);
                 setPosDevices([]);
                 return;
             }
 
-            try {
-                const userSnapshots = await Promise.all(userQueries.map(q => getDocs(q)));
-                const usersMap = new Map<string, User>();
-                userSnapshots.forEach(snapshot => {
-                    snapshot.docs.forEach(doc => {
-                        usersMap.set(doc.id, { id: doc.id, ...doc.data() } as User);
-                    });
-                });
-                const usersData = Array.from(usersMap.values());
-                setAllUsers(usersData);
+            setAllUsers(visibleUsers);
                 
-                // Fetch devices for the visible users
-                const visibleDeaxCodes = usersData.map(u => u.deaxCode).filter(Boolean) as string[];
-                if (visibleDeaxCodes.length > 0) {
-                    const devicesCollectionRef = collection(firestore, 'posDevices');
-                    const devicesQuery = query(devicesCollectionRef, where('cod_vendedor', 'in', visibleDeaxCodes));
-                    const deviceSnapshot = await getDocs(devicesQuery);
-                    const devicesData = deviceSnapshot.docs.map(doc => ({ num_serie: doc.id, ...doc.data() } as PosDevice));
-                    setPosDevices(devicesData);
-                } else {
-                    setPosDevices([]);
-                }
-
-
-            } catch (error) {
-                console.error("Error fetching data for commissions:", error);
-                toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar los datos para el cálculo.'});
+            // Fetch devices for the visible users
+            const visibleDeaxCodes = visibleUsers.map(u => u.deaxCode).filter(Boolean) as string[];
+            if (visibleDeaxCodes.length > 0) {
+                const devicesCollectionRef = collection(firestore, 'posDevices');
+                const deaxChunks = chunkArray(visibleDeaxCodes, 30);
+                const devicePromises = deaxChunks.map(chunk => getDocs(query(devicesCollectionRef, where('cod_vendedor', 'in', chunk))));
+                const deviceSnapshots = await Promise.all(devicePromises);
+                const devicesData = deviceSnapshots.flatMap(snap => snap.docs.map(doc => ({ num_serie: doc.id, ...doc.data() } as PosDevice)));
+                setPosDevices(devicesData);
+            } else {
+                setPosDevices([]);
             }
+            
+            const mesasSnapshot = await getDocs(collection(firestore, 'mesas'));
+            setAllMesas(mesasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Mesa)));
+
         };
 
-        fetchData();
+        fetchData().catch(error => {
+             console.error("Error fetching data for commissions:", error);
+             toast({ variant: 'destructive', title: 'Error', description: 'No se pudieron cargar los datos para el cálculo.'});
+        });
     }, [user, firestore, toast]);
 
     const executives = React.useMemo(() => {
@@ -124,11 +134,6 @@ export default function CommissionsPage() {
 
         if (selectedMesa !== 'all') {
             filteredUsers = filteredUsers.filter(u => u.mesa === selectedMesa);
-        }
-
-        if (user.role === 'Coordinator') {
-            const managedSupervisorIds = user.team || [];
-            return filteredUsers.filter(u => u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
         }
         
         return filteredUsers;
@@ -411,5 +416,3 @@ export default function CommissionsPage() {
         </div>
     );
 }
-
-    

@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -29,14 +28,18 @@ import {
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, writeBatch, doc, query, getDocs, where } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { collection, writeBatch, doc, query, getDocs, where, CollectionReference, DocumentData } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
 
-
 const initialState = { summary: '' };
+
+const chunkArray = <T,>(arr: T[], size: number) =>
+    Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+        arr.slice(i * size, i * size + size)
+);
 
 export default function SalesTrackingPage() {
   const { user } = useDashboard();
@@ -51,9 +54,6 @@ export default function SalesTrackingPage() {
 
   const [devices, setDevices] = React.useState<PosDevice[]>([]);
   const [refreshKey, setRefreshKey] = React.useState(0);
-
-  const [visibleExecutives, setVisibleExecutives] = React.useState<User[]>([]);
-  const [visibleMesas, setVisibleMesas] = React.useState<string[]>([]);
   
   const [mesaFilter, setMesaFilter] = React.useState<string>('all');
   const [executiveFilter, setExecutiveFilter] = React.useState<string>('all');
@@ -62,7 +62,7 @@ export default function SalesTrackingPage() {
   const [state, formAction, isReportLoading] = useActionState(generateReportAction, initialState);
   const [isReportVisible, setIsReportVisible] = React.useState(false);
 
-  // Effect to fetch all users and mesas (only for roles that can see them)
+  // Fetch relevant users and all mesas once
   React.useEffect(() => {
     if (!user || !firestore) return;
     
@@ -70,24 +70,41 @@ export default function SalesTrackingPage() {
         const usersCollectionRef = collection(firestore, 'users');
         let userQueries: any[] = [];
         
-        if (user.role === 'Administrator' || user.role === 'HR') {
-            userQueries.push(query(usersCollectionRef));
-        } else if (user.role === 'Coordinator') {
-            const managedSupervisorIds = user.team || [];
-            if(managedSupervisorIds.length > 0) {
-                userQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
-                userQueries.push(query(usersCollectionRef, where('id', 'in', managedSupervisorIds)));
-            }
+        if (user.role === 'Executive') {
+             userQueries.push(query(usersCollectionRef, where('__name__', '==', user.id)));
         } else if (user.role === 'Supervisor') {
             userQueries.push(query(usersCollectionRef, where('supervisorId', '==', user.id)));
-            userQueries.push(query(usersCollectionRef, where('id', '==', user.id)));
-        } else { // Executive
-             userQueries.push(query(usersCollectionRef, where('id', '==', user.id)));
+            userQueries.push(query(usersCollectionRef, where('__name__', '==', user.id)));
+        } else if (user.role === 'Coordinator') {
+            const managedSupervisorIds = user.team || [];
+            if (managedSupervisorIds.length > 0) {
+                 userQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
+                 const supervisorIdChunks = chunkArray(managedSupervisorIds, 30);
+                 supervisorIdChunks.forEach(chunk => {
+                    userQueries.push(query(usersCollectionRef, where('__name__', 'in', chunk)));
+                 });
+            }
         }
-
+        // Admin will fetch all users later if needed, but not by default to avoid permission errors.
+        
         try {
-            const userSnapshots = await Promise.all(userQueries.map(q => getDocs(q)));
-            const usersData = userSnapshots.flatMap(snap => snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+            let usersData: User[] = [];
+            if (userQueries.length > 0) {
+                const userSnapshots = await Promise.all(userQueries.map(q => getDocs(q)));
+                usersData = userSnapshots.flatMap(snap => snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+            }
+            // For admin, we need all users for the filter. This is a potential performance issue.
+            // A better solution would be a separate, secure endpoint or collection for user names/IDs.
+             if (user.role === 'Administrator') {
+                const allUsersSnapshot = await getDocs(usersCollectionRef);
+                usersData = allUsersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));
+            }
+            
+            // Add the current user if not already present
+            if (!usersData.find(u => u.id === user.id)) {
+                usersData.push(user);
+            }
+
             setAllUsers(usersData);
 
             const mesasCollectionRef = collection(firestore, 'mesas');
@@ -101,73 +118,21 @@ export default function SalesTrackingPage() {
     }
     fetchData();
   }, [user, firestore]);
-
-
-  // Effect to determine visible executives and mesas based on current user role and fetched users
-  React.useEffect(() => {
-    if (!user || allUsers.length === 0 || allMesas.length === 0) return;
-
-    let executives: User[] = [];
-    let mesas: string[] = [];
-
-    switch (user.role) {
-      case 'Administrator':
-        executives = allUsers.filter(u => u.role === 'Executive');
-        mesas = allMesas.map(m => m.name);
-        break;
-      case 'Coordinator':
-        const managedSupervisorIds = user.team || [];
-        executives = allUsers.filter(u => u.role === 'Executive' && u.supervisorId && managedSupervisorIds.includes(u.supervisorId));
-        mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
-        break;
-      case 'Supervisor':
-        executives = allUsers.filter(u => u.role === 'Executive' && u.supervisorId === user.id);
-        mesas = [...new Set(executives.map(e => e.mesa).filter(Boolean))] as string[];
-        break;
-      case 'Executive':
-        executives = [user];
-        mesas = user.mesa ? [user.mesa] : [];
-        break;
-    }
-    setVisibleExecutives(executives);
-    setVisibleMesas(mesas);
-    setMesaFilter('all');
-    setExecutiveFilter('all');
-    setDateRange(undefined);
-  }, [user, allUsers, allMesas]);
   
-  // Effect to fetch POS devices based on user role
+  // Effect to fetch POS devices based on the users fetched above
   React.useEffect(() => {
     if (!user || allUsers.length === 0 || !firestore) return;
 
     const fetchDevices = async () => {
         setIsLoading(true);
         const devicesCollectionRef = collection(firestore, 'posDevices');
-        let teamDeaxCodes: string[] = [];
-        
-        const relevantUsers = allUsers.filter(u => {
-            if (user.role === 'Administrator' || user.role === 'HR') return true;
-            if (user.role === 'Coordinator') {
-                const managedSupervisorIds = user.team || [];
-                return (u.supervisorId && managedSupervisorIds.includes(u.supervisorId)) || managedSupervisorIds.includes(u.id);
-            }
-            if (user.role === 'Supervisor') return u.supervisorId === user.id || u.id === user.id;
-            if (user.role === 'Executive') return u.id === user.id;
-            return false;
-        });
-
-        teamDeaxCodes = relevantUsers.map(u => u.deaxCode).filter(Boolean) as string[];
+        const teamDeaxCodes = allUsers.map(u => u.deaxCode).filter(Boolean) as string[];
 
         if (teamDeaxCodes.length === 0) {
             setDevices([]);
             setIsLoading(false);
             return;
         }
-
-        const chunkArray = <T>(arr: T[], size: number) =>
-            Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
-                arr.slice(i * size, i * size + size)
-        );
 
         const deaxCodeChunks = chunkArray(teamDeaxCodes, 30);
         
@@ -189,6 +154,20 @@ export default function SalesTrackingPage() {
     
     fetchDevices();
   }, [user, allUsers, firestore, refreshKey]);
+
+ const visibleExecutives = React.useMemo(() => {
+    if (!user) return [];
+    if (user.role === 'Administrator') return allUsers.filter(u => u.role === 'Executive');
+    if (user.role === 'Executive') return [user];
+    return allUsers.filter(u => u.role === 'Executive');
+  }, [user, allUsers]);
+
+  const visibleMesas = React.useMemo(() => {
+     if (!user) return [];
+     if (user.role === 'Administrator') return allMesas.map(m => m.name);
+     const executiveMesas = [...new Set(visibleExecutives.map(e => e.mesa).filter(Boolean))] as string[];
+     return executiveMesas;
+  }, [user, allMesas, visibleExecutives]);
 
 
   const filteredData = React.useMemo(() => {
@@ -462,5 +441,3 @@ export default function SalesTrackingPage() {
     </div>
   );
 }
-
-    

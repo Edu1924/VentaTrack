@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -25,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Search } from 'lucide-react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { collection, getDocs, query } from 'firebase/firestore';
 
 interface PosInventoryTableProps {
@@ -47,6 +46,9 @@ export function PosInventoryTable({ devices, summaryFilter }: PosInventoryTableP
 
   React.useEffect(() => {
     if (!firestore) return;
+    // This is not ideal for performance on large user bases.
+    // In a real-world scenario, you might have a separate, lean collection for user lookups
+    // or denormalize the user name onto the device document.
     const usersCollectionRef = collection(firestore, 'users');
     getDocs(query(usersCollectionRef)).then(snapshot => {
         const usersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User));

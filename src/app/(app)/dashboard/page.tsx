@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -9,14 +8,28 @@ import { MotivationalPopup } from './components/motivational-popup';
 import { generateMotivationalPhrase } from '@/ai/flows/motivational-phrase-flow';
 import { generateInactivePosAlert } from '@/ai/flows/inactive-pos-alert-flow';
 import type { User, PosDevice } from '@/lib/types';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { collection, query, where, getDocs, CollectionReference, DocumentData } from 'firebase/firestore';
 
 import { ExecutiveDashboard } from './components/executive-dashboard';
 import { SupervisorDashboard } from './components/supervisor-dashboard';
 import { AdminCoordinatorDashboard } from './components/admin-coordinator-dashboard';
 
 const POPUP_STORAGE_KEY = 'motivationalPopupLastShown';
+
+const chunkArray = <T,>(arr: T[], size: number) =>
+    Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+        arr.slice(i * size, i * size + size)
+);
+
+const getDocsInChunks = async (ids: string[], collectionRef: CollectionReference<DocumentData>) => {
+    if (ids.length === 0) return [];
+    const idChunks = chunkArray(ids, 30);
+    const queryPromises = idChunks.map(chunk => getDocs(query(collectionRef, where('__name__', 'in', chunk))));
+    const querySnapshots = await Promise.all(queryPromises);
+    return querySnapshots.flatMap(snap => snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+}
+
 
 export default function DashboardPage() {
   const { user } = useDashboard();
@@ -46,74 +59,57 @@ export default function DashboardPage() {
         const usersCollectionRef = collection(firestore, 'users');
         const devicesCollectionRef = collection(firestore, 'posDevices');
         
-        let memberQueries: any[] = [];
-        let deviceQueries: any[] = [];
-        let members: User[] = [user];
+        let visibleUsers: User[] = [user];
 
-        switch (user.role) {
-            case 'Executive':
-                if (user.deaxCode) deviceQueries.push(query(devicesCollectionRef, where('cod_vendedor', '==', user.deaxCode)));
-                deviceQueries.push(query(devicesCollectionRef, where('possessedBy', '==', user.id)));
-                break;
+        // 1. Fetch relevant users based on hierarchy
+        if (user.role === 'Supervisor') {
+            const memberQuery = query(usersCollectionRef, where('supervisorId', '==', user.id));
+            const memberSnapshot = await getDocs(memberQuery);
+            visibleUsers.push(...memberSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+        } else if (user.role === 'Coordinator') {
+            const managedSupervisorIds = user.team || [];
+            if (managedSupervisorIds.length > 0) {
+                 const supervisors = await getDocsInChunks(managedSupervisorIds, usersCollectionRef);
+                 visibleUsers.push(...supervisors);
+                 const memberQuery = query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds));
+                 const memberSnapshot = await getDocs(memberQuery);
+                 visibleUsers.push(...memberSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as User)));
+            }
+        } else if (user.role === 'Administrator' || user.role === 'HR') {
+            // For simplicity, Admins/HR will see their own data for now.
+            // A full user list would require a different, more scalable approach.
+        }
 
-            case 'Supervisor':
-                memberQueries.push(query(usersCollectionRef, where('supervisorId', '==', user.id)));
-                break;
+        setTeamMembers(visibleUsers);
 
-            case 'Coordinator':
-                const managedSupervisorIds = user.team || [];
-                if (managedSupervisorIds.length > 0) {
-                    memberQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
-                    memberQueries.push(query(usersCollectionRef, where('id', 'in', managedSupervisorIds)));
-                }
-                break;
-            
-            case 'Administrator':
-            case 'HR':
-                 memberQueries.push(query(usersCollectionRef));
-                 break;
+        // 2. Fetch devices based on the collected users
+        const teamDeaxCodes = visibleUsers.map(m => m.deaxCode).filter(Boolean) as string[];
+        const teamMemberIDs = visibleUsers.map(m => m.id);
+
+        const queries = [];
+        if (teamDeaxCodes.length > 0) {
+            const deaxChunks = chunkArray(teamDeaxCodes, 30);
+            deaxChunks.forEach(chunk => {
+                queries.push(getDocs(query(devicesCollectionRef, where('cod_vendedor', 'in', chunk))));
+            });
+        }
+        if (teamMemberIDs.length > 0) {
+            const idChunks = chunkArray(teamMemberIDs, 30);
+            idChunks.forEach(chunk => {
+                 queries.push(getDocs(query(devicesCollectionRef, where('possessedBy', 'in', chunk))));
+            });
+        }
+        
+        if(queries.length === 0) {
+            setVisibleDevices([]);
+            setLoading(false);
+            return;
         }
 
         try {
-            if (memberQueries.length > 0) {
-                const memberSnapshots = await Promise.all(memberQueries.map(q => getDocs(q)));
-                const usersMap = new Map<string, User>();
-                usersMap.set(user.id, user);
-                memberSnapshots.forEach(snapshot => {
-                    snapshot.forEach(doc => {
-                        if (!usersMap.has(doc.id)) {
-                             usersMap.set(doc.id, { id: doc.id, ...doc.data() } as User);
-                        }
-                    });
-                });
-                members = Array.from(usersMap.values());
-            }
-
-            setTeamMembers(members);
-            
-            // Now build device queries based on the fetched team members
-            if (user.role !== 'Executive') { // Executive queries already built
-                const teamDeaxCodes = members.map(m => m.deaxCode).filter(Boolean) as string[];
-                const teamMemberIDs = members.map(m => m.id);
-
-                if (user.role === 'Administrator' || user.role === 'HR') {
-                    deviceQueries.push(query(devicesCollectionRef));
-                } else {
-                    if (teamDeaxCodes.length > 0) deviceQueries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', teamDeaxCodes)));
-                    if (teamMemberIDs.length > 0) deviceQueries.push(query(devicesCollectionRef, where('possessedBy', 'in', teamMemberIDs)));
-                }
-            }
-
-
-            if(deviceQueries.length === 0) {
-                setVisibleDevices([]);
-                setLoading(false);
-                return;
-            }
-
-            const deviceSnapshots = await Promise.all(deviceQueries.map(q => getDocs(q)));
+            const querySnapshots = await Promise.all(queries);
             const devicesMap = new Map<string, PosDevice>();
-            deviceSnapshots.forEach(snapshot => {
+            querySnapshots.forEach(snapshot => {
                 snapshot.forEach(doc => {
                     if (!devicesMap.has(doc.id)) {
                         devicesMap.set(doc.id, { num_serie: doc.id, ...doc.data() } as PosDevice);
@@ -121,11 +117,9 @@ export default function DashboardPage() {
                 });
             });
             setVisibleDevices(Array.from(devicesMap.values()));
-
         } catch (error) {
             console.error("Error fetching dashboard data:", error);
             setVisibleDevices([]);
-            setTeamMembers([]);
         } finally {
             setLoading(false);
         }
@@ -192,6 +186,8 @@ export default function DashboardPage() {
               return <SupervisorDashboard devices={visibleDevices} teamMembers={teamMembers} />;
           case 'Coordinator':
           case 'Administrator':
+              // Admins and Coords need to fetch all users for the table, which is complex.
+              // For now, we reuse the AdminCoordinatorDashboard with the data we have.
               return <AdminCoordinatorDashboard devices={visibleDevices} />;
           case 'HR':
               return (
@@ -247,5 +243,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

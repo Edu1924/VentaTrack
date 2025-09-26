@@ -1,4 +1,3 @@
-
 'use client';
 import * as React from 'react';
 import { Header } from '@/components/layout/header';
@@ -9,19 +8,65 @@ import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { User, PosDevice } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
+
+const chunkArray = <T,>(arr: T[], size: number) =>
+    Array.from({ length: Math.ceil(arr.length / size) }, (v, i) =>
+        arr.slice(i * size, i * size + size)
+);
+
 
 export default function InventoryPage() {
   const { user } = useDashboard();
   const firestore = useFirestore();
   const [activeFilter, setActiveFilter] = useState<'all' | 'warehouse' | 'supervisors' | 'executives' | 'sold'>('all');
 
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-  const { data: allUsers } = useCollection<User>(usersCollectionRef, !!firestore);
-
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [visibleDevices, setVisibleDevices] = useState<PosDevice[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Fetch relevant users
+  useEffect(() => {
+     if (!user || !firestore) return;
+     
+     const usersCollectionRef = collection(firestore, 'users');
+     let userQueries: any[] = [query(usersCollectionRef, where('__name__', '==', user.id))];
+
+    if (user.role === 'Supervisor') {
+        userQueries.push(query(usersCollectionRef, where('supervisorId', '==', user.id)));
+    } else if (user.role === 'Coordinator') {
+        const managedSupervisorIds = user.team || [];
+        if (managedSupervisorIds.length > 0) {
+            userQueries.push(query(usersCollectionRef, where('supervisorId', 'in', managedSupervisorIds)));
+            const supervisorIdChunks = chunkArray(managedSupervisorIds, 30);
+            supervisorIdChunks.forEach(chunk => {
+                userQueries.push(query(usersCollectionRef, where('__name__', 'in', chunk)));
+            });
+        }
+    } else if (user.role === 'Administrator' || user.role === 'HR') {
+        // Admins/HR will fetch all users for the user map
+        userQueries.push(query(usersCollectionRef));
+    }
+
+    const fetchUsers = async () => {
+        try {
+            const querySnapshots = await Promise.all(userQueries);
+            const usersMap = new Map<string, User>();
+            querySnapshots.forEach(snapshot => {
+                snapshot.forEach(doc => {
+                    if (!usersMap.has(doc.id)) {
+                        usersMap.set(doc.id, { id: doc.id, ...doc.data() } as User);
+                    }
+                });
+            });
+             setAllUsers(Array.from(usersMap.values()));
+        } catch (e) {
+            console.error("Failed to fetch users", e);
+        }
+    }
+    fetchUsers();
+  }, [user, firestore]);
 
   const usersById = useMemo(() => {
     if (!allUsers) return {};
@@ -31,8 +76,9 @@ export default function InventoryPage() {
     }, {} as Record<string, User>);
   }, [allUsers]);
 
+  // Fetch relevant devices
   useEffect(() => {
-    if (!user || !allUsers || !firestore) return;
+    if (!user || allUsers.length === 0 || !firestore) return;
 
     setLoading(true);
     const devicesCollectionRef = collection(firestore, 'posDevices');
@@ -42,26 +88,21 @@ export default function InventoryPage() {
     if (user.role === 'Administrator' || user.role === 'HR') {
       queries.push(query(devicesCollectionRef));
     } else {
-      let teamIDs: string[] = [user.id];
-      if (user.role === 'Supervisor') {
-        const myExecutives = allUsers.filter(u => u.supervisorId === user.id);
-        teamIDs.push(...myExecutives.map(u => u.id));
-      } else if (user.role === 'Coordinator') {
-        const mySupervisorIDs = user.team || [];
-        teamIDs.push(...mySupervisorIDs);
-        const myExecutives = allUsers.filter(u => u.supervisorId && mySupervisorIDs.includes(u.supervisorId));
-        teamIDs.push(...myExecutives.map(u => u.id));
-      }
-
-      // Fetch devices possessed by team members
+      let teamIDs: string[] = allUsers.map(u => u.id);
+      
       if (teamIDs.length > 0) {
-        queries.push(query(devicesCollectionRef, where('possessedBy', 'in', teamIDs)));
+        const idChunks = chunkArray(teamIDs, 30);
+        idChunks.forEach(chunk => {
+            queries.push(query(devicesCollectionRef, where('possessedBy', 'in', chunk)));
+        });
       }
       
-      // Fetch devices sold by team members
-      const teamDeaxCodes = allUsers.filter(u => teamIDs.includes(u.id)).map(u => u.deaxCode).filter(Boolean);
+      const teamDeaxCodes = allUsers.map(u => u.deaxCode).filter(Boolean) as string[];
       if (teamDeaxCodes.length > 0) {
-         queries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', teamDeaxCodes)));
+         const deaxChunks = chunkArray(teamDeaxCodes, 30);
+         deaxChunks.forEach(chunk => {
+            queries.push(query(devicesCollectionRef, where('cod_vendedor', 'in', chunk)));
+         });
       }
     }
     
@@ -72,7 +113,7 @@ export default function InventoryPage() {
            return;
        }
         try {
-            const querySnapshots = await Promise.all(queries.map(q => getDocs(q)));
+            const querySnapshots = await Promise.all(queries);
             const devicesMap = new Map<string, PosDevice>();
             querySnapshots.forEach(snapshot => {
                 snapshot.forEach(doc => {
@@ -106,7 +147,6 @@ export default function InventoryPage() {
             } else if (possessor?.role === 'Executive') {
                 acc.executives++;
             } else {
-                // If possessed by someone else (e.g. admin) or no possessor info, count as warehouse for simplicity
                  acc.warehouse++;
             }
         } else if (device.assignmentStatus === 'Accepted') {
@@ -168,5 +208,3 @@ export default function InventoryPage() {
     </div>
   );
 }
-
-    
