@@ -24,7 +24,7 @@ export async function generateMotivationalPhrase(): Promise<MotivationalPhraseOu
 const prompt = ai.definePrompt({
   name: 'motivationalPhrasePrompt',
   output: {schema: MotivationalPhraseOutputSchema},
-  model: googleAI.model('gemini-pro'),
+  model: googleAI.model('gemini-1.0-pro-001'),
   prompt: `You are a motivational coach for a sales team. Generate a single, concise, and powerful motivational phrase in Spanish to inspire a salesperson at the beginning of their day.`,
 });
 
