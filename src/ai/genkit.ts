@@ -13,8 +13,6 @@ if (!process.env.GEMINI_API_KEY) {
 
 export const ai = genkit({
   plugins: [
-    googleAI({
-      textGenerationModel: 'gemini-pro',
-    }),
+    googleAI(),
   ],
 });
