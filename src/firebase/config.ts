@@ -7,14 +7,3 @@ export const firebaseConfig = {
   measurementId: '',
   messagingSenderId: '37547607979',
 };
-
-// Paste your service account JSON object below.
-// Go to Project Settings > Service accounts and click "Generate new private key".
-// Open the downloaded JSON file and copy-paste its content here.
-export const serviceAccount = {
-  // PASTE YOUR SERVICE ACCOUNT JSON HERE
-  // Example:
-  // "type": "service_account",
-  // "project_id": "your-project-id",
-  // ...
-};

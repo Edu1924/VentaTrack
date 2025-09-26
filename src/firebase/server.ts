@@ -1,8 +1,8 @@
-
+import 'dotenv/config';
 import { initializeApp, getApp, getApps, credential, App } from 'firebase-admin/app';
 import { getAuth, Auth } from 'firebase-admin/auth';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
-import { firebaseConfig, serviceAccount } from './config';
+import { firebaseConfig } from './config';
 
 interface FirebaseServerServices {
     app: App;
@@ -10,31 +10,49 @@ interface FirebaseServerServices {
     firestore: Firestore;
 }
 
-// Type guard to check if the service account has the necessary properties.
-function isValidServiceAccount(account: any): account is { client_email: string; private_key: string, project_id: string } {
-    return account && account.type === 'service_account' && account.client_email && account.private_key && account.project_id;
+// Function to safely parse the service account JSON from the environment variable
+function getServiceAccount() {
+    const serviceAccountJson = process.env.SERVICE_ACCOUNT;
+    if (!serviceAccountJson) {
+        console.warn(
+            'CRITICAL: SERVICE_ACCOUNT environment variable is not set. ' +
+            'Admin features will not work. Please check your .env file.'
+        );
+        return null;
+    }
+    try {
+        const parsed = JSON.parse(serviceAccountJson);
+        // Basic validation
+        if (parsed.type !== 'service_account' || !parsed.project_id || !parsed.private_key || !parsed.client_email) {
+            console.error('CRITICAL: SERVICE_ACCOUNT environment variable contains invalid JSON.');
+            return null;
+        }
+        return parsed;
+    } catch (e) {
+        console.error('CRITICAL: Failed to parse SERVICE_ACCOUNT environment variable. Ensure it is a valid JSON string.', e);
+        return null;
+    }
 }
-
 
 export function initializeFirebase(): FirebaseServerServices {
     if (getApps().length === 0) {
-        if (isValidServiceAccount(serviceAccount)) {
+        const serviceAccount = getServiceAccount();
+
+        if (serviceAccount) {
              initializeApp({
                 credential: credential.cert(serviceAccount),
-                projectId: serviceAccount.project_id, // Explicitly use project ID from service account
+                projectId: serviceAccount.project_id,
             });
         } else {
-            // This will happen if the service account is not pasted in config.ts
-            // The app will run, but admin features will fail with permission errors.
-            console.warn(
-                'Service Account credentials are not valid or not found in src/firebase/config.ts. ' +
-                'Admin features will not work. Please check your configuration. ' +
-                'The object should be the full JSON content from the downloaded file.'
-            );
-            // Initialize without credentials, which will likely fail on protected operations
+            // Fallback initialization without credentials if the env var is missing/invalid.
+            // This will allow the app to run, but admin operations will fail with clear permission errors.
             initializeApp({
                 projectId: firebaseConfig.projectId,
             });
+             console.error(
+                'Firebase Admin SDK initialized without credentials. ' +
+                'Operations requiring admin privileges will fail.'
+            );
         }
     }
     
