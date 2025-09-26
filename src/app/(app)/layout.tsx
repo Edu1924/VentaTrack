@@ -14,8 +14,8 @@ import type { User } from '@/lib/types';
 import { Nav } from '@/components/layout/nav';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePathname, useRouter } from 'next/navigation';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 interface DashboardContextType {
   user: User | null;
@@ -38,26 +38,37 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     const { user: authUser, isUserLoading: isAuthLoading } = useUser();
     const firestore = useFirestore();
     
-    const [appUser, setAppUser] = useState<User | null>(null);
+    // Create a memoized reference to the user's document
+    const userDocRef = useMemoFirebase(
+        () => (firestore && authUser ? doc(firestore, 'users', authUser.uid) : null),
+        [firestore, authUser]
+    );
 
-    // Only attempt to fetch users if we have an authenticated user UID
-    const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
-    const { data: users, isLoading: areUsersLoading } = useCollection<User>(usersCollectionRef, !!firestore);
-
+    // Use `useDoc` for a real-time subscription to the user's data
+    const { data: appUser, isLoading: isAppUserLoading, error: appUserError } = useDoc<User>(userDocRef);
 
     useEffect(() => {
-        if (!isAuthLoading && !authUser && pathname !== '/login' && pathname !== '/logged-out') {
+        const totalLoading = isAuthLoading || isAppUserLoading;
+        
+        // If done loading and there's no authenticated user, redirect to login
+        if (!totalLoading && !authUser && pathname !== '/login' && pathname !== '/logged-out') {
             router.push('/login');
-        } else if (authUser && users) {
-            const foundUser = users.find(u => u.id === authUser.uid);
-            setAppUser(foundUser || null);
         }
-    }, [pathname, router, authUser, isAuthLoading, users]);
+
+        // If done loading, we have an authUser, but no appUser document exists, it's an incomplete profile.
+        // This can happen during initial sign-up. Depending on the app logic, you might redirect
+        // to a profile completion page or handle it as needed. For now, we allow it.
+        // If there's an error fetching the document (e.g., permissions), appUserError will be set.
+        if (!totalLoading && authUser && !appUser) {
+             // console.warn("Authenticated user exists, but no Firestore document found.");
+        }
+
+    }, [pathname, router, authUser, appUser, isAuthLoading, isAppUserLoading, appUserError]);
 
     const contextValue = useMemo(() => ({
-        user: appUser,
-        isUserLoading: isAuthLoading || areUsersLoading,
-    }), [appUser, isAuthLoading, areUsersLoading]);
+        user: appUser, // Use the real-time appUser data
+        isUserLoading: isAuthLoading || isAppUserLoading,
+    }), [appUser, isAuthLoading, isAppUserLoading]);
 
     return (
         <DashboardContext.Provider value={contextValue}>

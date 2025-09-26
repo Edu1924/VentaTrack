@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -145,7 +146,10 @@ export default function LoginPage() {
         let description = "Ocurrió un error inesperado.";
         if (error.code === 'auth/email-already-in-use') {
             description = 'Este email ya está registrado. Intenta iniciar sesión.';
-        } else {
+        } else if (error.code === 'auth/invalid-credential') {
+            description = 'La credencial proporcionada no es válida. Revisa la configuración del proyecto.';
+        }
+        else {
             console.error("Error creating admin user:", error);
             description = error.message;
         }
@@ -215,6 +219,7 @@ export default function LoginPage() {
              {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <UserPlus />}
              {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
            </Button>
+           <p className="text-xs text-muted-foreground">Usuario: franco.cardenas@evangcorp.com | Pass: 919191</p>
         </div>
       </CardFooter>
     </Card>
