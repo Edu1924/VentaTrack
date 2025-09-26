@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { Poppins, PT_Sans } from 'next/font/google';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { ensureAdminUser } from '@/app/actions/user-actions';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -27,10 +26,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // This server-side logic will run once on app startup.
-  // It ensures the admin user exists before any pages are rendered.
-  await ensureAdminUser();
-
   return (
     <html lang="es" suppressHydrationWarning>
       <body className={`${poppins.variable} ${ptSans.variable} font-body bg-background text-foreground antialiased`}>

@@ -41,9 +41,9 @@ export default function LoginPage() {
     const { toast } = useToast();
     const auth = useAuth();
     const [email, setEmail] = React.useState('franco.cardenas@evangcorp.com');
-    const [password, setPassword] = React.useState('');
+    const [password, setPassword] = React.useState('919191');
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isCreatingTestUser, setIsCreatingTestUser] = React.useState(false);
+    const [isCreatingAdmin, setIsCreatingAdmin] = React.useState(false);
     
     const [createState, createFormAction] = useFormState(createUserAction, initialCreateState);
 
@@ -55,7 +55,7 @@ export default function LoginPage() {
             toast({ variant: 'destructive', title: 'Error', description: createState.error });
         }
         if (createState.message || createState.error) {
-            setIsCreatingTestUser(false);
+            setIsCreatingAdmin(false);
         }
     }, [createState, toast]);
 
@@ -111,13 +111,14 @@ export default function LoginPage() {
         }
     };
 
-    const handleCreateTestUser = () => {
-        setIsCreatingTestUser(true);
+    const handleCreateAdminUser = () => {
+        setIsCreatingAdmin(true);
         const formData = new FormData();
-        formData.append('name', 'Usuario de Prueba');
-        formData.append('email', 'test@ventatrack.com');
-        formData.append('role', 'Executive');
-        formData.append('mesa', 'Pruebas');
+        formData.append('name', 'Franco Cardenas');
+        formData.append('email', 'franco.cardenas@evangcorp.com');
+        formData.append('password', '919191');
+        formData.append('role', 'Administrator');
+        formData.append('mesa', 'Global');
         formData.append('status', 'active');
         createFormAction(formData);
     }
@@ -172,17 +173,14 @@ export default function LoginPage() {
                 </form>
             </CardContent>
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
-                <p>El superadministrador (<code className="font-mono bg-muted px-1 py-0.5 rounded-sm">franco.cardenas@evangcorp.com</code>) se creará automáticamente la primera vez que se ejecute la aplicación si el entorno está configurado correctamente.</p>
-                 <div className="w-full space-y-2">
-                    <p>Si tu cuenta está bloqueada, puedes crear un usuario de prueba:</p>
-                    <Button onClick={handleCreateTestUser} variant="outline" className="w-full" disabled={isCreatingTestUser}>
-                         {isCreatingTestUser ? <Loader2 className="animate-spin" /> : <UserPlus />}
-                         {isCreatingTestUser ? 'Creando...' : 'Crear Usuario de Prueba'}
+                <div className="w-full space-y-2">
+                    <p>Si es la primera vez que inicias la aplicación, crea el superadmin:</p>
+                    <Button onClick={handleCreateAdminUser} variant="outline" className="w-full" disabled={isCreatingAdmin}>
+                         {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                         {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
                     </Button>
-                     <p className='text-xs'>(user: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">test@ventatrack.com</code>, pass: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">password123</code>)</p>
                 </div>
             </CardFooter>
         </Card>
     );
 }
-
