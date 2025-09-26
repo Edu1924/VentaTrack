@@ -9,15 +9,17 @@ import { z } from 'zod';
 import { useDashboard } from '@/app/(app)/layout';
 import type { UserRole, User } from '@/lib/types';
 import { Header } from '@/components/layout/header';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Save, Loader2 } from 'lucide-react';
+import { Save, Loader2, KeyRound } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, updateDoc, query, where, getDocs } from 'firebase/firestore';
+import { Separator } from '@/components/ui/separator';
+import { resetPasswordAction } from '@/app/actions/user-actions';
 
 const roles: readonly [UserRole, ...UserRole[]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
@@ -37,6 +39,51 @@ const userEditSchema = z.object({
     path: ['supervisorId'],
 });
 
+function PasswordResetForm({ userId }: { userId: string }) {
+    const { toast } = useToast();
+    const [newPassword, setNewPassword] = React.useState('');
+    const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+    const handleReset = async () => {
+        setIsSubmitting(true);
+        const formData = new FormData();
+        formData.append('userId', userId);
+        formData.append('newPassword', newPassword);
+
+        const result = await resetPasswordAction(null, formData);
+
+        if (result.message) {
+            toast({ title: 'Éxito', description: result.message });
+            setNewPassword('');
+        }
+        if (result.error) {
+            toast({ variant: 'destructive', title: 'Error', description: result.error });
+        }
+        setIsSubmitting(false);
+    };
+
+    return (
+        <div className="space-y-4 rounded-lg border border-dashed border-destructive/50 p-4">
+            <h3 className="font-semibold flex items-center gap-2">
+                <KeyRound className="text-destructive"/>
+                Restablecer Contraseña
+            </h3>
+            <div className="flex items-center gap-2">
+                <Input 
+                    type="password" 
+                    placeholder="Nueva contraseña..." 
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <Button onClick={handleReset} variant="destructive" disabled={isSubmitting || newPassword.length < 6}>
+                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    Restablecer
+                </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">La contraseña debe tener al menos 6 caracteres. Esta acción es irreversible.</p>
+        </div>
+    );
+}
 
 export default function EditUserPage() {
   const { toast } = useToast();
@@ -134,6 +181,8 @@ export default function EditUserPage() {
       notFound();
       return null;
   }
+  
+  const canResetPassword = currentUser.role === 'Administrator' && currentUser.id !== userId;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -142,7 +191,7 @@ export default function EditUserPage() {
         <Card className="mx-auto max-w-2xl">
           <CardHeader>
             <CardTitle className="font-headline">Editando a {userToEdit.name}</CardTitle>
-            <CardDescription>Ajusta los detalles del perfil del usuario.</CardDescription>
+            <CardDescription>Ajusta los detalles del perfil y la configuración de seguridad del usuario.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -237,13 +286,21 @@ export default function EditUserPage() {
 
                 <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
                   <Save />
-                  {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Cambios'}
+                  {form.formState.isSubmitting ? 'Guardando...' : 'Guardar Cambios de Perfil'}
                 </Button>
               </form>
             </Form>
+            
+            {canResetPassword && (
+                <>
+                    <Separator className="my-8" />
+                    <PasswordResetForm userId={userId} />
+                </>
+            )}
           </CardContent>
         </Card>
       </div>
     </div>
   );
 }
+

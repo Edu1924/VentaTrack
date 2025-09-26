@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { initializeFirebase } from '@/firebase/server';
 import type { User } from '@/lib/types';
+import { revalidatePath } from 'next/cache';
 
 const roles: readonly [User['role'], ...User['role'][]] = ['Executive', 'Supervisor', 'Coordinator', 'HR', 'Administrator'];
 
@@ -82,5 +83,42 @@ export async function createUserAction(
             errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
         }
         return { error: errorMessage, message: '', fieldErrors: {} };
+    }
+}
+
+
+const passwordResetSchema = z.object({
+  userId: z.string().min(1, 'El ID de usuario es obligatorio.'),
+  newPassword: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+});
+
+export async function resetPasswordAction(
+    prevState: { message: string, error: string } | null, 
+    formData: FormData
+) {
+    const validatedFields = passwordResetSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return {
+            error: "Datos inválidos: " + validatedFields.error.flatten().fieldErrors.newPassword?.join(', '),
+            message: '',
+        };
+    }
+
+    const { auth } = initializeFirebase();
+    const { userId, newPassword } = validatedFields.data;
+
+    try {
+        await auth.updateUser(userId, {
+            password: newPassword,
+        });
+        
+        revalidatePath(`/hr/users/${userId}/edit`);
+
+        return { message: 'La contraseña ha sido restablecida con éxito.', error: '' };
+
+    } catch (error: any) {
+        console.error("Error resetting password:", error);
+        return { error: 'No se pudo restablecer la contraseña.', message: '' };
     }
 }
