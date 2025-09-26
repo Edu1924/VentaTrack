@@ -1,26 +1,33 @@
 
-import { initializeApp, getApp, getApps, FirebaseApp, AppOptions } from 'firebase-admin/app';
+import { initializeApp, getApp, getApps, AppOptions, credential } from 'firebase-admin/app';
 import { getAuth, Auth } from 'firebase-admin/auth';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
 import { firebaseConfig } from './config';
 
 interface FirebaseServerServices {
-    app: FirebaseApp;
+    app: ReturnType<typeof getApp>;
     auth: Auth;
     firestore: Firestore;
 }
 
 export function initializeFirebase(): FirebaseServerServices {
     if (getApps().length === 0) {
-        // Explicitly use the client-side config to ensure project consistency.
-        const appOptions: AppOptions = {
-            projectId: firebaseConfig.projectId,
-            // These are typically client-side configs, but providing them can help
-            // the Admin SDK in some environments.
-            apiKey: firebaseConfig.apiKey,
-            authDomain: firebaseConfig.authDomain,
-        };
-        initializeApp(appOptions);
+        // When running in a Google Cloud environment (like App Hosting),
+        // GOOGLE_APPLICATION_CREDENTIALS are set automatically.
+        // The SDK will pick them up.
+        // For local development, you'd need to set this env var yourself.
+        if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+             initializeApp({
+                credential: credential.applicationDefault(),
+                projectId: firebaseConfig.projectId,
+             });
+        } else {
+            // Fallback for local or other environments where the SDK can't auto-initialize
+            // This relies on the client-side config, which may have limited server permissions.
+            initializeApp({
+                projectId: firebaseConfig.projectId,
+            });
+        }
     }
     
     const app = getApp();

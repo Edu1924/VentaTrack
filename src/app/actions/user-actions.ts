@@ -14,6 +14,7 @@ const userCreateSchema = z.object({
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
+  deaxCode: z.string().optional(),
   supervisorId: z.string().optional(),
 });
 
@@ -34,7 +35,11 @@ export async function createUserAction(prevState: any, formData: FormData) {
     const defaultPassword = 'password123';
 
     try {
-        // Step 1: Create user in Firebase Auth
+        const existingUser = await auth.getUserByEmail(email).catch(() => null);
+        if (existingUser) {
+            throw { code: 'auth/email-already-exists' };
+        }
+
         const newAuthUser = await auth.createUser({
             email,
             password: defaultPassword,
@@ -42,15 +47,8 @@ export async function createUserAction(prevState: any, formData: FormData) {
             emailVerified: true,
         });
 
-        // Step 1.5: Set custom claims for role-based access if needed
-        if (role === 'Administrator') {
-            await auth.setCustomUserClaims(newAuthUser.uid, { role: 'Administrator' });
-        } else {
-            await auth.setCustomUserClaims(newAuthUser.uid, { role: role });
-        }
+        await auth.setCustomUserClaims(newAuthUser.uid, { role });
 
-
-        // Step 2: Create user profile document in Firestore
         const newUserProfile: Omit<User, 'id'> = {
             name,
             email,
@@ -58,7 +56,7 @@ export async function createUserAction(prevState: any, formData: FormData) {
             role,
             mesa,
             status,
-            supervisorId: role === 'Executive' ? supervisorId : undefined,
+            supervisorId: role === 'Executive' && supervisorId ? supervisorId : undefined,
             startDate: new Date().toISOString(),
             deaxCode: `DEAX${Date.now().toString().slice(-8)}`,
         };
@@ -80,32 +78,21 @@ export async function createUserAction(prevState: any, formData: FormData) {
             errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
         }
         
-        // If the auth user was created but firestore failed, we should ideally delete the auth user
-        if (error.code !== 'auth/email-already-exists' && 'uid' in (error.errorInfo || {})) {
-            await auth.deleteUser(error.errorInfo.uid);
-        }
-
         return {
             error: errorMessage,
         };
     }
 }
 
-// This is a new function to be called from the client to seed the admin user
 export async function ensureAdminUser() {
     const { auth, firestore } = initializeFirebase();
     const adminEmail = 'franco.cardenas@evangcorp.com';
     const defaultPassword = '919191';
 
     try {
-        // Check if the admin user already exists in Auth
         await auth.getUserByEmail(adminEmail);
-        console.log('Admin user already exists in Auth.');
-        return { message: 'Admin user already exists.' };
     } catch (error: any) {
         if (error.code === 'auth/user-not-found') {
-            // User does not exist, so create them
-            console.log('Admin user not found, creating...');
             try {
                 const newAuthUser = await auth.createUser({
                     email: adminEmail,
@@ -135,7 +122,6 @@ export async function ensureAdminUser() {
                 return { error: 'Failed to create admin user.' };
             }
         } else {
-            // Some other error occurred
             return { error: 'An error occurred while checking for admin user.' };
         }
     }
