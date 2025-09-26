@@ -173,10 +173,9 @@ export default function LoginPage() {
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
                 <div>
                     <p>Usuario Administrador: <span className="font-mono">franco.cardenas@evangcorp.com</span></p>
-                    <p>Contraseña: <span className="font-mono">919191</span></p>
                 </div>
                 <div className="w-full">
-                     <p className="mb-2">¿Cuenta bloqueada?</p>
+                     <p className="mb-2">¿Cuenta principal bloqueada?</p>
                      <Button
                         variant="outline"
                         className="w-full"
@@ -191,5 +190,3 @@ export default function LoginPage() {
         </Card>
     );
 }
-
-    
