@@ -139,7 +139,7 @@ export default function AssignPosToExecutivePage() {
                                 <SelectContent>
                                      {teamMembers.length > 0 ? (
                                         teamMembers.map(member => (
-                                            <SelectItem key={member.id} value={member.id}>
+                                            <SelectItem key={member.id} value={member.id!}>
                                                 {member.name}
                                             </SelectItem>
                                         ))

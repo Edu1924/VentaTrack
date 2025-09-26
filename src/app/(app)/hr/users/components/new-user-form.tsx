@@ -196,8 +196,8 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                       {activeMesas.map(mesa => (
-                        <SelectItem key={mesa} value={mesa!}>{mesa}</SelectItem>
+                       {(activeMesas as string[]).map(mesa => (
+                        <SelectItem key={mesa} value={mesa}>{mesa}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

@@ -246,9 +246,9 @@ export default function HrUsersPage() {
                   {isLoading ? (
                     <TableRow><TableCell colSpan={6} className="text-center">Cargando usuarios...</TableCell></TableRow>
                   ) : filteredUsers.map((u) => (
-                    <TableRow key={u.id} className={`${u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''} cursor-pointer`} onClick={() => router.push(`/hr/users/${u.id}`)}>
+                    <TableRow key={u.id} className={`${u.status === 'inactive' ? 'bg-muted/50 text-muted-foreground' : ''}`}>
                       <TableCell>
-                        <div className="flex items-center gap-3">
+                        <Link href={`/hr/users/${u.id}`} className="flex items-center gap-3 hover:bg-muted/50 p-2 rounded-md -m-2">
                           <Avatar>
                             <AvatarImage src={u.avatarUrl} alt={u.name} data-ai-hint="person portrait" />
                             <AvatarFallback>{u.name.substring(0, 2)}</AvatarFallback>
@@ -257,7 +257,7 @@ export default function HrUsersPage() {
                             <p className="font-medium">{u.name}</p>
                             <p className="text-xs text-muted-foreground">{u.email}</p>
                           </div>
-                        </div>
+                        </Link>
                       </TableCell>
                        <TableCell>
                         <Badge variant={getRoleBadgeVariant(u.role)}>{u.role}</Badge>
@@ -271,7 +271,7 @@ export default function HrUsersPage() {
                       <TableCell>
                         {u.startDate ? formatInTimeZone(u.startDate, 'UTC', 'dd/MM/yyyy', { locale: es }) : 'N/A'}
                       </TableCell>
-                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                      <TableCell className="text-right">
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" className="h-8 w-8 p-0" disabled={!canEdit(u) || !u.id}>
