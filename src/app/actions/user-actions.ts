@@ -14,7 +14,6 @@ const userCreateSchema = z.object({
   role: z.enum(roles),
   mesa: z.string().min(1, "La mesa es obligatoria."),
   status: z.enum(['active', 'inactive']),
-  deaxCode: z.string().optional(),
   supervisorId: z.string().optional(),
 });
 
@@ -26,7 +25,7 @@ export async function createUserAction(prevState: any, formData: FormData) {
 
     if (!validatedFields.success) {
         return {
-            error: "Datos inválidos.",
+            error: "Datos inválidos para crear el usuario.",
             fieldErrors: validatedFields.error.flatten().fieldErrors,
         };
     }
@@ -44,7 +43,7 @@ export async function createUserAction(prevState: any, formData: FormData) {
             email,
             password: defaultPassword,
             displayName: name,
-            emailVerified: true,
+            emailVerified: true, // Auto-verify for simplicity
         });
 
         await auth.setCustomUserClaims(newAuthUser.uid, { role });
@@ -58,7 +57,7 @@ export async function createUserAction(prevState: any, formData: FormData) {
             status,
             supervisorId: role === 'Executive' && supervisorId ? supervisorId : undefined,
             startDate: new Date().toISOString(),
-            deaxCode: `DEAX${Date.now().toString().slice(-8)}`,
+            deaxCode: `DEAX${Date.now().toString().slice(-8)}`, // Unique DEAX code
         };
         
         await firestore.collection("users").doc(newAuthUser.uid).set(newUserProfile);
@@ -66,14 +65,14 @@ export async function createUserAction(prevState: any, formData: FormData) {
         revalidatePath('/hr/users');
 
         return {
-            message: `Usuario ${name} creado con éxito. La contraseña es '${defaultPassword}'.`,
+            message: `Usuario ${name} creado con éxito. La contraseña por defecto es '${defaultPassword}'.`,
         };
 
     } catch (error: any) {
         console.error("Error creating user from server action:", error);
         let errorMessage = "Ocurrió un error inesperado en el servidor.";
         if (error.code === 'auth/email-already-exists') {
-            errorMessage = "Este email ya está registrado en Firebase Authentication.";
+            errorMessage = "Este email ya está registrado. No se puede crear de nuevo.";
         } else if (error.code === 'auth/invalid-password') {
             errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
         }
@@ -93,7 +92,6 @@ export async function ensureAdminUser() {
         // Check if user exists in Auth
         await auth.getUserByEmail(adminEmail);
     } catch (error: any) {
-        // If user not found, create them
         if (error.code === 'auth/user-not-found') {
             try {
                 const newAuthUser = await auth.createUser({
@@ -117,6 +115,7 @@ export async function ensureAdminUser() {
                 };
                 
                 await firestore.collection("users").doc(newAuthUser.uid).set(newUserProfile);
+                console.log('Admin user created successfully.');
                 return { message: 'Admin user created successfully.' };
             } catch (creationError) {
                 console.error("Error creating admin user:", creationError);
@@ -124,6 +123,7 @@ export async function ensureAdminUser() {
             }
         } else {
             // Some other error occurred during the check
+            console.error("Error checking for admin user:", error);
             return { error: 'An error occurred while checking for admin user.' };
         }
     }

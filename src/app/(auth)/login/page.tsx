@@ -3,16 +3,18 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { useFormState } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { KeyRound, LogIn, Mail, Image as ImageIcon, Loader2, UserPlus } from 'lucide-react';
 import NextImage from 'next/image';
 import { useAuth } from '@/firebase/provider';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useLogo } from '@/lib/firebase/logo';
+import { createUserAction } from '@/app/actions/user-actions';
 
 
 function Logo() {
@@ -32,14 +34,31 @@ function Logo() {
   );
 }
 
+const initialCreateState = { error: '', message: '' };
 
 export default function LoginPage() {
     const router = useRouter();
     const { toast } = useToast();
     const auth = useAuth();
-    const [email, setEmail] = React.useState('');
+    const [email, setEmail] = React.useState('franco.cardenas@evangcorp.com');
     const [password, setPassword] = React.useState('');
     const [isLoading, setIsLoading] = React.useState(false);
+    const [isCreatingTestUser, setIsCreatingTestUser] = React.useState(false);
+    
+    const [createState, createFormAction] = useFormState(createUserAction, initialCreateState);
+
+    React.useEffect(() => {
+        if (createState.message) {
+            toast({ title: 'Éxito', description: createState.message });
+        }
+        if (createState.error) {
+            toast({ variant: 'destructive', title: 'Error', description: createState.error });
+        }
+        if (createState.message || createState.error) {
+            setIsCreatingTestUser(false);
+        }
+    }, [createState, toast]);
+
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -80,7 +99,7 @@ export default function LoginPage() {
             if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
                 description = 'No se encontró un usuario con esas credenciales. Por favor, verifica el email y la contraseña.';
             } else if (error.code === 'auth/too-many-requests') {
-                description = 'Acceso bloqueado temporalmente por demasiados intentos fallidos. Inténtalo de nuevo más tarde.';
+                description = 'Acceso bloqueado temporalmente por demasiados intentos fallidos. Por favor, espera unos minutos o crea un usuario de prueba.';
             }
              toast({
                 variant: 'destructive',
@@ -91,6 +110,17 @@ export default function LoginPage() {
             setIsLoading(false);
         }
     };
+
+    const handleCreateTestUser = () => {
+        setIsCreatingTestUser(true);
+        const formData = new FormData();
+        formData.append('name', 'Usuario de Prueba');
+        formData.append('email', 'test@ventatrack.com');
+        formData.append('role', 'Executive');
+        formData.append('mesa', 'Pruebas');
+        formData.append('status', 'active');
+        createFormAction(formData);
+    }
 
 
     return (
@@ -142,8 +172,17 @@ export default function LoginPage() {
                 </form>
             </CardContent>
              <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
-                <p>El superadministrador (`franco.cardenas@evangcorp.com`) se creará automáticamente la primera vez que se ejecute la aplicación si el entorno está configurado correctamente.</p>
+                <p>El superadministrador (<code className="font-mono bg-muted px-1 py-0.5 rounded-sm">franco.cardenas@evangcorp.com</code>) se creará automáticamente la primera vez que se ejecute la aplicación si el entorno está configurado correctamente.</p>
+                 <div className="w-full space-y-2">
+                    <p>Si tu cuenta está bloqueada, puedes crear un usuario de prueba:</p>
+                    <Button onClick={handleCreateTestUser} variant="outline" className="w-full" disabled={isCreatingTestUser}>
+                         {isCreatingTestUser ? <Loader2 className="animate-spin" /> : <UserPlus />}
+                         {isCreatingTestUser ? 'Creando...' : 'Crear Usuario de Prueba'}
+                    </Button>
+                     <p className='text-xs'>(user: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">test@ventatrack.com</code>, pass: <code className="font-mono bg-muted px-1 py-0.5 rounded-sm">password123</code>)</p>
+                </div>
             </CardFooter>
         </Card>
     );
 }
+
