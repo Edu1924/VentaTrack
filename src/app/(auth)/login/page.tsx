@@ -50,7 +50,6 @@ export default function LoginPage() {
   const [email, setEmail] = React.useState('admin@superadmin.com');
   const [password, setPassword] = React.useState('password123');
   const [isLoading, setIsLoading] = React.useState(false);
-  const [isCreatingAdmin, setIsCreatingAdmin] = React.useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +103,7 @@ export default function LoginPage() {
   };
 
   const handleCreateAdminUser = async () => {
-    setIsCreatingAdmin(true);
+    setIsLoading(true);
     const adminEmail = 'franco.cardenas@evangcorp.com';
     const adminPassword = '919191';
 
@@ -114,7 +113,7 @@ export default function LoginPage() {
         title: 'Error de Configuración',
         description: 'Los servicios de Firebase no están disponibles.',
       });
-      setIsCreatingAdmin(false);
+      setIsLoading(false);
       return;
     }
 
@@ -159,7 +158,7 @@ export default function LoginPage() {
           description: description,
         });
     } finally {
-        setIsCreatingAdmin(false);
+        setIsLoading(false);
     }
   };
 
@@ -215,9 +214,9 @@ export default function LoginPage() {
       <CardFooter className="flex flex-col gap-4 text-center text-xs text-muted-foreground">
         <div className="w-full space-y-2">
           <p>Si es la primera vez que usas la app, crea tu superadmin:</p>
-           <Button onClick={handleCreateAdminUser} variant="outline" className="w-full" disabled={isCreatingAdmin}>
-             {isCreatingAdmin ? <Loader2 className="animate-spin" /> : <UserPlus />}
-             {isCreatingAdmin ? 'Creando...' : 'Crear Superadmin'}
+           <Button onClick={handleCreateAdminUser} variant="outline" className="w-full" disabled={isLoading}>
+             {isLoading ? <Loader2 className="animate-spin" /> : <UserPlus />}
+             {isLoading ? 'Creando...' : 'Crear Superadmin'}
            </Button>
            <p className="text-xs text-muted-foreground">Usuario: franco.cardenas@evangcorp.com | Pass: 919191</p>
         </div>
