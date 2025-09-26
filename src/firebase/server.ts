@@ -29,11 +29,12 @@ const serviceAccount = {
 // -----------------------------------------
 
 function isServiceAccountValid(account: any): boolean {
+    const placeholderValues = ["TU_PROJECT_ID", "TU_PRIVATE_KEY", "TU_CLIENT_EMAIL"];
     return account &&
            account.type === 'service_account' &&
-           account.project_id &&
-           account.private_key &&
-           account.client_email;
+           account.project_id && !placeholderValues.includes(account.project_id) &&
+           account.private_key && !placeholderValues.includes(account.private_key) &&
+           account.client_email && !placeholderValues.includes(account.client_email);
 }
 
 
@@ -45,13 +46,13 @@ export function initializeFirebase(): FirebaseServerServices {
                 projectId: serviceAccount.project_id,
             });
         } else {
-             console.error(
-                'CRITICAL: Las credenciales de la cuenta de servicio en src/firebase/server.ts no son válidas. ' +
-                'Por favor, pega el contenido de tu archivo JSON de credenciales de Firebase. ' + 
-                'Las operaciones de administrador fallarán.'
-            );
+            const errorMessage = 'CRITICAL: Las credenciales de la cuenta de servicio en src/firebase/server.ts no son válidas o son marcadores de posición. ' +
+                'Por favor, reemplaza el objeto `serviceAccount` con el contenido de tu archivo JSON de credenciales de Firebase descargado. ' + 
+                'Las operaciones del lado del servidor (como la creación de usuarios) fallarán hasta que esto se corrija.';
+            
+            console.error(errorMessage);
             // Throw an error to stop the server-side process if credentials are not set
-            throw new Error("Configuración de Firebase Admin incompleta.");
+            throw new Error(errorMessage);
         }
     }
     
