@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useActionState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -79,7 +79,10 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
   const { user: currentUser } = useDashboard();
   const firestore = useFirestore();
 
-  const [state, formAction] = useActionState(createUserAction, initialState);
+  const [state, setState] = React.useState(initialState);
+  const [isPending, startTransition] = React.useTransition();
+  const formRef = React.useRef<HTMLFormElement>(null);
+
 
   const [supervisors, setSupervisors] = React.useState<User[]>([]);
   const [activeMesas, setActiveMesas] = React.useState<string[]>([]);
@@ -136,29 +139,39 @@ export function NewUserForm({ onUserAdded }: NewUserFormProps) {
     }
   }, [watchedRole, form]);
 
-  React.useEffect(() => {
-    if (state.message) {
-      toast({
-        title: 'Usuario Creado',
-        description: state.message,
+  const handleAction = (formData: FormData) => {
+      startTransition(async () => {
+          const result = await createUserAction(state, formData);
+          setState(result);
+          if (result.message) {
+              toast({
+                title: 'Usuario Creado',
+                description: result.message,
+              });
+              onUserAdded();
+              form.reset();
+              formRef.current?.reset();
+          }
+          if (result.error) {
+              toast({
+                variant: 'destructive',
+                title: 'Error al Crear Usuario',
+                description: result.error,
+              });
+          }
       });
-      onUserAdded();
-      form.reset();
-    }
-    if (state.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error al Crear Usuario',
-        description: state.error,
-      });
-    }
-  }, [state, toast, onUserAdded, form]);
+  };
   
   if (!currentUser) return null;
 
   return (
     <Form {...form}>
-      <form action={formAction} className="space-y-6 py-4">
+      <form 
+        ref={formRef}
+        action={handleAction} 
+        onSubmit={form.handleSubmit(() => formRef.current?.requestSubmit())}
+        className="space-y-6 py-4"
+      >
         <FormField
           control={form.control}
           name="name"

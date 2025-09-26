@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useActionState } from 'react';
+import * as React from 'react';
 import { useFormStatus } from 'react-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,10 +24,14 @@ function SubmitButton() {
 }
 
 export function SalesReport() {
-  const [state, formAction, isPending] = useActionState(generateReportAction, initialState);
+  const [state, setState] = React.useState(initialState);
+  const [isPending, startTransition] = React.useTransition();
 
-  const handleFormAction = (payload: FormData) => {
-    formAction(payload);
+  const handleFormAction = (formData: FormData) => {
+    startTransition(async () => {
+        const result = await generateReportAction(state, formData);
+        setState(result);
+    });
   }
 
   return (
