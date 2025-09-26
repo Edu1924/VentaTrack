@@ -1,10 +1,12 @@
 
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
+import {config} from 'dotenv';
 
-// Note: dotenv is now loaded in next.config.ts to ensure it's available for all server-side operations.
+// Load environment variables from .env file
+config();
 
-// Verifica que la API key de Gemini esté disponible
+// Verify that the Gemini API key is available
 if (!process.env.GEMINI_API_KEY) {
   console.warn(
     'GEMINI_API_KEY is not defined. Please set it in your .env file or environment variables for AI features to work.'
