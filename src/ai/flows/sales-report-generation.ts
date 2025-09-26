@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   name: 'salesReportPrompt',
   input: {schema: SalesReportInputSchema},
   output: {schema: SalesReportOutputSchema},
-  model: googleAI.model('gemini-pro'),
+  model: googleAI.model('text-embedding-004'),
   prompt: `You are an expert sales analyst. Generate a sales report summary based on the following data.\n\nData: {{{data}}}\n\nInclude the following key performance indicators:\n- Average transaction value\n- Number of devices not meeting minimum transaction requirements (minimum 400 soles in 3 transactions)\n- Total sales volume\n\nProvide a concise and informative summary.`,
 });
 
